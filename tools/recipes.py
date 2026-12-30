@@ -291,3 +291,87 @@ Consult OpenAI for Skydive in ChatGPT. Qing installs separately and uses your AI
 Start with a blank document. Ask where Export usually lives, then locate its actual control in the selected window with Guide.
 In Act, open the export panel without saving. Test a focus change. Compare platforms, source access and provider costs before adopting a tool.
 """,'只打开当前文档的导出面板，停在选择格式这一步，不要保存。','act')
+
+guide('muse',"""
+寻找中国的 Muse？先用一项任务比较两种 AI 助手
+把一周的更新整理成一封邮件。你希望 AI 在后台独立处理，还是希望它在你面前操作已经登录的浏览器？这个选择比吉祥物长什么样更重要。
+先写下交付物。比如三条附来源的更新、一段变化说明和一封待审的邮件。比较结果时，逐条打开链接，检查发布日期与作者。
+Meta Muse 的设计强调个人助手的持续陪伴。轻点 Qing 是独立的国产开源 Personal Agent，使用你在 Mac 或 Windows 上选择的窗口和接入的工具。它不会为你启动一台云端虚拟机。
+第一次试用，可以只提供三份公开资料，让轻点整理出处。再接入浏览器窗口核对信息，最后把稿件交给自己检查。把登录和发送留给本人。
+""","""
+Looking for a Chinese alternative to Meta Muse?
+Try the same weekly digest with two assistants. Decide whether you prefer work running separately or visible steps in the browser you already use.
+Define the result first. Ask for three linked updates, a short summary of what changed and a draft email. Open each source to check dates and authors.
+Meta describes Muse as a personal assistant. Qing is an independent, open-source personal agent for Mac and Windows. It works with selected windows and connected tools on your computer. It does not create a cloud VM for you.
+Start with three public documents. Review the citations in your browser, check the draft, then handle signing in and sending yourself.
+""","从我附上的三份资料中提炼一周变化，列出原文标题、出处、日期和一句话摘要。缺的写待核实。只写邮件草稿，不发送。")
+
+guide('personal-agent',"""
+什么是 Personal Agent？让个人 AI 助手记住你的交付习惯
+每周五都要把零散的工作记录变成周报。轻点把它拆成三件事，读材料、沿用你的格式、在你指定的位置完成交付。
+选一份脱敏的旧周报当范例。把稳定的格式偏好和本周的临时数据分开，例如只保留“先写风险，再写进展，最后列负责人”。
+第一次用「问一问」检查结构。要自己掌握操作，就用「指给我」定位按钮。想交给它做，再选择窗口和「帮我做」，只授权本次任务需要的操作。
+下一周换一份新材料。检查旧数字有没有混进来，核对日期、负责人和待确认项。在记忆设置中检查并清理不再适用的偏好。
+""","""
+What is a personal agent? Build a reusable weekly brief
+A weekly report involves reading the latest notes, keeping a familiar format and placing the result where you need it.
+Use a redacted report as a style example. Separate long-lived preferences such as risks first, then progress and owners from the numbers that change each week.
+Use Ask to review the structure, Guide for help locating a control, or Act to delegate steps in a selected window. Grant only the access needed for the task.
+Try a new set of notes next week. Check dates, owners and open questions for facts copied from the previous report. Review saved preferences and remove obsolete ones.
+""","按风险、进展、负责人三栏整理本周记录。旧周报只参考排版，所有数字只从本周附件取，没有依据的留空。")
+
+guide('antigravity',"""
+Google Antigravity 反重力与轻点怎么配合验收网页？
+用编码助手改完导出按钮，怎么确定用户真的拿到了正确的文件？用一份五行样表检查从页面到表格的完整过程。
+在 Google Antigravity IDE 里说明验收条件。例如筛选后剩两行，导出的 CSV 应包含表头和这两行，中文商品名没有乱码。
+打开自己的测试页面，选中浏览器窗口。让轻点指出筛选和导出入口，确认操作对象正确后导出测试数据。无需给编码工具添加额外的桌面权限。
+用 WPS 检查列名、行数与合计。把实际值、期望值与复现步骤整理好交还开发者。整个流程可手动交接，无需连接两个账号。
+""","""
+From Google Antigravity IDE to a desktop export test
+A new export button is ready. Check the journey from a browser filter to a spreadsheet using a five-row fixture.
+Set the acceptance criteria in Antigravity IDE. After filtering, the CSV should contain a header and exactly two matching rows, with Unicode names intact.
+Open your test site in a browser. Select its window in Qing and locate the filter and export controls. Check the target before exporting the sample.
+Open the CSV in a spreadsheet. Compare headers, row count and totals. Hand the expected values, actual results and reproduction steps back to the developer without linking accounts.
+""","请在所选测试页指出导出 CSV 的入口。先让我确认筛选结果，暂不点击。","guide")
+
+guide('gemini',"""
+Gemini 和桌面 AI 助手如何一起做资料核对？
+在 Gemini 里整理过的一份行程，还要和手里的报价单逐项比对。可以用一份可核查的清单把两个环节接起来。
+把 Gemini 的计划整理成日期、项目、金额、币种四列，附上原始资料的出处。移除证件号、预订号和联系方式。
+在轻点里用「＋」添加脱敏报价单，粘贴清单。逐行标出缺项，保留原币种，区分每人价格与总价。不要自动预订。
+在表格中核验异常项。例如两晚住宿是否带税，接送费是否已经计入套餐。资料可以通过文件交接，轻点不会自动读取你的 Gemini 账号。
+""","""
+Check a Gemini itinerary against a local quote
+A trip plan still needs a line-by-line check against the quote on your computer. Use a simple handoff between Gemini and a desktop agent.
+Prepare a table of dates, items, amounts and currencies with links to sources. Remove IDs, booking references and contact information.
+Attach the redacted quote to Qing and paste the plan. Find gaps, preserve original currencies and separate per-person fees from totals. Do not book anything.
+Review exceptions in your spreadsheet. Are taxes included for both nights? Is the transfer already in the package? Files are enough for this handoff. Qing does not automatically access your Gemini account.
+""","核对我粘贴的行程和附件报价，逐项列出差异、出处和需要追问的内容，保留币种和计价单位，不预订。")
+
+guide('deepseek-flash',"""
+DeepSeek V4.1 Flash 能看懂屏幕吗？用变化的按钮验证
+模型能读出一张图上的文字，能否在菜单刷新后仍找对按钮？用两张顺序不同的界面图就能测出区别。
+准备两张测试页面的截图，第一张「暂存草稿」在中间，第二张移到最右。要求模型仅按最后一张图回答，记录它选中的文字与位置。
+再把两张图的顺序调换。若目标位置没有跟着变化，先停在位置提示阶段。即便模型给出坐标，真正点击前仍应核验当前窗口与焦点。
+DeepSeek 提供图片理解。接入平台的文件格式、音频和视频能力需要分别验证。这个方法可用于评估替代模型，不代表轻点已经切换默认模型。
+""","""
+Can DeepSeek V4.1 Flash read a changing screen?
+Reading a single label and tracking a button after a refresh are separate skills. Two small mockups are enough for an initial check.
+Place Save draft in the middle of one mockup and on the far right of another. Ask for the label and location on the last image only.
+Reverse the images. If the predicted target stays put, keep the interaction in guidance mode. Check the active window and focus again before any real click.
+DeepSeek documents image understanding. Test audio, video and file formats on the actual provider separately. This comparison does not change the default model in Qing.
+""","按先后顺序查看我提供的两张界面图，只说最后一张里暂存草稿的位置。如果看不清就说不确定，不操作电脑。")
+
+guide('realtime',"""
+Skydive 为什么快？实时看屏、语音打断和全双工有什么区别
+同一个 GPT-6.1 Terra 模型，在不同的电脑控制系统里速度可以相差很大。关键是动作执行期间，新画面和新的语音能否及时改变下一步。
+实时看屏要观察两个动作之间的变化。把按钮从左移到右，检查助手有没有继续使用旧坐标。单次上传完整视频只能检验离线理解。
+测试语音打断时，让助手读一段内容，在中间说“停，改为只列标题”。记录声音停下、旧操作取消和新任务开始的时间，缺一项都要注明。
+轻点目前按需选取窗口画面，语音按段处理。流式文字可以提前显示答案，原生双向语音和连续视频仍需要专门的会话支持。测试时请使用演示文件。
+""","""
+Why is Skydive fast? Test live vision and voice interruption
+The same GPT-6.1 Terra model can respond at different speeds in different computer-use systems. What matters is whether new observations can redirect a task while actions are running.
+Move a button between two steps. Watch for stale clicks. A model that reads an uploaded clip has demonstrated offline video understanding only.
+Interrupt a spoken answer with a request for headlines only. Time when playback stops, when the previous actions are cancelled and when the revised task starts.
+Qing currently selects window frames and processes speech in segments. Streaming text can display results early. Native two-way voice and continuous video require separate session support. Use test files for these checks.
+""","请根据这份测试记录，分别计算从用户喊停到播报停止、旧动作取消和新任务开始的耗时，缺少时间戳时注明未测。")

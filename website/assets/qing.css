@@ -211,3 +211,7 @@ br.mobilebreak{display:none}@media(max-width:710px){br.mobilebreak{display:block
  .trial output{font-size:13px;padding:12px}
  .topics{gap:6px}
 }
+
+.hero{padding-top:18px}.qingMascot{display:block;width:154px;height:154px;margin:0 auto 5px;position:relative}.qingMascot img{height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 9px 10px #40518e21);transition:transform .35s ease}.hero h1{margin-top:14px;margin-bottom:14px}.hero .actions{margin:23px auto 16px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.qingMascot:hover img{transform:translateY(-4px) rotate(-4deg)}}
+@media(max-width:720px){.hero{padding-top:13px}.qingMascot{width:124px;height:124px}.hero h1{margin-top:14px}.hero .actions{margin:19px auto 14px}}

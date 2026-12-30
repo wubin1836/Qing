@@ -55,7 +55,7 @@ def page(path,title,desc,content,home=False):
 <body><header><nav>{brand()}<div id="links"><a href="{link('/')}#demo">{t('使用案例','Use cases')}</a><a href="{link('/')}#system">{t('工作原理','How it works')}</a><a href="{link(paper.ROUTE)}">{t('技术报告','Technical report')}</a><a href="{link('/guides/')}">{t('使用指南','Guides')}</a></div>
 <div class="end"><a class="lang" href="{other}">{icon('globe')}{t('EN','中文')}</a><a href="{gh}">GitHub {icon('arrow')}</a><a class="dark" href="{link('/')}#download">{t('下载','Download')}</a><button id="menu" aria-controls="links" aria-expanded="false" aria-label="{t('菜单','Menu')}">{icon('menu')}</button></div></nav></header>
 <main>{content}</main><footer><div>{brand()}<a href="{gh}">GitHub {icon('arrow')}</a><a href="{gh}/releases">Releases</a><a href="{link('/guides/')}">{t('教程与免费工具','Guides and tools')}</a><a href="{link('/guides/privacy/')}">{t('隐私说明','Privacy')}</a><a href="{gh}/issues">{t('反馈','Issues')}</a></div>
-<p>{t('轻点由国内团队独立开发，与 OpenAI、《三角洲行动》无隶属或合作关系。提及的商标归各自权利人所有。','Qing is independently developed in China and unaffiliated with OpenAI or Delta Force. Trademarks belong to their owners.')}</p><p class="record"><a href="https://infimind.com/" target="_blank" rel="noopener noreferrer">北京极睿科技有限责任公司</a><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备17058102号-7</a></p></footer></body></html>'''
+<p>{t('轻点由国内团队独立开发，与 OpenAI、Meta、Google、《三角洲行动》无隶属或合作关系。提及的商标归各自权利人所有。','Qing is independently developed in China and unaffiliated with OpenAI, Meta, Google or Delta Force. Trademarks belong to their owners.')}</p><p class="record"><a href="https://infimind.com/" target="_blank" rel="noopener noreferrer">北京极睿科技有限责任公司</a><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备17058102号-7</a></p></footer></body></html>'''
  f=out/link(path).lstrip('/')/'index.html'
  f.parent.mkdir(parents=True,exist_ok=True);f.write_text(html)
  urls.append(url)
@@ -166,9 +166,10 @@ def home(feature):
  archs=[('darwin-arm64',t('Apple 芯片','Apple silicon'),'296 MiB'),('darwin-x64','Intel','305 MiB'),('win32-x64','x64','331 MiB')]
  def download(a):return '/downloads/Qing-'+ver+'-'+a+'.zip'
  hero=f'''<div class="hero">
+<a class="qingMascot" href="{link('/guides/personal-agent/')}"><img src="{asset('qing.png')}" width="150" height="150" fetchpriority="high" alt="{t('抱着纸飞机的轻点蓝兔 · 了解个人助手','Qing and a paper plane · Meet your personal agent')}"></a>
 <a class="pill" href="{gh}/releases/tag/v{ver}"><i></i> {t("国产 Skydive　·　开源永久免费","Open source　·　Free forever")}　·　v{ver} {icon("next")}</a>
 <h1>{t('轻轻一点，<br class="mobilebreak">让工作生活<span>轻松一点。</span>','One little click.<wbr> <span>A little more ease.</span>')}</h1>
-<p>{t('轻点把 MCP、CLI 和软件控制放进一个对话框。<br class="mobilebreak">说出目标，授权 AI 接管操作。','A Chinese Skydive alternative. MCP, CLI and desktop control in one conversation.')}</p>
+<p>{t('中国的 Personal Agent。<br class="mobilebreak">轻点用 MCP、CLI 和软件控制，帮你把任务做到最后。','An open-source personal agent from China. MCP, CLI and desktop control in one conversation.')}</p>
 <div class="actions"><a class="primary" href="#download">{icon("down")}{t("免费下载轻点","Download Qing")}</a><a class="outline" href="{gh}">GitHub {t("源码","source")} {icon("arrow")}</a></div>
 <div class="platforms">{''.join(f'<a href="{download(a)}" download>{"Windows" if "win32" in a else "Mac"} · {l}</a>' for a,l,_ in archs)}</div></div>'''
  methods=[('mcp','MCP',t('接通工具','Connect tools'),t('在「软件与工具」中查看服务提供的能力。接入后，按工具定义传递参数，拿回结构化结果。','Discover what a connected server can do, pass structured arguments and read its output.')),
@@ -190,7 +191,7 @@ def home(feature):
 <p>{t('客户端永久免费，源代码持续更新。绑定 AI-HIVE 后使用云端模型，费用按服务商规则计算。','Free desktop app, open source and actively maintained. AI-HIVE cloud models are billed separately by the provider.')}</p>
 <div class="builds">{''.join(f'<a href="{download(a)}" download><strong>{"Windows" if "win32" in a else "macOS 14+"} · {l}</strong><small>ZIP　{size}</small>{icon("down")}</a>' for a,l,size in archs)}</div>
 <div class="more"><a href="/downloads/SHA256SUMS.txt">SHA-256</a><a href="{link('/guides/install/')}">{t("安装帮助","Install guide")}</a><a href="{gh}/releases/tag/v{ver}">GitHub Releases ↗</a></div></section>'''
- page('/',t("轻点 Qing｜开源免费的国产 Skydive · MCP、CLI 与 AI 电脑控制｜Mac & Windows","Qing | Free, open-source Chinese Skydive alternative for Mac & Windows"),t("轻点 Qing 是国产开源 AI 电脑助手，整合 MCP 工具、CLI 命令行和 Computer Use 软件控制。查看 AI 开店、千牛与巨量千川数据汇总到 WPS、B 站追更邮件和游戏接管案例。支持 macOS 与 Windows，客户端永久免费。","An independent Chinese desktop AI assistant for macOS and Windows. Combine MCP tools, CLI, file analysis and computer use in one free, open-source app."),hero+cases()+system+examplesHTML+rpa+discover.teasers(english,link,icon)+downloads,True)
+ page('/',t("轻点 Qing｜开源免费的国产 Skydive · 中国的 Personal Agent｜Mac 与 Windows","Qing | Free, open-source Chinese Skydive alternative for Mac & Windows"),t("想找中国的 Muse 或 Skydive 替代方案？轻点 Qing 是国产开源 AI 电脑助手，整合 MCP 工具、CLI 命令行和 Computer Use 软件控制。查看 AI 开店、千牛与巨量千川数据汇总到 WPS、B 站追更邮件和游戏接管案例。支持 macOS 与 Windows，客户端永久免费。","An independent Chinese desktop AI assistant for macOS and Windows. Combine MCP tools, CLI, file analysis and computer use in one free, open-source app."),hero+cases()+system+examplesHTML+rpa+discover.teasers(english,link,icon)+downloads,True)
 if __name__=='__main__':
  samples=discover.build_data()
  import subprocess

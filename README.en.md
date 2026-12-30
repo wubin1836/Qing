@@ -8,7 +8,7 @@
 
 ## Get started
 
-1. On macOS 14+ pick [Apple silicon](https://github.com/wubin1836/Qing/releases/download/v0.9.0/Qing-0.9.0-darwin-arm64.zip) or [Intel](https://github.com/wubin1836/Qing/releases/download/v0.9.0/Qing-0.9.0-darwin-x64.zip). On [Windows x64](https://github.com/wubin1836/Qing/releases/download/v0.9.0/Qing-0.9.0-win32-x64.zip) extract the entire folder before running Qing.exe. These are preview builds. Mac builds are not notarized and Windows builds are unsigned. [Verify checksums](https://github.com/wubin1836/Qing/releases/download/v0.9.0/SHA256SUMS.txt).
+1. On macOS 14+ pick [Apple silicon](https://github.com/wubin1836/Qing/releases/download/v0.9.1/Qing-0.9.1-darwin-arm64.zip) or [Intel](https://github.com/wubin1836/Qing/releases/download/v0.9.1/Qing-0.9.1-darwin-x64.zip). On [Windows x64](https://github.com/wubin1836/Qing/releases/download/v0.9.1/Qing-0.9.1-win32-x64.zip) extract the entire folder before running Qing.exe. These are preview builds. Mac builds are not notarized and Windows builds are unsigned. [Verify checksums](https://github.com/wubin1836/Qing/releases/download/v0.9.1/SHA256SUMS.txt).
 2. Use a sample window to test permissions. Ask answers questions, Guide shows where to click and Act runs authorized actions. Some steps need your confirmation. The desktop interface is in Chinese.
 3. Connect your own AI-HIVE credentials for online chat, image or video generation. Content selected for online use may be sent to the provider. Local preferences are editable. Cloud personalization is off by default.
 

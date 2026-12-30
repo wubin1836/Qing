@@ -8,6 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 categories=[
  ('start','下载与上手','Getting started','install mac-permissions windows-desktop workbench voice-control screen-ocr'),
  ('choose','选择电脑助手','Choosing a desktop agent','skydive chatgpt-desktop computer-use codex rpa miniskydive opensky'),
+ ('agents','个人智能体与实时交互','Personal agents and live interaction','muse personal-agent antigravity gemini deepseek-flash realtime'),
  ('office','办公自动化','Office workflows','wps meeting-notes wechat-tasks compare-quotes folder-organizer web-summary'),
  ('store','电商经营与免费计算器','Store reports and calculators','qianchuan-wps live-break-even ad-roas discount-calculator'),
  ('studio','内容创作与娱乐','Creative workflows','bilibili-digest product-storyboard video-analysis ai-image-video delta-force'),
@@ -26,6 +27,12 @@ overrides={
  'privacy':('AI 控制电脑会看到哪些数据？屏幕、附件与隐私设置','What can Qing see? Screen access, attachments and privacy')}
 # Contextual actions and editorial references.
 external={
+ 'muse':('Meta · Muse','https://muse.ai/blog/how-we-designed-muse'),
+ 'personal-agent':('Qing · GitHub','https://github.com/wubin1836/Qing'),
+ 'antigravity':('Google · Antigravity IDE','https://antigravity.google/product/antigravity-ide/'),
+ 'gemini':('Google · Gemini','https://gemini.google/us/overview/productivity/'),
+ 'deepseek-flash':('DeepSeek · Computer Use','https://api-docs.deepseek.com/zh-cn/guides/computer_use/'),
+ 'realtime':('OpenAI · Meet Skydive','https://openai.com/index/meet-skydive/'),
  'skydive':('OpenAI · Meet Skydive','https://openai.com/index/meet-skydive/'),
  'chatgpt-desktop':('OpenAI · Meet Skydive','https://openai.com/index/meet-skydive/'),
  'miniskydive':('MiniSkydive · GitHub','https://github.com/MiG-NJU/MiniSkydive'),
@@ -53,6 +60,9 @@ def build_data():
 def teasers(en,link,icon):
  def t(a,b):return b if en else a
  picks=[('skydive','Skydive',t('国产开源电脑助手怎么选？','How to evaluate an open-source alternative')),
+        ('muse','Meta Muse',t('在找中国的 Muse？先比较一封邮件','Looking for a Chinese Muse alternative?')),
+        ('personal-agent','Personal Agent',t('让每周简报沿用你的写作习惯','A personal style for weekly briefs')),
+        ('realtime','GPT-6.1 Terra',t('Skydive 为什么快？','What makes Skydive fast?')),
         ('computer-use','Computer Use',t('让 AI 打开 Chrome 搜索 4399','Open Chrome and search for 4399')),
         ('qianchuan-wps','WPS',t('把千牛和千川做成一份日报','Compare two store reports in WPS')),
         ('live-break-even',t('免费试算','Calculator'),t('直播要卖几件才保本？','Find your break-even volume')),

@@ -13,6 +13,12 @@ https://dive.infimind.com/guides/codex/
 https://dive.infimind.com/guides/rpa/
 https://dive.infimind.com/guides/miniskydive/
 https://dive.infimind.com/guides/opensky/
+https://dive.infimind.com/guides/muse/
+https://dive.infimind.com/guides/personal-agent/
+https://dive.infimind.com/guides/antigravity/
+https://dive.infimind.com/guides/gemini/
+https://dive.infimind.com/guides/deepseek-flash/
+https://dive.infimind.com/guides/realtime/
 https://dive.infimind.com/guides/wps/
 https://dive.infimind.com/guides/meeting-notes/
 https://dive.infimind.com/guides/wechat-tasks/
@@ -51,6 +57,12 @@ https://dive.infimind.com/en/guides/codex/
 https://dive.infimind.com/en/guides/rpa/
 https://dive.infimind.com/en/guides/miniskydive/
 https://dive.infimind.com/en/guides/opensky/
+https://dive.infimind.com/en/guides/muse/
+https://dive.infimind.com/en/guides/personal-agent/
+https://dive.infimind.com/en/guides/antigravity/
+https://dive.infimind.com/en/guides/gemini/
+https://dive.infimind.com/en/guides/deepseek-flash/
+https://dive.infimind.com/en/guides/realtime/
 https://dive.infimind.com/en/guides/wps/
 https://dive.infimind.com/en/guides/meeting-notes/
 https://dive.infimind.com/en/guides/wechat-tasks/

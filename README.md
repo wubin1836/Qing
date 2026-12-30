@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="website/assets/brand.webp" width="76" alt="轻点图标">
+<img src="website/assets/qing.png" width="135" alt="抱着纸飞机的轻点蓝兔">
 
 # 轻点 Qing
 
-**新一代国产 Skydive 风格电脑助手 · 开源 · 客户端永久免费**
+**中国的 Personal Agent · 国产 Skydive 风格电脑助手 · 开源 · 客户端永久免费**
 
 轻轻一点，让工作生活轻松一点。
 
@@ -18,15 +18,15 @@
 
 [![轻点 0.9 的对话、附件与工具菜单，内容为演示数据](website/assets/plus.png)](https://dive.infimind.com/?utm_source=github#demo)
 
-## 直接下载 0.9.0
+## 直接下载 0.9.1
 
 | 你的电脑 | 安装包 | 获取方式 |
 | --- | --- | --- |
-| Mac · Apple 芯片 M 系列 | 296 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v0.9.0/Qing-0.9.0-darwin-arm64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-0.9.0-darwin-arm64.zip) |
-| Mac · Intel | 305 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v0.9.0/Qing-0.9.0-darwin-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-0.9.0-darwin-x64.zip) |
-| Windows · x64 | 331 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v0.9.0/Qing-0.9.0-win32-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-0.9.0-win32-x64.zip) |
+| Mac · Apple 芯片 M 系列 | 296 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v0.9.1/Qing-0.9.1-darwin-arm64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-0.9.1-darwin-arm64.zip) |
+| Mac · Intel | 305 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v0.9.1/Qing-0.9.1-darwin-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-0.9.1-darwin-x64.zip) |
+| Windows · x64 | 331 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v0.9.1/Qing-0.9.1-win32-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-0.9.1-win32-x64.zip) |
 
-解压前比对 [SHA-256](https://github.com/wubin1836/Qing/releases/download/v0.9.0/SHA256SUMS.txt)。试用构建，Mac 尚未公证，Windows 尚未签名。Mac 请将应用移入「应用程序」，Windows 请完整解压后运行 Qing.exe。遇到系统拦截先核实来源，保留系统安全防护。[安装帮助](https://dive.infimind.com/guides/install/)
+解压前比对 [SHA-256](https://github.com/wubin1836/Qing/releases/download/v0.9.1/SHA256SUMS.txt)。试用构建，Mac 尚未公证，Windows 尚未签名。Mac 请将应用移入「应用程序」，Windows 请完整解压后运行 Qing.exe。遇到系统拦截先核实来源，保留系统安全防护。[安装帮助](https://dive.infimind.com/guides/install/)
 
 ## 教程与免费工具
 
@@ -106,7 +106,7 @@ python3 tools/package.py --zip darwin-x64 darwin-arm64 win32-x64
 python3 tools/verify.py
 ```
 
-输出在 `dist-090/`。构建脚本下载并校验 Electron、离线语音和 npm 依赖。Mac 使用本地临时签名。可查看[读取器构建源码](build/readers/fresh/)与[目录生成逻辑](tools/catalog070.py)，后者用于维护目录，依赖另行采集的上游快照，日常构建不需运行。
+输出在 `dist-091/`。构建脚本下载并校验 Electron、离线语音和 npm 依赖。Mac 使用本地临时签名。可查看[读取器构建源码](build/readers/fresh/)与[目录生成逻辑](tools/catalog070.py)，后者用于维护目录，依赖另行采集的上游快照，日常构建不需运行。
 
 [官网源码](website/)可用 `python3 tools/site.py` 生成，下载文件单独提供。[统计后台](analytics/)只分析官网日志和公开的 GitHub 下载数，部署须单独保护。桌面端不需要连接此后台。
 
