@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://dive.infimind.com/guides/architecture/</loc></url>
 <url><loc>https://dive.infimind.com/</loc></url>
 <url><loc>https://dive.infimind.com/guides/install/</loc></url>
 <url><loc>https://dive.infimind.com/guides/skydive/</loc></url>
@@ -15,6 +16,7 @@
 <url><loc>https://dive.infimind.com/guides/miniskydive/</loc></url>
 <url><loc>https://dive.infimind.com/guides/opensky/</loc></url>
 <url><loc>https://dive.infimind.com/guides/</loc></url>
+<url><loc>https://dive.infimind.com/en/guides/architecture/</loc></url>
 <url><loc>https://dive.infimind.com/en/</loc></url>
 <url><loc>https://dive.infimind.com/en/guides/install/</loc></url>
 <url><loc>https://dive.infimind.com/en/guides/skydive/</loc></url>

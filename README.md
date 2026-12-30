@@ -8,7 +8,7 @@
 
 轻轻一点，让工作生活轻松一点。
 
-[**访问官网**](https://dive.infimind.com/?utm_source=github)　·　[**立即下载**](https://github.com/wubin1836/Qing/releases/latest)　·　[**查看 Windows 接管案例**](https://dive.infimind.com/?utm_source=github#game)　·　[English](README.en.md)
+[**访问官网**](https://dive.infimind.com/?utm_source=github)　·　[**立即下载**](https://github.com/wubin1836/Qing/releases/latest)　·　[**三个案例**](#三个案例)　·　[**技术报告**](docs/architecture.md)　·　[English](README.en.md)
 
 **macOS 14+**　/　**Windows x64**　/　**Apache-2.0**
 
@@ -16,7 +16,7 @@
 
 轻点把 **MCP、CLI 和软件控制** 放进同一个对话框。你可以加一份文档来问问题，选一个窗口让它指出下一步，或者授权它执行支持的跨软件任务。
 
-[![轻点 0.9 的对话、附件与工具菜单，内容为演示数据](website/assets/plus.png)](https://dive.infimind.com/?utm_source=github#game)
+[![轻点 0.9 的对话、附件与工具菜单，内容为演示数据](website/assets/plus.png)](https://dive.infimind.com/?utm_source=github#demo)
 
 ## 直接下载 0.9.0
 
@@ -34,11 +34,26 @@
 2. **指给我**　选一个 Chrome 窗口，问「下载记录在哪里？」。轻点标出位置，你来确认和点击。
 3. **帮我做**　输入「计算 128 × 36 → WPS 表格 → Chrome 看板 → 飞书草稿」。核对计划后执行，最后检查表格结果 4608 和汇报草稿。需要安装相应应用，草稿由你确认发送。
 
-**[AI 开店](https://dive.infimind.com/?utm_source=github#shop)**　打开千牛与巨量千川，把两边的数据分开整理到一张 WPS 表里，比较订单变化和投放回报。[下载示例表格](https://dive.infimind.com/assets/shop-zh.xlsx)
+## 三个案例
 
-**[B 站追更](https://dive.infimind.com/?utm_source=github#tim)**　用 Chrome 查看影视飓风 Tim 最近的更新，整理带日期和出处的简报，核对邮件后发送给自己。上述两个案例是分步工作流示例，需自行授权登录，并根据实际页面操作。
+点击预览图，进入[官网交互演示](https://dive.infimind.com/?utm_source=github#demo)。左右滑动切换案例，点开缩略图查看原图、表格和邮件。
 
-**Windows 用户实测反馈**　有用户在《三角洲行动》里让轻点接管行走和射击。查看[官网案例](https://dive.infimind.com/?utm_source=github#game)和[游戏官方实机视频](https://www.bilibili.com/video/BV1X1421C7qJ/)。官方画面用于说明场景，用户反馈尚无对应录屏。游戏版本、输入支持和权限会影响结果，请遵守游戏规则。
+| [AI 开店](https://dive.infimind.com/?utm_source=github#shop) | [B 站追更](https://dive.infimind.com/?utm_source=github#tim) | [游戏接管](https://dive.infimind.com/?utm_source=github#game) |
+| :--- | :--- | :--- |
+| [![千牛与千川汇总到 WPS](docs/cases/shop.jpg)](https://dive.infimind.com/?utm_source=github#shop) | [![用 Chrome 找到影视飓风 Tim 并整理简报](docs/cases/tim.jpg)](https://dive.infimind.com/?utm_source=github#tim) | [![三角洲行动官方场景示意](docs/cases/game.jpg)](https://dive.infimind.com/?utm_source=github#game) |
+| 昨天多花的 400 元，带来了多少成交？把千牛与巨量千川分开核算，再看[示例表格](website/assets/shop-zh.xlsx)里的投产比。 | 打开 Chrome 查找影视飓风 Tim 最近一周的投稿，按日期和出处整理成邮件，核对后再发。 | 一位 Windows 用户反馈，轻点在《三角洲行动》中完成了行走和射击。[查看官方实机视频](https://www.bilibili.com/video/BV1X1421C7qJ/) |
+
+前两例是分步工作流，表格使用示例数据，邮件仅展示草稿。游戏采用官方场景图，未取得该用户的操作录屏。第三方图像权利归原作者，各案例在官网标有来源。
+
+## 技术报告
+
+**[轻点 Qing 的桌面任务执行机制](docs/architecture.md)**　·　[网页版与打印](https://dive.infimind.com/guides/architecture/?utm_source=github)　·　[English](docs/architecture.en.md)
+
+一条操作从提出到执行，窗口可能已被遮挡，工具定义也可能更新。报告沿着任务的执行顺序，介绍轻点如何检查权限、选择工具、复核目标和回读文件。文中给出了判断条件、边界案例、实验脚本与源码入口。
+
+[![图 1　轻点从授权到结果验证的执行流程](website/assets/architecture-zh.svg)](docs/architecture.md)
+
+**验证范围**　0.9.0 客户端通过 301 项自动测试。3,200 次模拟请求中注入了 64 次故障，冷却期重复请求被拦截 64 次。[实验方法与限制](https://dive.infimind.com/guides/architecture/#sec-08)说明了模拟测试、平台发布检查和实际使用反馈的区别。
 
 ## 一条任务，怎么做？
 

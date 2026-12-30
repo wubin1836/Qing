@@ -3,6 +3,7 @@ from pathlib import Path
 from hashlib import sha256
 from html import escape
 import json
+import paper
 base=Path(__file__).resolve().parents[1]
 out=base/'website'
 site='https://dive.infimind.com'
@@ -21,6 +22,8 @@ def page(path,title,desc,content,home=False):
  url=site+link(path)
  other=path if english else '/en'+path
  data={'@context':'https://schema.org','@type':'SoftwareApplication' if home else 'WebPage','name':'轻点 Qing' if home else title,'url':url,'description':desc,'inLanguage':lang}
+ if path==paper.ROUTE:
+  data.update({'@type':'TechArticle','headline':title,'version':paper.VERSION,'author':{'@type':'Organization','name':'Qing','url':site+'/'},'image':site+'/assets/architecture-'+t('zh','en')+'.svg'})
  if home:data.update(operatingSystem='macOS 14+, Windows x64',applicationCategory='ProductivityApplication',softwareVersion=ver,offers={'@type':'Offer','price':0,'priceCurrency':'CNY'},downloadUrl=gh+'/releases/tag/v'+ver,codeRepository=gh,license=gh+'/blob/main/LICENSE')
  html=f'''<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,51 +32,43 @@ def page(path,title,desc,content,home=False):
 <meta property="og:type" content="website"><meta property="og:title" content="{escape(title)}"><meta property="og:url" content="{url}"><meta property="og:description" content="{escape(desc)}"><meta property="og:image" content="{site}/assets/plus.png">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/brand.webp"><link rel="stylesheet" href="{asset("qing.css")}">
 <script type="application/ld+json">{json.dumps(data,ensure_ascii=False)}</script><script defer src="{asset("qing.js")}"></script></head>
-<body><header><nav>{brand()}<div id="links"><a href="{link('/')}#demo">{t('使用案例','Use cases')}</a><a href="{link('/')}#system">{t('工作原理','How it works')}</a><a href="{link('/')}#rpa">{t('对比 RPA','vs RPA')}</a><a href="{link('/guides/')}">{t('使用指南','Guides')}</a></div>
+<body><header><nav>{brand()}<div id="links"><a href="{link('/')}#demo">{t('使用案例','Use cases')}</a><a href="{link('/')}#system">{t('工作原理','How it works')}</a><a href="{link(paper.ROUTE)}">{t('技术报告','Technical report')}</a><a href="{link('/guides/')}">{t('使用指南','Guides')}</a></div>
 <div class="end"><a class="lang" href="{other}">{icon('globe')}{t('EN','中文')}</a><a href="{gh}">GitHub {icon('arrow')}</a><a class="dark" href="{link('/')}#download">{t('下载','Download')}</a><button id="menu" aria-controls="links" aria-expanded="false" aria-label="{t('菜单','Menu')}">{icon('menu')}</button></div></nav></header>
 <main>{content}</main><footer><div>{brand()}<a href="{gh}">GitHub {icon('arrow')}</a><a href="{gh}/releases">Releases</a><a href="{link('/guides/privacy/')}">{t('隐私说明','Privacy')}</a><a href="{gh}/issues">{t('反馈','Issues')}</a></div>
 <p>{t('轻点由国内团队独立开发，与 OpenAI、《三角洲行动》无隶属或合作关系。提及的商标归各自权利人所有。','Qing is independently developed in China and unaffiliated with OpenAI or Delta Force. Trademarks belong to their owners.')}</p><p class="record"><a href="https://infimind.com/" target="_blank" rel="noopener noreferrer">北京极睿科技有限责任公司</a><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备17058102号-7</a></p></footer></body></html>'''
  f=out/link(path).lstrip('/')/'index.html'
  f.parent.mkdir(parents=True,exist_ok=True);f.write_text(html)
  urls.append(url)
-def demo():
- shots=['https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/ss_6921b0b2af4a531ee67ec7c46260da4f572e6934.1920x1080.jpg?t=1797576480', 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/ss_77974f7b3602b89f690def79b8e0f45f741107e0.1920x1080.jpg?t=1797576480', 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/ss_234e46270b0363529a1c695ae0f2637969427000.1920x1080.jpg?t=1797576480']
- names=[t("行走","Movement"),t("瞄准","Aiming"),t("射击","Firing")]
- remote='https://store.steampowered.com/app/2507950/Delta_Force/'
- footage='https://www.bilibili.com/video/BV1X1421C7qJ/'
- labels=t('《三角洲行动》官方游戏画面','Official Delta Force screenshots')
- return f'''<section class="demo" id="game" aria-label="{t('AI 接管案例','AI control example')}">
-<div class="theater"><div class="case-nav"><div><img width="25" height="25" src="/assets/brand.webp" alt=""> <strong>{t('三角洲行动','Delta Force')}</strong><span>Windows　·　{t("官方游戏原图","Official game imagery")}</span></div>
-<a href="{footage}" target="_blank" rel="noopener noreferrer">{icon("play")}{t("观看官方实机视频","Official gameplay")} {icon("arrow")}</a></div>
-<div class="case-screen"><a class="fail" hidden href="{remote}">{t("打开官方图库查看原画面","View the original gallery")} ↗</a>
-{''.join(f'<img class="still" alt="{labels} · {names[i]}" width="1920" height="1080" referrerpolicy="no-referrer" src="{url}" '+('fetchpriority="high"' if not i else 'hidden loading="lazy"')+'>' for i,url in enumerate(shots))}
-</div>
-<div class="case-bottom"><div><small>{t("Windows 用户实测反馈","Windows user report")}</small><h2>{t("你来定目标，AI 接管操作。","You authorize. AI takes control.")}</h2><p>{t("在 Windows 上，用户已用轻点完成游戏内的行走和射击。","A Windows user reports using Qing to move and fire in the game.")}</p></div>
-<div class="stills" aria-label="{t('切换游戏原图','Switch screenshots')}">{''.join(f'<button data-shot="{i}" aria-pressed="{str(i==0).lower()}"><img referrerpolicy="no-referrer" src="{shots[i].replace(".1920x1080.",".600x338.")}" width="112" height="63" alt=""><span>{n}</span></button>' for i,n in enumerate(names))}</div></div>
-</div><p class="caption">{t("画面来自","Images from")} <a href="{remote}" target="_blank" rel="noopener noreferrer">{t("《三角洲行动》Steam 官方商店页","the official Delta Force Steam page")} ↗</a>{t("，仅作场景说明。接管效果由 Windows 用户反馈，官方图片与视频不含轻点操作记录。请遵守游戏规则。",". Illustrative only. The reported Qing session was not recorded here. Follow the game rules.")}</p></section>'''
-def originals(group,output):
+game_images=['https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/ss_6921b0b2af4a531ee67ec7c46260da4f572e6934.1920x1080.jpg?t=1797576480', 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/ss_77974f7b3602b89f690def79b8e0f45f741107e0.1920x1080.jpg?t=1797576480', 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2507950/ss_234e46270b0363529a1c695ae0f2637969427000.1920x1080.jpg?t=1797576480']
+def originals(group,output=None):
  if group=='shop':
   frames=[
    ('https://img.alicdn.com/imgextra/i4/O1CN01oSWebb28zQQFLxJDu_!!6000000008003-2-tps-2142-1350.png',t('千牛工作台','Qianniu'),'https://work.taobao.com/'),
    ('https://sf1-cdn-tos.toutiaostatic.com/obj/cognition-public/attachment_9efb62219fc64c9cbea6202cc448276b.png',t('巨量千川','Qianchuan'),'https://support.oceanengine.com/support/content/130409')]
   name=t('WPS 样表','WPS sample')
   source=t('官方产品图','Product image')
- else:
+ elif group=='tim':
   frames=[
    ('/assets/chrome-find.jpg',t('Chrome 搜索','Chrome search'),'https://search.bilibili.com/all?keyword=%E5%BD%B1%E8%A7%86%E9%A3%93%E9%A3%8E'),
    ('/assets/chrome-tim.jpg',t('B 站 · Tim','MediaStorm'),'https://space.bilibili.com/946974/upload/video')]
   name=t('邮件样稿','Email draft')
-  source=t('Chrome 实际截图','Chrome screenshot')
+  source=t('Chrome 截图','Chrome screenshot')
+ else:
+  frames=[(url,label,'https://store.steampowered.com/app/2507950/Delta_Force/') for url,label in zip(game_images,[t('行走','Move'),t('瞄准','Aim'),t('射击','Fire')])]
+  source=t('游戏官方原图','Official image')
  views=[]
  buttons=[]
  for i,(src,title,dest) in enumerate(frames):
-  eager='fetchpriority="high"' if group=='shop' and i==0 else 'loading="lazy"'
-  views.append(f'''<figure class="actual" data-view="{i}"><button class="expand" aria-label="{t("放大","Enlarge")} {title}">
+  eager='fetchpriority="high"' if group=='shop' and i==0 else 'loading="eager"' if i==0 else 'loading="lazy"'
+  preview=src.replace('.1920x1080.','.600x338.')
+  views.append(f'''<figure class="actual" data-view="{i}" {'' if not i else 'hidden'}><button class="expand" aria-label="{t("放大","Enlarge")} {title}">
 <img alt="{title} · {source}" src="{src}" referrerpolicy="no-referrer" {eager}><span>{icon("arrow")}</span></button>
 <figcaption><strong>{title}</strong><a href="{dest}" target="_blank" rel="noopener noreferrer">{source}　·　{t("查看来源","Source")} {icon("arrow")}</a></figcaption></figure>''')
-  buttons.append(f'<button class="thumb" data-snap="{i}"><img loading="lazy" referrerpolicy="no-referrer" src="{src}" alt=""><span>{title}</span></button>')
- buttons.append(f'<button class="thumb out" data-snap="2"><b>{"W" if group=="shop" else "✉"}</b><span>{name}</span></button>')
- return f'''<div class="case-view photo-set">{''.join(views)}<div data-view="2">{output}</div>
+  buttons.append(f'<button class="thumb" data-snap="{i}"><img loading="lazy" referrerpolicy="no-referrer" src="{preview}" alt=""><span>{title}</span></button>')
+ if output:
+  buttons.append(f'<button class="thumb out" data-snap="2"><b>{"W" if group=="shop" else "✉"}</b><span>{name}</span></button>')
+  views.append(f'<div data-view="2" class="result" hidden><button class="read-all">{t("展开","Expand")} {icon("arrow")}</button>{output}</div>')
+ return f'''<div class="case-view photo-set"><div class="visual">{''.join(views)}</div>
 <div class="thumbs">{''.join(buttons)}</div></div>'''
 
 def cases():
@@ -81,7 +76,7 @@ def cases():
  ('shop','M3 10h18L19 4H5l-2 6Zm1 0v10h16V10m-12 0v1a2.5 2.5 0 0 0 5 0v-1m0 0v1a2.5 2.5 0 0 0 5 0v-1M9 20v-5h5v5',t('AI 开店','Shop report'),t('千牛 · 巨量千川 · WPS','Qianniu · Qianchuan · WPS')),
  ('tim','M3 5h18v14H3zM4 6l8 7 8-7',t('B 站追更','Creator digest'),t('Chrome · 影视飓风 · 邮箱','Chrome · Bilibili · Email')),
  ('game','M8 6h8c3 0 4 2 5 6l1 5c0 3-2 3-4 1l-3-3H9l-3 3c-2 2-4 2-4-1l1-5c1-4 2-6 5-6Zm-2 5h4m-2-2v4m7-2h.1M18 9h.1',t('游戏接管','Game control'),t('Windows · 三角洲行动','Windows · Delta Force'))]
- switches=''.join(f'<a href="#{u}" data-case="{u}" aria-controls="{u}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="{shape}"/></svg><span><strong>{title}</strong><small>{names}</small></span></a>' for u,shape,title,names in labels)
+ switches=''.join(f'<a href="#{u}" data-case="{u}" aria-controls="{u}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="{shape}"/></svg><span><strong>{title}</strong></span></a>' for u,shape,title,names in labels)
  def copy():return f'<button class="copycmd">{icon("plus")}<span>{t("复制指令","Copy prompt")}</span></button>'
  shop_prompt=t('打开已登录的千牛和巨量千川，把昨天和前天的经营数据汇总到一张 WPS 表。对比店铺订单、支付金额和千川投产比，标出变化最大的指标，给我三条建议。两个平台分开算，不改预算。','Open my signed-in Qianniu and Qianchuan dashboards. Put the last two full days of data into one WPS sheet. Compare orders, paid sales and ad returns. Show the biggest changes and give me three suggestions. Keep attribution separate and leave budgets untouched.')
  tim_prompt=t('打开 Chrome，去 B 站找到影视飓风 Tim。看看最近 7 天发了什么，写成一篇 300 字的简报，附上发布日期、视频链接和最值得看的一条。如果没有更新就告诉我。把稿子写进邮件，我确认后发到我的邮箱。','Open Chrome and find Tim’s MediaStorm channel on Bilibili. Check the last seven days, write a short digest with dates and links, and pick one to watch. Say if there are no updates. Draft the email and send it to my inbox after I confirm.')
@@ -123,12 +118,29 @@ def cases():
 <div class="task-actions">{copy()}<a href="https://space.bilibili.com/946974" target="_blank" rel="noopener noreferrer">{t("查看影视飓风主页","Open MediaStorm")}{icon("arrow")}</a></div></div>
 {originals('tim',tim_out)}</article>
 <p class="caption">{t("流程示例 · 截图与邮件样稿取自 2026 年 12 月的公开投稿。需在已登录的邮箱中核对收件人并确认发送。","Example workflow using earlier public uploads. Actual results depend on visible posts. Sign in and confirm before sending.")}</p>'''
- return f'''<section class="showcases" id="demo" aria-label="{t("使用案例","Use cases")}">
-<div class="switches">{switches}</div>
-<div data-example="shop">{shop}</div><div data-example="tim">{tim}</div><div data-example="game">{demo()}</div>
-<dialog class="zoom"><form method="dialog"><button aria-label="{t('关闭','Close')}">×</button></form><img alt=""></dialog></section>'''
+ game=f'''<article class="scenario gaming" id="game">
+<div class="case-text"><div class="eyebrow">{t("游戏接管　/　Windows 用户反馈","GAME CONTROL　/　WINDOWS")}</div>
+<h2>{t("你来定目标，<br>AI 接管操作。","You set the goal.<br>AI takes control.")}</h2>
+<p class="prompt">{t("在《三角洲行动》里，Windows 用户反馈曾让轻点完成行走和射击。切换画面，看看第一人称视角下的移动、瞄准与射击场景。","A Windows user reports moving and firing with Qing in Delta Force. Explore the official scenes to see movement, aiming and firing from the player’s perspective.")}</p>
+<div class="task-actions"><a href="https://www.bilibili.com/video/BV1X1421C7qJ/" target="_blank" rel="noopener noreferrer">{icon('play')}{t("观看官方实机视频","Official gameplay")} {icon('arrow')}</a></div></div>
+{originals('game')}</article>
+<p class="caption">{t("游戏官方图片与视频仅展示场景。操作效果来自用户反馈，尚无对应的轻点实测录屏。请遵守游戏规则。","Official images and video illustrate the setting. The reported Qing session has no corresponding recording. Follow the game rules.")}</p>'''
+ slides=[];notes=[]
+ for idx,(entry,(key,_,name,_)) in enumerate(zip([shop,tim,game],labels)):
+  body,note=entry.split('<p class="caption">')
+  slides.append(f'<div data-example="{key}" role="group" aria-label="{idx+1} / 3 · {name}" data-pos="{[0,1,-1][idx]}">{body}</div>')
+  notes.append(f'<p class="caption" data-note="{key}">{note}')
+ return f'''<section class="showcases" id="demo" aria-roledescription="{t("轮播","carousel")}" aria-label="{t("使用案例","Use cases")}">
+<div class="selector"><div class="switches">{switches}</div>
+<button id="rotate" aria-label="{t("暂停轮播","Pause carousel")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div>
+<div class="viewport" tabindex="0" aria-label="{t('左右滑动或用方向键切换案例','Swipe or use the arrow keys to change cases')}">
+<div class="track">{''.join(slides)}</div>
+<button class="side prev" aria-label="{t('上一个案例','Previous case')}"><span>{icon('next')}</span></button>
+<button class="side next" aria-label="{t('下一个案例','Next case')}"><span>{icon('next')}</span></button>
+</div><div class="notes">{''.join(notes)}</div>
+<dialog class="zoom"><button class="close" aria-label="{t("关闭","Close")}">×</button><img alt=""><div class="full-report"></div></dialog></section>'''
 
-def home():
+def home(feature):
  archs=[('darwin-arm64',t('Apple 芯片','Apple silicon'),'296 MiB'),('darwin-x64','Intel','305 MiB'),('win32-x64','x64','331 MiB')]
  def download(a):return '/downloads/Qing-'+ver+'-'+a+'.zip'
  hero=f'''<div class="hero">
@@ -143,7 +155,7 @@ def home():
  system=f'''<section class="block" id="system"><div class="kicker">01　/　{t("工作原理","HOW IT WORKS")}</div><h2>{t("一件事，三种做法。","Three ways to get one job done.")}</h2>
 <p class="intro">{t('接得上服务，就用 MCP。能用命令做，就走 CLI。剩下需要看界面的步骤，交给软件控制。','Use MCP for services, CLI for repeatable commands and screen control for visual steps.')}</p>
 <div class="methods">{''.join(f'<article><div>{icon(i)} {k}</div><h3>{h}</h3><p>{p}</p></article>' for i,k,h,p in methods)}</div>
-<p class="sub">{t("目录收录 851 款软件与工具。可用能力取决于平台、安装和授权，只有已适配的任务能自动串联。","851 listings in the catalog. Support depends on platform, installation and authorization. Automated chains are limited to supported tasks.")} <a href="{link('/guides/mcp-cli/')}">{t("查看接入方式","Integration guide")} ↗</a></p></section>'''
+<p class="sub">{t("目录收录 851 款软件与工具。可用能力取决于平台、安装和授权，只有已适配的任务能自动串联。","851 listings in the catalog. Support depends on platform, installation and authorization. Automated chains are limited to supported tasks.")} <a href="{link('/guides/mcp-cli/')}">{t("查看接入方式","Integration guide")} ↗</a></p>{feature}</section>'''
  examples=[('plus',t('理解资料','Read files'),t('把两份报价的差异，整理成一张表。','Compare two quotes in a table.'),t('在「＋」里添加 PDF、表格或网页，先预览将要发送的内容。让轻点标出价格、交付时间和漏项。','Add a PDF, spreadsheet or URL. Preview what will be sent and ask Qing to flag differences in price, timing and missing terms.')),
  ('tools',t('跨软件协作','Work across apps'),t('算完预算，顺手做好看板和汇报。','Turn a calculation into a dashboard.'),t('试着输入「计算 128 × 36 → WPS 表格 → Chrome 看板 → 飞书草稿」。检查步骤，再授权执行。草稿由你决定何时发送。','Try “计算 128 × 36 → WPS 表格 → Chrome 看板 → 飞书草稿”. Review the plan, then create the spreadsheet, dashboard and draft. You decide when to send.')),
  ('media-compose',t('创作图片与视频','Create media'),t('写下一句话，做成一段镜头。','From a line of text to a video shot.'),t('在对话中切换 AI-HIVE 图片或视频模型。选画幅、时长或参考素材，确认预计蜂蜜消耗后再生成。','Choose an AI-HIVE image or video model. Review the format, reference inputs and estimated credits before generation.'))]
@@ -163,9 +175,11 @@ if __name__=='__main__':
  subprocess.run(['node',str(base/'tools/site-samples.cjs')],check=True)
  urls=[]
  for english in (False,True):
-  home()
+  heading,description,article,feature=paper.render(english,gh,asset)
+  page(paper.ROUTE,heading+t(' | 轻点技术报告',' | Qing technical report'),description,article)
+  home(feature)
   title=t('使用指南','Qing guides')
-  index=''
+  index=f'<li><a href="{link(paper.ROUTE)}">{heading}</a><span>{description}</span></li>'
   for slug,zh,en,cn,us in guides:
    h=t(zh,en)
    lines=t(cn,us).split('|')

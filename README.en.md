@@ -2,7 +2,7 @@
 
 **A free, open-source Chinese desktop assistant in the style of Skydive.** Combine MCP tools, CLI adapters and window control in a single conversation.
 
-[Website](https://dive.infimind.com/en/?utm_source=github) · [Windows case study](https://dive.infimind.com/en/?utm_source=github#game) · [Download](https://github.com/wubin1836/Qing/releases/latest) · [中文说明](README.md)
+[Website](https://dive.infimind.com/en/?utm_source=github) · [Cases](#three-use-cases) · [Technical report](docs/architecture.en.md) · [Download](https://github.com/wubin1836/Qing/releases/latest) · [中文说明](README.md)
 
 ![Qing desktop workflow with sample data](website/assets/plus.png)
 
@@ -12,8 +12,29 @@
 2. Use a sample window to test permissions. Ask answers questions, Guide shows where to click and Act runs authorized actions. Some steps need your confirmation. The desktop interface is in Chinese.
 3. Connect your own AI-HIVE credentials for online chat, image or video generation. Content selected for online use may be sent to the provider. Local preferences are editable. Cloud personalization is off by default.
 
+## Three use cases
+
+Open a preview to explore the corresponding [interactive example](https://dive.infimind.com/en/?utm_source=github#demo).
+
+| [Store review](https://dive.infimind.com/en/?utm_source=github#shop) | [Creator digest](https://dive.infimind.com/en/?utm_source=github#tim) | [Game control](https://dive.infimind.com/en/?utm_source=github#game) |
+| :--- | :--- | :--- |
+| [![Qianniu, Qianchuan and WPS](docs/cases/shop-en.jpg)](https://dive.infimind.com/en/?utm_source=github#shop) | [![Researching Tim on Bilibili](docs/cases/tim-en.jpg)](https://dive.infimind.com/en/?utm_source=github#tim) | [![Official Delta Force scene](docs/cases/game-en.jpg)](https://dive.infimind.com/en/?utm_source=github#game) |
+| What did an extra ¥400 in ad spend buy? Compare store sales and ad-attributed revenue separately in a [sample workbook](website/assets/shop-en.xlsx). | Use Chrome to look up Tim’s recent Bilibili posts. Draft an email with publication dates and links for review. | A Windows user reported movement and firing in Delta Force. [Official gameplay](https://www.bilibili.com/video/BV1X1421C7qJ/) illustrates the setting. |
+
+The first two examples are staged workflows with sample data and an unsent draft. We have no recording of the reported game session. Third-party imagery belongs to the respective owners. Source links appear in each example on the website.
+
+## Technical report
+
+**[How Qing executes desktop tasks](docs/architecture.en.md)** · [Web and print edition](https://dive.infimind.com/en/guides/architecture/?utm_source=github) · [中文](docs/architecture.md)
+
+A target can move while the model is deciding where to click. A connected service might even change its tool definitions. Follow a request through routing, target validation, execution and file verification, with decision rules, experiments and links to the implementation.
+
+[![Figure 1. From authorization to output verification](website/assets/architecture-en.svg)](docs/architecture.en.md)
+
+The 0.9.0 client passed 301 automated tests. In a simulation of 3,200 requests with 64 injected faults, the client blocked all 64 duplicate attempts during cooldown. [Methods and limitations](https://dive.infimind.com/en/guides/architecture/#sec-08) distinguish this experiment from release checks and field reports.
+
 ## Architecture
 
-[Tool bridge](app/bridge-tools.cjs) handles MCP tools and command adapters. [Window sessions](app/session.cjs) check the selected window before input. [Task orchestration](app/conductor.cjs) coordinates supported workflows across apps. The catalog lists 851 apps and tools. Capabilities vary by OS, installation and authorization. A Windows user reported movement and firing in Delta Force. Official game images illustrate the setting. We have no recording of that session. Screen understanding uses samples.
+[Tool bridge](app/bridge-tools.cjs) handles MCP tools and command adapters. [Window sessions](app/session.cjs) check the selected window before input. [Task orchestration](app/conductor.cjs) coordinates supported workflows across apps. The catalog lists 851 apps and tools. Capabilities vary by OS, installation and authorization. Screen understanding uses samples.
 
 See [model integration](app/hive.cjs), [image and video jobs](app/creative.cjs), [memory](app/memory.cjs) and [build instructions](README.md#从源码构建). The independent Qing project is unaffiliated with OpenAI. Original code is [Apache-2.0](LICENSE). The client is free forever. Third-party model services, weights and credits retain their own terms and may cost money. See [third-party notices](app/ThirdParty.txt). Follow [releases](https://github.com/wubin1836/Qing/releases) for updates.
