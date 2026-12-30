@@ -82,13 +82,13 @@ async function handle(name,id,el){
  }
  closePop()
  if(name.startsWith('input'))return Intake.handle(name,id,el)
- if(Intake.has()&&(['windows','apps','sight'].includes(name)||name==='mode'&&id!=='ask'))return notify('已添加附件，请先发送或清空附件。')
+ if(Intake.has()&&(['windows','apps','duplex','sight'].includes(name)||name==='mode'&&id!=='ask'))return notify('已添加附件，请先发送或清空附件。')
  if(name==='findChat'){const f=$('filterChat');f.hidden=!f.hidden;el.setAttribute('aria-expanded',String(!f.hidden));f.value='';paintHistory();if(!f.hidden)f.focus();return}
  if(name==='refreshHoney')return window.refreshHoney?.(true)
  if(name==='topup')return call('open','recharge')
  if(name.startsWith('hub_'))return hubClick(name.slice(4),id,el)
  if(name==='saveChats')return enableChats()
- if(['windows','apps','compact','sight','choose','extract','mark'].includes(name)&&window.artActive?.())return notify('请先退出创作，已保留输入内容。')
+ if(['windows','apps','compact','duplex','sight','choose','extract','mark'].includes(name)&&window.artActive?.())return notify('请先退出创作，已保留输入内容。')
  if(name==='drop'&&!historyPending&&(id==='all'||history[Number(id)]?.id===activeThread)){clearTimeout(chatSave);activeThread=null;await call('reset');resetLocal()}
  if(['memory','saveMemory','folderMemory','useStyle','clearMemory','compressMemory','doMemory','models','createKind','exitArt','reviseMedia','commitMedia','checkMedia','openMedia'].includes(name))return window.studioAction(name,id,el)
  if(name==='shareWindow'&&attached&&String(attached.frameId)===id){const p=modal._payload;modal.close()
@@ -178,6 +178,9 @@ async function handle(name,id,el){
  case 'followClick':if(!phase&&plan&&!plan.marks){mode='act';task.value='点击'+plan.label;sync();task.focus()}return
  case 'extract':if(attached&&!phase){const draft=task.value;mode='ask';task.value='提取窗口文字';await send();if(!task.value)task.value=draft}return
  case 'windows':return windows()
+ case 'duplex':return showDuplex()
+ case 'duplexWindows':return windows('duplex')
+ case 'chooseDuplex':return choose(id,'duplex')
  case 'sight':return showSight()
  case 'chooseSight':return choose(id,true)
  case 'choose':return choose(id)

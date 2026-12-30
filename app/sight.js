@@ -16,35 +16,52 @@ function stopSight(reason=''){
  $('sightBox')?.remove()
  if(reason)notify(reason)
 }
-function showSight(){
+function showSight(direct=false){
  if(phase||plan||liveRoute||activeSight||recording)return notify('请先结束当前任务。')
- if(profile.provider!=='api'||!profile.connected.api)return dialog('实况需要 AI-HIVE API','<p>实况使用 GPT-6.3 Astra 识别画面变化和语音。MCP 连接只支持文字。</p>'+btn('settings','连接 AI-HIVE','key-round','primary'))
+ const hive=profile.provider==='api'&&profile.connected.api
+ if(!hive&&!((direct||mode==='ask')&&profile.realtime))return dialog('连接实况服务','<p>问一问的实时对话可单独连接阿里云百炼。其他实况功能使用 AI-HIVE API。</p>'+btn('settings','偏好设置','key-round','primary'))
  if(!attached)return windows(true)
  if(task.value.length>2000)return notify('实况任务请控制在 2000 字以内。')
  freezeObserve()
- const view=mode,frameId=attached.frameId
+ const view=direct?'ask':mode,frameId=attached.frameId
  dialog('实况 · '+modes[view][0],`<section id="sightBox">
    <div class="sightView"><img id="sightStill" alt="所选窗口" src="${attached.screen.url}"><canvas id="sightCanvas" hidden></canvas>
    <div class="sightBadge"><i></i><span id="sightState">预览 · 尚未采集</span></div><div id="sightClock"></div></div>
-   <div class="sightInfo"><b>${H(attached.app)} · ${H(attached.name)}</b><span>AI-HIVE　/　GPT-6.3</span></div>
+   <div class="sightInfo"><b>${H(attached.app)} · ${H(attached.name)}</b><span id="sightReceiver">AI-HIVE　/　GPT-6.3</span></div>
    <textarea id="sightPrompt" maxlength="2000" rows="2" aria-label="实况任务" placeholder="${view==='ask'?'例如，哪一步开始出现报错？':view==='guide'?'例如，帮我找到刚出现的导出按钮':'例如，切换到预览页'}">${H(task.value)}</textarea>
-   <div class="sightOptions" id="sightOptions"><button id="sightMic" aria-pressed="false">${icon('mic')} 加入语音</button>
+   <div class="sightOptions" id="sightOptions">
+   ${view==='ask'?'<button id="sightDuplex" aria-pressed="false">'+icon('mic')+' 实时对话</button>':''}
+   <button id="sightMic" aria-pressed="false">${icon('mic')} 加入语音</button>
    ${view==='ask'?'<button id="sightTalk" aria-pressed="false">'+icon('mic')+' 连续追问</button><button id="sightLoop" aria-pressed="false">'+icon('scan')+' 变化时自动分析</button>':''}</div>
    <p id="sightPrivacy"></p><div id="sightLine" role="status"></div>
-   <div class="sightActions"><span>Esc 随时停止</span><button id="sightReconnect" class="link" hidden>重新连接</button><button id="sightEdit" class="link" hidden>改口</button><button id="sightCancel" class="secondary">取消</button><button id="sightGo" class="primary">开始预览</button></div>
+   <div class="sightActions"><span>Esc 随时停止</span><button id="sightReconnect" class="link" hidden>重新连接</button><button id="sightEdit" class="link" hidden>改口</button><button class="secondary" id="liveMute" hidden>静音</button><button id="sightCancel" class="secondary">取消</button><button id="sightGo" class="primary">开始预览</button></div>
   </section>`,true)
  const go=$('sightGo'),input=$('sightPrompt'),mic=$('sightMic'),loop=$('sightLoop'),line=$('sightLine')
  const talk=$('sightTalk'),talkOn=()=>talk?.getAttribute('aria-pressed')==='true'
- const micOn=()=>talkOn()||mic.getAttribute('aria-pressed')==='true'
+ const duo=$('sightDuplex'),duplexOn=()=>duo?.getAttribute('aria-pressed')==='true'
+ if(!hive||direct){
+  duo.setAttribute('aria-pressed','true');duo.disabled=true
+  for(const x of [mic,talk,loop])x.hidden=true
+ }
+ const micOn=()=>duplexOn()||talkOn()||mic.getAttribute('aria-pressed')==='true'
  const loopOn=()=>loop?.getAttribute('aria-pressed')==='true'
  function describe(){
+  $('sightReceiver').textContent=duplexOn()?'阿里云百炼　/　千问 Omni':'AI-HIVE　/　GPT-6.3'
+  input.placeholder=duplexOn()?'可选，告诉轻点你希望关注什么。开始后直接说话。':input.dataset.original
+  if(duplexOn()){
+   $('sightPrivacy').textContent=profile.realtime?'最长 3 分钟。麦克风原声和上面的问题直连百炼，说话时每秒约发送一张所选窗口画面。可以随时插话，按百炼用量计费。只回答，不操作。':'请先在偏好设置绑定阿里云百炼，其他功能继续使用 AI-HIVE。'
+   go.textContent=profile.realtime?'同意并开始对话':'连接百炼'
+   return
+  }
   $('sightPrivacy').textContent=talkOn()?'60 秒内持续听取。每次停顿后自动发送该句原声、选定窗口画面和上轮答复摘要给 AI-HIVE，最多 3 次。再开口会打断回答，已发送的请求仍可能计费。只回答，不操作。':loopOn()?'开启后按变化发送选定窗口的关键画面、问题和上轮答复摘要，最多 3 次，按次计费。只回答，不动电脑。':
    '只看选定窗口，最长 60 秒。'+(micOn()?'麦克风录一句话，最长 10 秒。':'不开麦克风。')+'点分析后发送至多 4 张画面'+(micOn()?'、原始语音':'')+'和问题，按次计费。'+(view==='act'?'动作由你核准。':'')
   go.textContent=talkOn()?'同意并开始追问':loopOn()?'同意并连续分析':micOn()?'开启窗口和麦克风':'开始窗口预览'
  }
- for(const b of [mic,talk,loop].filter(Boolean))b.onclick=()=>{
+ input.dataset.original=input.placeholder
+ for(const b of [duo,mic,talk,loop].filter(Boolean))b.onclick=()=>{
+   if(!hive||direct)return
    const v=b.getAttribute('aria-pressed')!=='true'
-   for(const x of [mic,talk,loop].filter(Boolean))x.setAttribute('aria-pressed',String(x===b&&v))
+   for(const x of [duo,mic,talk,loop].filter(Boolean))x.setAttribute('aria-pressed',String(x===b&&v))
    describe()
  }
  describe()
@@ -52,7 +69,7 @@ function showSight(){
  $('sightCancel').onclick=()=>{if(activeSight)stopSight('实况已停止。');else modal.close()}
  $('sightEdit').onclick=()=>{
   stopSight()
-  if(!attached||attached.frameId!==frameId||mode!==view)return
+  if(!attached||attached.frameId!==frameId||!direct&&mode!==view)return
   showSight()
   if($('sightPrompt')){
    $('sightLine').textContent='旧指令已停止。修改文字，或重新加入语音。'
@@ -61,10 +78,11 @@ function showSight(){
  }
  go.onclick=async()=>{
   if(activeSight)return
+  if(duplexOn()&&!profile.realtime){return duplexSettings()}
   const text=input.value.trim()
   if(!text&&!micOn()){line.textContent='先写下任务，也可以选择加入语音。';input.focus();return}
-  if(!attached||attached.frameId!==frameId||mode!==view){modal.close();return notify('窗口已变化，请重新开始。')}
-  const r=activeSight={ticket:crypto.randomUUID(),frameId,view,text,mic:micOn(),loop:loopOn(),dialogue:talkOn(),frames:[],ready:false,busy:false,started:performance.now(),sent:0}
+  if(!attached||attached.frameId!==frameId||!direct&&mode!==view){modal.close();return notify('窗口已变化，请重新开始。')}
+  const r=activeSight={ticket:crypto.randomUUID(),frameId,view,text,mic:micOn(),loop:loopOn(),dialogue:talkOn(),duplex:duplexOn(),frames:[],ready:false,busy:false,started:performance.now(),sent:0}
   const current=()=>activeSight===r&&modal.open&&!!$('sightBox')&&attached?.frameId===r.frameId
   const fail=msg=>{if(activeSight===r)stopSight(msg)}
   go.disabled=true;input.readOnly=true;$('sightOptions').hidden=true
@@ -75,8 +93,8 @@ function showSight(){
    if(!current()||r.busy||r.ready)return
    const text=input.value
    stopSight()
-   if(!attached||attached.frameId!==frameId||mode!==view)return
-   task.value=text;showSight()
+   if(!attached||attached.frameId!==frameId||!direct&&mode!==view)return
+   task.value=text;showSight(direct)
    if(!$('sightPrompt'))return
    // Reacquire only this window and only a manual, silent preview. Never replay
    // an upload, voice authorization, continuous mode or a previous action.
@@ -87,6 +105,7 @@ function showSight(){
   const pause=label=>{
    rhythm.reset();r.frames.length=0;r.ready=r.stable=false;r.paused=true
    if(r.dialogue){r.pcm=null;r.resetEar?.()}
+   r.pauseDuplex?.()
    $('sightBox').classList.add('sightPaused')
    $('sightState').textContent=label
    const c=$('sightCanvas')
@@ -96,7 +115,7 @@ function showSight(){
   r.timer=setInterval(()=>{
    if(!current())return fail('')
    const elapsed=performance.now()-r.started
-   const remain=60-Math.floor(elapsed/1000)
+   const remain=(r.duplex?180:60)-Math.floor(elapsed/1000)
    $('sightClock').textContent=remain+' s'
    if(remain<=0)return fail('本次实况已结束。')
    if(rhythm.expired(elapsed))pause('视频暂停 · 等待新画面')
@@ -107,6 +126,7 @@ function showSight(){
   },250)
   const update=()=>{
    if(!current()||r.busy)return
+   if(r.duplex){go.disabled=true;go.textContent=r.paused?'等待画面':r.voiceState||'连接百炼…';return}
    go.disabled=!r.ready||r.mic&&!r.pcm||r.loop||r.dialogue
    go.textContent=r.paused?'等待新画面':r.dialogue?'正在听 · '+r.sent+' / 3':r.loop?'等待画面变化':r.mic&&!r.pcm?'请说一句话':'发送并分析'
   }
@@ -148,12 +168,12 @@ function showSight(){
     if(r.dialogue?r.pcm:r.ready&&r.stable&&r.changed)void analyze()
    }catch(e){fail(e.message)}
   }
-  go.onclick=analyze
+  go.onclick=r.duplex?null:analyze
   try{
-   const id=await call('armSight',{frameId,mode:view,mic:r.mic,continuous:r.loop,dialogue:r.dialogue,ticket:r.ticket})
+   const id=await call('armSight',{frameId,mode:view,mic:r.mic,continuous:r.loop,dialogue:r.dialogue,duplex:r.duplex,ticket:r.ticket})
    if(!current()){call('endSight',id).catch(()=>{});return}
    r.id=id
-   $('sightEdit').hidden=false
+   $('sightEdit').hidden=r.duplex
    const stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:10,max:15}},audio:false})
    if(!current()){stream.getTracks().forEach(t=>t.stop());return}
    r.track=stream.getVideoTracks()[0]
@@ -202,11 +222,11 @@ function showSight(){
       if(r.paused){r.paused=false;$('sightBox').classList.remove('sightPaused')}
       g.drawImage(f,0,0,canvas.width,canvas.height)
       r.stable=o.confirmed;r.changed=o.changed
-      if(o.sample){
+      if(o.sample&&!r.duplex){
        r.frames.push({at:Math.floor(at),jpeg:canvas.toDataURL('image/jpeg',.76)})
        if(r.frames.length>3)r.frames.splice(1,1)
       }
-      r.ready=r.dialogue||!!r.frames.length
+      r.ready=r.duplex||r.dialogue||!!r.frames.length
       if(r.ready){r.lastGood=at;reconnect.hidden=true}
       $('sightState').textContent=({'scroll-up':'向上滚动','scroll-down':'向下滚动',settled:'画面已停稳',matched:'低帧率 · 已核对两帧'})[o.state]||'正在跟随'
       update()
@@ -216,7 +236,8 @@ function showSight(){
     }
    }
    pump().catch(()=>fail('视频处理已停止，请重试。'))
-   if(r.mic)await sightVoice(r,current,update,fail,analyze)
+   if(r.duplex)await startDuplexVoice(r,current,update,fail)
+   else if(r.mic)await sightVoice(r,current,update,fail,analyze)
   }catch(e){fail(e.name==='NotAllowedError'?'无法读取所选窗口或麦克风，请在权限向导中检查。':e.message)}
  }
 }

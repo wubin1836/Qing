@@ -218,13 +218,13 @@ guide('voice-control',"""
 说话输入和提交动作是两个步骤。用一个能心算复核的例子检查麦克风、数字识别和输出目标，避免把听错的数字写进报表。
 点击麦克风，按提示授权，只说「计算一百二十八乘三十六」。先看输入框，确认出现 128、乘号和 36。听写出现歧义时先编辑文字。
 在「帮我做」里补全输出目标。预览中应包含 WPS 表格、Chrome 看板和飞书草稿。轻点可使用本地听写，附带画面的模型请求可能发给服务商。
-核对结果 4,608。要更改未执行步骤，可以在暂停时尝试「跳过看板」。当前版本使用分段语音与采样画面，不能当作持续监听或原生双向视频流。
+核对结果 4,608。要更改未执行步骤，可以在暂停时尝试「跳过看板」。普通麦克风用于听写。如果要边说边问，选择「实时对话」。此模式只回答，不会执行上面的任务。
 ""","""
 Use voice input for a desktop workflow
 Test dictation, numbers and destinations separately before letting a spoken calculation reach a report.
 Allow microphone access when prompted. Dictate a short calculation and check that the text says 128 times 36. Correct transcription errors before submitting.
 Add the outputs in Act. Verify the workbook, browser dashboard and Feishu draft. Local dictation and cloud screen requests have different data flows.
-Check for 4,608. Use the pause controls to revise pending steps. The current client processes sampled screens and audio segments.
+Check for 4,608. Use the pause controls to revise pending steps. Use the separate Realtime button for interruptible conversation. That mode provides answers only.
 """,'计算 128 × 36 → WPS 表格 → Chrome 看板 → 飞书草稿','act')
 guide('screen-ocr',"""
 AI 识别屏幕按钮不准，怎样避免点错位置？
@@ -363,15 +363,15 @@ DeepSeek documents image understanding. Test audio, video and file formats on th
 ""","按先后顺序查看我提供的两张界面图，只说最后一张里暂存草稿的位置。如果看不清就说不确定，不操作电脑。")
 
 guide('realtime',"""
-Skydive 为什么快？实时看屏、语音打断和全双工有什么区别
-同一个 GPT-6.1 Terra 模型，在不同的电脑控制系统里速度可以相差很大。关键是动作执行期间，新画面和新的语音能否及时改变下一步。
-实时看屏要观察两个动作之间的变化。把按钮从左移到右，检查助手有没有继续使用旧坐标。单次上传完整视频只能检验离线理解。
-测试语音打断时，让助手读一段内容，在中间说“停，改为只列标题”。记录声音停下、旧操作取消和新任务开始的时间，缺一项都要注明。
-轻点目前按需选取窗口画面，语音按段处理。流式文字可以提前显示答案，原生双向语音和连续视频仍需要专门的会话支持。测试时请使用演示文件。
+轻点 0.99 实时对话怎么用？全双工语音、插话和共享窗口
+在电脑上讨论一张图时，你可以在轻点说话时改口。比如「先讲销量趋势」，听到一半打断它说「等一下，只看周五」。下面用一个小实验体验类似 Skydive 的语音交互。
+打开「偏好设置 → 实时对话」，填入阿里云百炼北京区业务空间的 API Host 和自己的 API Key，点「验证并绑定」。Mac 首次保存或升级后可能需要本人确认钥匙串访问。模型为 qwen3.8-omni-flash-realtime。确认业务空间有模型调用权限，费用按百炼规则计算。其他功能继续使用 AI-HIVE。
+在输入框旁点「实时对话 → 开始语音」，让轻点从一数到一百。它开口后说「停，只说 2947」。确认原来的声音停下、新回答接上。纯语音不需要录屏权限。建议戴耳机，避免扬声器回声触发误打断。
+需要看图时选择「一起看窗口」，选一个窗口并核对预览和问题。百炼接收麦克风语音，检测到开口后每秒约接收一张所选窗口画面。快速动画可能漏帧。实时对话只回答，不执行任务，每次最长 3 分钟。按 Esc 结束。
 ""","""
-Why is Skydive fast? Test live vision and voice interruption
-The same GPT-6.1 Terra model can respond at different speeds in different computer-use systems. What matters is whether new observations can redirect a task while actions are running.
-Move a button between two steps. Watch for stale clicks. A model that reads an uploaded clip has demonstrated offline video understanding only.
-Interrupt a spoken answer with a request for headlines only. Time when playback stops, when the previous actions are cancelled and when the revised task starts.
-Qing currently selects window frames and processes speech in segments. Streaming text can display results early. Native two-way voice and continuous video require separate session support. Use test files for these checks.
-""","请根据这份测试记录，分别计算从用户喊停到播报停止、旧动作取消和新任务开始的耗时，缺少时间戳时注明未测。")
+How to use full-duplex voice and share a window in Qing 0.99
+Ask about a chart. While Qing describes the whole week, interrupt with “Just Friday, please.” Try the following test for a Skydive-style conversation on your desktop.
+In Preferences (偏好设置) open Realtime (实时对话). Enter the API Host and your API Key for a Beijing workspace in Alibaba Cloud Model Studio. On Mac, confirm Keychain access when prompted. Verify access to qwen3.8-omni-flash-realtime. Provider fees apply. Other cloud requests still use AI-HIVE.
+Choose 开始语音 and ask Qing to count to 100. Interrupt with “Stop, just say 2947.” Check that playback stops and the answer changes. Voice alone requires no screen access. Headphones help reduce echo.
+For visual questions choose 一起看窗口, select one window and review the preview and prompt. The service receives microphone audio and about one frame per second during speech. Fast changes can be missed. Sessions are read-only and last up to three minutes. Press Esc to end.
+""","从一数到一百，每个数字慢慢读。")

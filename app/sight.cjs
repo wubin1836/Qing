@@ -57,7 +57,7 @@ async function recognize(q,transport){
  return q.mode==='ask'?{action:'answer',reason:txt}:parsePlan(txt,q.mode,q.screen)
 }
 // Window binding and usage limits live in the main process, separate from the UI.
-function bridge({agent,sources,receiver,recognize,expired,closed=()=>{},delta=()=>{},clock=Date.now}){
+function bridge({agent,sources,receiver,recognize,openDuplex,duplexEvent=()=>{},expired,closed=()=>{},delta=()=>{},clock=Date.now}){
  let active
  function end(id){
   const a=active
@@ -80,19 +80,24 @@ function bridge({agent,sources,receiver,recognize,expired,closed=()=>{},delta=()
  }
  async function watch(a){
   verify(a)
-  const w=await agent.sightTarget(a.frameId,a.controller.signal)
+  if(a.audioOnly)return
+  const w=await agent.sightTarget(a.frameId,a.controller.signal,a.duplex,true)
   verify(a)
   if(w!==a.target)throw Error('窗口已切换，实况已停止。')
   return w
  }
- async function arm({frameId,mode,continuous=false,mic=false,dialogue=false,ticket}){
-  if(active||!frameId||!['ask','guide','act'].includes(mode)||continuous&&(mic||mode!=='ask'))throw Error('请先停止上一段实况，或检查协助方式。')
+ async function arm({frameId,mode,continuous=false,mic=false,dialogue=false,duplex=false,audioOnly=false,ticket}){
+  if(audioOnly!==false&&(audioOnly!==true||!duplex||frameId!=null))throw Error('纯语音对话不能采集窗口。')
+  if(active||!frameId&&!audioOnly||!['ask','guide','act'].includes(mode)||continuous&&(mic||mode!=='ask'))throw Error('请先停止上一段实况，或检查协助方式。')
+  if(duplex!==false&&(duplex!==true||mode!=='ask'||mic!==true||continuous||dialogue||!openDuplex))throw Error('实时对话仅支持问一问。')
   if(dialogue!==false&&(dialogue!==true||mode!=='ask'||mic!==true||continuous))throw Error('语音追问仅支持问一问。')
   if(ticket!==undefined&&(typeof ticket!=='string'||!/^[a-f0-9-]{36}$/.test(ticket)))throw Error('实况请求无效。')
-  const a=active={id:randomUUID(),ticket,controller:new AbortController(),frameId,mode,mic:!!mic,dialogue,history:[],seq:0,left:continuous||dialogue?3:1,until:clock()+60000}
-  a.timer=setTimeout(()=>fail(a,'实况已到 60 秒上限。'),60000)
+  const limit=duplex?180000:60000
+  const a=active={id:randomUUID(),ticket,controller:new AbortController(),frameId,mode,mic:!!mic,dialogue,duplex,audioOnly,history:[],seq:0,left:continuous||dialogue?3:1,until:clock()+limit}
+  a.timer=setTimeout(()=>fail(a,duplex?'实时对话已到 3 分钟上限。':'实况已到 60 秒上限。'),limit)
   try{
-   a.target=await agent.sightTarget(frameId,a.controller.signal);verify(a)
+   if(audioOnly){a.granted=a.used=true;return a.id}
+   a.target=await agent.sightTarget(frameId,a.controller.signal,a.duplex);verify(a)
    return a.id
   }catch(e){end(a.id);throw e}
  }
@@ -116,9 +121,29 @@ function bridge({agent,sources,receiver,recognize,expired,closed=()=>{},delta=()
   }catch(e){fail(a,e.message)}
   cb(video?{video}:{})
  }
+ async function startDuplex({id,task}){
+  const a=active
+  if(!a?.duplex||id!==a.id||!a.granted||a.busy)throw Error('尚未授权实时对话。')
+  a.busy=true
+  try{
+   await watch(a)
+   const signal=a.controller.signal
+   a.link=await openDuplex({signal,task,
+    onEvent:event=>{if(active===a&&!signal.aborted&&clock()<a.until)duplexEvent({...event,id})},
+    onFail:reason=>fail(a,reason)})
+   await watch(a)
+   a.streaming=true
+  }catch(e){end(a.id);throw e}
+ }
+ function sendDuplex({id,pcm,jpeg}){
+  const a=active
+  if(!a?.streaming||!a.duplex||a.id!==id)throw Error('实时对话未就绪。')
+  if(a.audioOnly&&jpeg!==undefined)throw Error('纯语音对话不能发送画面。')
+  try{verify(a);a.link.push({pcm,jpeg})}catch(e){fail(a,'实时数据发送失败。');throw e}
+ }
  async function review({id,frames,task,pcm}){
   const a=active
-  if(!a||id!==a.id||!a.granted||a.busy||a.left<1||a.mic!==!!pcm)throw Error('本轮未获授权或已处理。')
+  if(!a||a.duplex||id!==a.id||!a.granted||a.busy||a.left<1||a.mic!==!!pcm)throw Error('本轮未获授权或已处理。')
   a.busy=true;a.left--;a.seq++
   const cycle=a.cycle=new AbortController()
   const signal=AbortSignal.any([a.controller.signal,cycle.signal])
@@ -150,10 +175,10 @@ function bridge({agent,sources,receiver,recognize,expired,closed=()=>{},delta=()
  }
  async function checkRaster(id){
   const a=active
-  if(!a?.granted||a.id!==id)return false
+  if(!a?.granted||a.audioOnly||a.id!==id)return false
   try{await watch(a);return true}
   catch{fail(a,'窗口身份或尺寸已改变，请重新选择。');return false}
  }
- return {arm,grant,review,end,checkRaster,interrupt}
+ return {arm,grant,startDuplex,sendDuplex,review,end,checkRaster,interrupt}
 }
 module.exports={bridge,packet,wave,sourceFor,recognize}

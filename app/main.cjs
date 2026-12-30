@@ -45,6 +45,7 @@ const write=(snapshot=settings)=>{
 }
 if(migrated){try{write()}catch{}}
 const vault=require('./vault.cjs').credentials(safeStorage,settings,env)
+const realtime=require('./duplex.cjs').binding({settings,vault,write})
 let historyRevision=0,accountVersion=0,hub
 const journal=require('./memory.cjs').memory(path.join(app.getPath('userData'),'memory'))
 function identity(provider,key,owner){
@@ -82,7 +83,7 @@ const {config,transport,...connectionAPI}=require('./connections.cjs').connectio
  settings,env,vault,emit,profile,write,stop,identity,switched,
  net:(url,opts)=>net.fetch(url,{...opts,credentials:'omit',useSessionCookies:false})
 })
-function profile(){return {qa:test,hasHistory:!!settings.recent&&!!settings.remember,setupDone:(!repairSetup&&!!settings.setupDone)||(test&&!process.argv.includes('--onboard-test')),provider:settings.provider,models:settings.models,accelerator:shortcut,remember:settings.remember,voiceReply:settings.voiceReply,mac,mini,connected:{api:vault.status('api')!=='empty',mcp:vault.status('mcp')!=='empty'},saved:{api:vault.status('api')==='saved',mcp:vault.status('mcp')==='saved'},speech:fs.existsSync(path.join(dir,'speech/model.int8.onnx'))}}
+function profile(){return {qa:test,realtime:realtime.host(),hasHistory:!!settings.recent&&!!settings.remember,setupDone:(!repairSetup&&!!settings.setupDone)||(test&&!process.argv.includes('--onboard-test')),provider:settings.provider,models:settings.models,accelerator:shortcut,remember:settings.remember,voiceReply:settings.voiceReply,mac,mini,connected:{api:vault.status('api')!=='empty',mcp:vault.status('mcp')!=='empty'},saved:{api:vault.status('api')==='saved',mcp:vault.status('mcp')==='saved'},speech:fs.existsSync(path.join(dir,'speech/model.int8.onnx'))}}
 function emit(name,data){if(win&&!win.isDestroyed())win.webContents.send('event',name,data)}
 function show(){if(mac&&app.isHidden())app.show();if(win.isMinimized())win.restore();win.show();win.focus()}
 function compact(enabled){
@@ -282,6 +283,12 @@ const api={
   compose:t=>cancellable(()=>agent.compose(t)),
   observe:id=>agent.observe(id??null),
   armSight,
+  startDuplex:q=>sight.startDuplex(q),
+  sendDuplex:q=>sight.sendDuplex(q),
+  saveRealtime:q=>{
+   if(sightId)throw Error('请先停止实况。')
+   return realtime.save(q)
+  },
   checkSightRaster:id=>sight.checkRaster(id),
   interruptSight:q=>sight.interrupt(q),
   reviewSight:q=>sight.review(q),
@@ -393,6 +400,19 @@ const api={
   close:()=>win.close(),minimize:()=>win.minimize(),maximize:()=>win.isMaximized()?win.unmaximize():win.maximize()
 }
 async function main(){
+  // Local bootstrap over a private pipe. Never use a command argument or a
+  // URL for the secret. Replacing a binding requires the preferences panel.
+  if(!test&&process.argv.includes('--bind-qwen-stdin')){
+    if(process.stdin.isTTY||settings.realtime)return app.exit(2)
+    const limit=setTimeout(()=>app.exit(3),55000)
+    try{
+      let input=''
+      for await(const chunk of process.stdin){input+=chunk;if(input.length>2048)throw Error()}
+      const {key,host}=JSON.parse(input)
+      await realtime.save({key,host})
+      clearTimeout(limit);return app.exit(0)
+    }catch{return app.exit(1)}
+  }
   const disabled=test||process.env.QING_NO_BOOTSTRAP==='1'
   hub=require('./directory.cjs').createDirectory({root:path.join(app.getPath('userData'),'tools-070'),engine:dir,disabled,vault,account:()=>settings.memoryId,
     resolve:async()=>{
@@ -440,7 +460,7 @@ async function main(){
   const visual=require('./sight.cjs')
   sight=visual.bridge({agent,receiver:()=>win.webContents.mainFrame,
    sources:()=>require('electron').desktopCapturer.getSources({types:['window'],thumbnailSize:{width:0,height:0},fetchWindowIcons:false}),
-   delta:q=>emit('sightDelta',q),
+   delta:q=>emit('sightDelta',q),openDuplex:realtime.open,duplexEvent:q=>emit('duplex',q),
    recognize:async q=>{
     let hint=''
     if(q.mode==='ask')try{hint=(await userBook()).hint()}catch{}
@@ -465,8 +485,8 @@ async function main(){
   if(mac)app.dock.setIcon(icon)
   const img=nativeImage.createFromPath(mac?path.join(__dirname,'tray.png'):icon).resize({width:18,height:18})
   img.setTemplateImage(mac)
-  tray=new Tray(img);tray.setToolTip('轻点 Qing 0.9.1 · 电脑操作')
-  const trayMenu=Menu.buildFromTemplate([{label:'打开轻点 Qing 0.9.1',click:()=>{compact(false);show()}},{label:'快速提问',click:toggleQuick},{label:'停止当前任务',click:()=>{stop();emit('stop');show()}},{type:'separator'},{label:'退出轻点',click:()=>app.quit()}])
+  tray=new Tray(img);tray.setToolTip('轻点 Qing 0.99.0 · 电脑操作')
+  const trayMenu=Menu.buildFromTemplate([{label:'打开轻点 Qing 0.99.0',click:()=>{compact(false);show()}},{label:'快速提问',click:toggleQuick},{label:'停止当前任务',click:()=>{stop();emit('stop');show()}},{type:'separator'},{label:'退出轻点',click:()=>app.quit()}])
   tray.setContextMenu(trayMenu)
   if(!mac)tray.on('double-click',show)
   Menu.setApplicationMenu(mac?Menu.buildFromTemplate([{label:'轻点',submenu:[{role:'about',label:'关于轻点'},{role:'hide',label:'隐藏轻点'},{role:'quit',label:'退出轻点'}]},{label:'编辑',submenu:['undo','redo','cut','copy','paste','selectAll'].map(role=>({role}))},{role:'windowMenu',label:'窗口'}]):null)

@@ -187,13 +187,13 @@ function session({native,folder,openPath,openTimeout,external,bitmap,getConfig,a
     if(!sel)throw Error('请选择列表中的窗口')
     return prepare(s,sel)
   }
-  async function sightTarget(frameId,signal){
+  async function sightTarget(frameId,signal,duplex=false,watching=false){
     requireFrame(frameId)
     const target=selection,snap=preview
-    if(!target||!snap||pending||now()-snap.at>180000)throw Error('请刷新窗口预览后开始实况。')
-    if(snap.provider!=='api'||getConfig().provider!=='api')throw Error('实况需要 AI-HIVE API 连接。')
+    if(!target||!snap||pending||!(duplex&&watching)&&now()-snap.at>180000)throw Error('请刷新窗口预览后开始实况。')
+    if(!duplex&&snap.provider!=='api'||getConfig().provider!==snap.provider)throw Error('实况需要 AI-HIVE API 连接。')
     const rows=await native('list',{},signal)
-    if(signal.aborted||target!==selection||preview!==snap||!rows.some(r=>same(r,target))||getConfig().provider!=='api')throw Error('窗口或连接已改变，请重新选择。')
+    if(signal.aborted||target!==selection||preview!==snap||!rows.some(r=>same(r,target))||getConfig().provider!==snap.provider)throw Error('窗口或连接已改变，请重新选择。')
     return target
   }
   async function sightTurn({frameId,mode,task,frames,pcm,signal,verify=()=>{}},recognize){

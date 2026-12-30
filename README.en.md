@@ -8,9 +8,17 @@
 
 ## Get started
 
-1. On macOS 14+ pick [Apple silicon](https://github.com/wubin1836/Qing/releases/download/v0.9.1/Qing-0.9.1-darwin-arm64.zip) or [Intel](https://github.com/wubin1836/Qing/releases/download/v0.9.1/Qing-0.9.1-darwin-x64.zip). On [Windows x64](https://github.com/wubin1836/Qing/releases/download/v0.9.1/Qing-0.9.1-win32-x64.zip) extract the entire folder before running Qing.exe. These are preview builds. Mac builds are not notarized and Windows builds are unsigned. [Verify checksums](https://github.com/wubin1836/Qing/releases/download/v0.9.1/SHA256SUMS.txt).
+1. On macOS 14+ pick [Apple silicon](https://github.com/wubin1836/Qing/releases/download/v0.99.0/Qing-0.99.0-darwin-arm64.zip) or [Intel](https://github.com/wubin1836/Qing/releases/download/v0.99.0/Qing-0.99.0-darwin-x64.zip). On [Windows x64](https://github.com/wubin1836/Qing/releases/download/v0.99.0/Qing-0.99.0-win32-x64.zip) extract the entire folder before running Qing.exe. These are preview builds. Mac builds are not notarized and Windows builds are unsigned. [Verify checksums](https://github.com/wubin1836/Qing/releases/download/v0.99.0/SHA256SUMS.txt).
 2. Use a sample window to test permissions. Ask answers questions, Guide shows where to click and Act runs authorized actions. Some steps need your confirmation. The desktop interface is in Chinese.
 3. Connect your own AI-HIVE credentials for online chat, image or video generation. Content selected for online use may be sent to the provider. Local preferences are editable. Cloud personalization is off by default.
+
+## Full-duplex voice in 0.99.0
+
+Open Preferences (偏好设置), then Realtime (实时对话). Enter your own Alibaba Cloud Model Studio Beijing workspace API Host and API Key. Choose 开始语音 for voice alone or 一起看窗口 to share one window. Speak while Qing is talking to interrupt it. Press Esc to end the session.
+
+The realtime path uses `qwen3.8-omni-flash-realtime`, with optional window sampling at about one frame per second during speech. Each read-only session lasts up to three minutes. Other cloud requests still use AI-HIVE. Provider charges apply separately.
+
+[Setup and privacy](https://dive.infimind.com/en/guides/realtime/) · [Verification notes](docs/realtime-099.md)
 
 ## Guides and free tools
 
@@ -37,7 +45,7 @@ A target can move while the model is deciding where to click. A connected servic
 
 [![Figure 1. From authorization to output verification](website/assets/architecture-en.svg)](docs/architecture.en.md)
 
-The 0.9.0 client passed 301 automated tests. In a simulation of 3,200 requests with 64 injected faults, the client blocked all 64 duplicate attempts during cooldown. [Methods and limitations](https://dive.infimind.com/en/guides/architecture/#sec-08) distinguish this experiment from release checks and field reports.
+Version 0.99.0 passed 312 local tests, 22 packaged checks on Apple silicon and 24 on Windows. The following fault-injection results are from 0.9.0. In a simulation of 3,200 requests with 64 injected faults, the client blocked all 64 duplicate attempts during cooldown. [Methods and limitations](https://dive.infimind.com/en/guides/architecture/#sec-08) distinguish this experiment from release checks and field reports.
 
 ## Architecture
 

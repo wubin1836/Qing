@@ -33,3 +33,26 @@ dialog:has(#sightBox){width:min(740px,90vw);max-height:94vh;border-radius:23px}
 .sightActions{margin-top:15px}
 .sightActions span{margin-right:auto;color:#607290;font-size:12px}
 @media(max-height:700px){.sightView{height:180px}.sightView>img,.sightView>canvas{max-height:180px}#sightLine:not(:empty){max-height:62px}}
+
+#desk .tools #liveStart{display:inline-flex;align-items:center;gap:6px;border:0;color:#2154b8;background:#edf4ff;border-radius:20px;padding:0 10px;height:30px;white-space:nowrap;font-size:13px;font-weight:520}
+#desk .tools #liveStart:hover{background:#dfeaff}
+#desk .inArt .tools #liveStart,body.compact #desk .tools #liveStart{display:none}
+@media(max-width:1040px){#liveStart span{display:none}#desk .tools #liveStart{padding:0 7px}}
+#duplexPrefs .field{margin:14px 0 8px}
+#duplexStatus{margin:10px 0 0}
+.sightOptions{flex-wrap:wrap;gap:6px}
+#sightBox #sightDuplex[aria-pressed="true"]{color:white;background:#2257ba;border-color:#2257ba}
+dialog:has(#sightBox.duplexBox){width:min(515px,92vw)}
+.liveScene{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;min-height:235px;margin:14px 0;background:radial-gradient(ellipse at 50% 25%,#e2efff,transparent 68%),linear-gradient(135deg,#f7faff,#f0f4fc);border-radius:18px;color:#142748}
+.liveScene b{font-size:19px;font-weight:580}
+#liveTip{font-size:13px;color:#536583}
+#duplexWave{display:flex;justify-content:center;align-items:center;gap:4px;width:82px;height:82px;border-radius:50%;background:linear-gradient(155deg,#498ef5,#1844bd);box-shadow:0 7px 20px #214cad30,inset 0 1px 2px #ffffff66;margin-bottom:13px}
+#duplexWave i{width:3px;border-radius:4px;background:#fff}
+@media(prefers-reduced-motion:no-preference){
+ #duplexWave.active i{animation:liveTone .46s infinite ease-in-out alternate}
+ #duplexWave.active i:nth-child(2n){animation-delay:-.32s}
+ #duplexWave.active i:nth-child(3n){animation-delay:-.56s}
+ @keyframes liveTone{from{transform:scaleY(.35)} to{transform:scaleY(1.3)}}
+}
+.duplexBox .sightActions button{display:inline-flex;align-items:center;gap:6px}
+.duplexBox .sightActions button svg{width:16px;height:16px}
