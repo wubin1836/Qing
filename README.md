@@ -8,7 +8,7 @@
 
 轻轻一点，让工作生活轻松一点。
 
-[**访问官网**](https://dive.infimind.com/?utm_source=github)　·　[**立即下载**](https://github.com/wubin1836/Qing/releases/latest)　·　[**查看 Windows 接管案例**](https://dive.infimind.com/?utm_source=github#demo)　·　[English](README.en.md)
+[**访问官网**](https://dive.infimind.com/?utm_source=github)　·　[**立即下载**](https://github.com/wubin1836/Qing/releases/latest)　·　[**查看 Windows 接管案例**](https://dive.infimind.com/?utm_source=github#game)　·　[English](README.en.md)
 
 **macOS 14+**　/　**Windows x64**　/　**Apache-2.0**
 
@@ -16,7 +16,7 @@
 
 轻点把 **MCP、CLI 和软件控制** 放进同一个对话框。你可以加一份文档来问问题，选一个窗口让它指出下一步，或者授权它执行支持的跨软件任务。
 
-[![轻点 0.9 的对话、附件与工具菜单，内容为演示数据](website/assets/plus.png)](https://dive.infimind.com/?utm_source=github#demo)
+[![轻点 0.9 的对话、附件与工具菜单，内容为演示数据](website/assets/plus.png)](https://dive.infimind.com/?utm_source=github#game)
 
 ## 直接下载 0.9.0
 
@@ -34,7 +34,11 @@
 2. **指给我**　选一个 Chrome 窗口，问「下载记录在哪里？」。轻点标出位置，你来确认和点击。
 3. **帮我做**　输入「计算 128 × 36 → WPS 表格 → Chrome 看板 → 飞书草稿」。核对计划后执行，最后检查表格结果 4608 和汇报草稿。需要安装相应应用，草稿由你确认发送。
 
-**Windows 用户实测反馈**　有用户在《三角洲行动》里让轻点接管行走和射击。查看[官网案例](https://dive.infimind.com/?utm_source=github#demo)和[游戏官方实机视频](https://www.bilibili.com/video/BV1X1421C7qJ/)。官方画面用于说明场景，用户反馈尚无对应录屏。游戏版本、输入支持和权限会影响结果，请遵守游戏规则。
+**[AI 开店](https://dive.infimind.com/?utm_source=github#shop)**　打开千牛与巨量千川，把两边的数据分开整理到一张 WPS 表里，比较订单变化和投放回报。[下载示例表格](https://dive.infimind.com/assets/shop-zh.xlsx)
+
+**[B 站追更](https://dive.infimind.com/?utm_source=github#tim)**　用 Chrome 查看影视飓风 Tim 最近的更新，整理带日期和出处的简报，核对邮件后发送给自己。上述两个案例是分步工作流示例，需自行授权登录，并根据实际页面操作。
+
+**Windows 用户实测反馈**　有用户在《三角洲行动》里让轻点接管行走和射击。查看[官网案例](https://dive.infimind.com/?utm_source=github#game)和[游戏官方实机视频](https://www.bilibili.com/video/BV1X1421C7qJ/)。官方画面用于说明场景，用户反馈尚无对应录屏。游戏版本、输入支持和权限会影响结果，请遵守游戏规则。
 
 ## 一条任务，怎么做？
 

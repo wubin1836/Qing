@@ -2,7 +2,7 @@
 
 **A free, open-source Chinese desktop assistant in the style of Skydive.** Combine MCP tools, CLI adapters and window control in a single conversation.
 
-[Website](https://dive.infimind.com/en/?utm_source=github) · [Windows case study](https://dive.infimind.com/en/?utm_source=github#demo) · [Download](https://github.com/wubin1836/Qing/releases/latest) · [中文说明](README.md)
+[Website](https://dive.infimind.com/en/?utm_source=github) · [Windows case study](https://dive.infimind.com/en/?utm_source=github#game) · [Download](https://github.com/wubin1836/Qing/releases/latest) · [中文说明](README.md)
 
 ![Qing desktop workflow with sample data](website/assets/plus.png)
 

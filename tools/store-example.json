@@ -1,0 +1,11 @@
+{
+  "headers":[["来源（示例）","指标","前天","昨天","相对变化（%）","观察与建议"],["Source (sample)","Metric","Two days ago","Yesterday","Change (%)","Notes"]],
+  "metrics":[
+    {"platform":["千牛","Qianniu"],"name":["支付金额（元）","Paid sales (CNY)"],"previous":34500,"current":38640,"notes":["支付金额增长 12%，单独核对店铺订单。","Paid sales rose 12%. Review store orders separately."]},
+    {"platform":["千牛","Qianniu"],"name":["支付订单（笔）","Paid orders"],"previous":300,"current":320,"notes":["新增 20 笔订单，检查热销款是否需要补货。","20 more orders. Check stock for bestsellers."]},
+    {"platform":["千牛","Qianniu"],"name":["平均每单（元）","Sales per order (CNY)"],"previous":115,"current":120.75,"notes":["支付金额除以支付订单数。","Paid sales divided by paid orders."]},
+    {"platform":["巨量千川","Qianchuan"],"name":["投放消耗（元）","Ad spend (CNY)"],"previous":2000,"current":2400,"notes":["消耗多了 400 元，按计划拆开比较。","Spend rose by CNY 400. Compare campaigns."]},
+    {"platform":["巨量千川","Qianchuan"],"name":["投放成交金额（元）","Attributed sales (CNY)"],"previous":10000,"current":10800,"notes":["成交增长 8%，低于消耗增速。","Attributed sales rose 8%, slower than spend."]},
+    {"platform":["巨量千川","Qianchuan"],"name":["投产比","ROAS"],"previous":5,"current":4.5,"notes":["仅用千川成交额除以千川消耗，未计退款。","Qianchuan sales divided by spend, before refunds."]}
+  ]
+}
