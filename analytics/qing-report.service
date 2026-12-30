@@ -1,0 +1,19 @@
+[Unit]
+Description=Qing website daily metrics
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+ExecStart=/usr/bin/python3 -B /srv/lingdrop/stats/report.py /srv/lingdrop/reports/stats.json /var/log/nginx /srv/lingdrop/releases
+UMask=0027
+Nice=15
+CPUQuota=25%
+MemoryMax=192M
+TimeoutStartSec=55
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/lingdrop/reports

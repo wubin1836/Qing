@@ -1,7 +1,7 @@
 from pathlib import Path
 from zipfile import ZipFile
 from hashlib import sha256
-import sys,os,subprocess,re,concurrent.futures,json,plistlib
+import sys,os,tempfile,subprocess,re,concurrent.futures,json,plistlib
 os.chdir(Path(__file__).resolve().parents[1])
 secrets=[b'sk-api-',b'sk-mcp-']
 stage=Path(os.environ.get('QING_STAGE','dist-090'))
@@ -28,10 +28,13 @@ def one(platform):
         if mac:
             info=plistlib.loads(z.read(folder+'/Contents/Info.plist'))
             assert info['CFBundleShortVersionString']==version and info['CFBundleVersion']=='902'
-            subprocess.run(['codesign','--verify','--deep',str(stage)+'/'+folder],check=True)
+            unpack=tempfile.TemporaryDirectory()
+            subprocess.run(['ditto','-xk',str(archive),unpack.name],check=True)
+            subprocess.run(['codesign','--verify','--deep',unpack.name+'/'+folder],check=True)
             for f in ['Contents/MacOS/Qing','Contents/Resources/engine/Window']:
-                arches=subprocess.check_output(['lipo','-archs',str(stage)+'/'+folder+'/'+f]).decode().split()
+                arches=subprocess.check_output(['lipo','-archs',unpack.name+'/'+folder+'/'+f]).decode().split()
                 assert ('arm64' if 'arm64' in platform else 'x86_64') in arches
+            unpack.cleanup()
         else:
             assert ('Qing-Windows-x64/Qing.exe' in names and root+'engine/Window.ps1' in names)
             native=z.read(root+'engine/Window.ps1')

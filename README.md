@@ -1,0 +1,92 @@
+<div align="center">
+
+<img src="website/assets/brand.webp" width="76" alt="轻点图标">
+
+# 轻点 Qing
+
+**新一代国产 Skydive 风格电脑助手 · 开源 · 客户端永久免费**
+
+轻轻一点，让工作生活轻松一点。
+
+[**访问官网**](https://dive.infimind.com/?utm_source=github)　·　[**立即下载**](https://github.com/wubin1836/Qing/releases/latest)　·　[**查看 Windows 接管案例**](https://dive.infimind.com/?utm_source=github#demo)　·　[English](README.en.md)
+
+**macOS 14+**　/　**Windows x64**　/　**Apache-2.0**
+
+</div>
+
+轻点把 **MCP、CLI 和软件控制** 放进同一个对话框。你可以加一份文档来问问题，选一个窗口让它指出下一步，或者授权它执行支持的跨软件任务。
+
+[![轻点 0.9 的对话、附件与工具菜单，内容为演示数据](website/assets/plus.png)](https://dive.infimind.com/?utm_source=github#demo)
+
+## 直接下载 0.9.0
+
+| 你的电脑 | 安装包 | 获取方式 |
+| --- | --- | --- |
+| Mac · Apple 芯片 M 系列 | 296 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v0.9.0/Qing-0.9.0-darwin-arm64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-0.9.0-darwin-arm64.zip) |
+| Mac · Intel | 305 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v0.9.0/Qing-0.9.0-darwin-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-0.9.0-darwin-x64.zip) |
+| Windows · x64 | 331 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v0.9.0/Qing-0.9.0-win32-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-0.9.0-win32-x64.zip) |
+
+解压前比对 [SHA-256](https://github.com/wubin1836/Qing/releases/download/v0.9.0/SHA256SUMS.txt)。试用构建，Mac 尚未公证，Windows 尚未签名。Mac 请将应用移入「应用程序」，Windows 请完整解压后运行 Qing.exe。遇到系统拦截先核实来源，保留系统安全防护。[安装帮助](https://dive.infimind.com/guides/install/)
+
+## 三分钟试试轻点
+
+1. **问一问**　点击「＋」，加两份报价，问「哪些项目看起来便宜，算上运费反而更贵？」。发送前可以检查材料。
+2. **指给我**　选一个 Chrome 窗口，问「下载记录在哪里？」。轻点标出位置，你来确认和点击。
+3. **帮我做**　输入「计算 128 × 36 → WPS 表格 → Chrome 看板 → 飞书草稿」。核对计划后执行，最后检查表格结果 4608 和汇报草稿。需要安装相应应用，草稿由你确认发送。
+
+**Windows 用户实测反馈**　有用户在《三角洲行动》里让轻点接管行走和射击。查看[官网案例](https://dive.infimind.com/?utm_source=github#demo)和[游戏官方实机视频](https://www.bilibili.com/video/BV1X1421C7qJ/)。官方画面用于说明场景，用户反馈尚无对应录屏。游戏版本、输入支持和权限会影响结果，请遵守游戏规则。
+
+## 一条任务，怎么做？
+
+| 做法 | 适合的步骤 | 代码入口 |
+| --- | --- | --- |
+| MCP 工具 | 发现已接入的工具，按定义传参并取得结果 | [工具桥接](app/bridge-tools.cjs) · [接入管理](app/directory.cjs) |
+| CLI 命令 | 调用已适配的本机命令，例如使用 Prettier 格式化内容 | [调用入口](app/directory.js) · [本机工具](app/native-tools.cjs) |
+| Computer Use | 在选定窗口识别按钮、指引、点击、输入和滚动 | [会话与校验](app/session.cjs) · [macOS](native/Window.m) · [Windows](native/Window.ps1) |
+| 跨应用任务 | 解析支持的任务、预览计划、生成文件、检查结果 | [任务解析](app/routes.js) · [执行编排](app/conductor.cjs) |
+
+传统 RPA 擅长固定规则下的大批量重复流程。轻点面向随时变化的任务，允许从一句描述、一份文件或一个窗口开始。目录收录 851 款软件与工具，接入状态以本机检测为准。只有已经适配的流程可以自动串联，复杂操作仍需分段确认。
+
+<details><summary>查看软件与工具界面</summary>
+
+![软件与工具，示例环境](website/assets/tools.png)
+
+</details>
+
+## 模型与记忆如何工作
+
+- **连接 AI-HIVE**　在侧栏绑定自己的凭据。问答默认 GPT-6.3 Astra。模型调用使用自己的额度，服务商可能计费。[请求和限流处理](app/hive.cjs) · [模型输出解析](app/core.cjs) · [流式输出](app/stream.cjs)
+- **创作图片与视频**　选择可用模型，核对参考素材、规格和预计用量后提交。[创作实现](app/creative.cjs) · [模型选择](app/media-models.cjs) · [参考材料](app/reference.cjs)
+- **窗口与语音**　只选本次需要的窗口。实况使用画面取样和语音处理，未提供原生双向视频流。[感知逻辑](app/sight.cjs) · [语音](app/speech.cjs)
+- **个人记忆**　按账户在本机保存偏好，可检查、修改、压缩、清空。云端个性化默认关闭。使用在线能力时所选材料和窗口内容可能发送至服务商。[记忆实现](app/memory.cjs) · [完整使用说明](docs/guide.md)
+
+## 从源码构建
+
+以 macOS、Xcode 命令行工具、Node.js 22+ 和 Python 3.10+ 为构建环境。使用 Mac 可打包两种 Mac 架构与 Windows x64。源码内包含已构建的文档读取器与工具目录。开发启动会使用本机轻点配置，建议先退出其他版本。
+
+```sh
+git clone https://github.com/wubin1836/Qing.git
+cd Qing
+node --test --test-concurrency=3 tests/*.test.cjs
+python3 -m unittest discover -s analytics
+python3 tools/vendor.py
+bash tools/native.sh
+node tools/start.cjs
+```
+
+退出开发版后生成安装包。请在干净的输出目录中运行。
+
+```sh
+python3 tools/package.py --zip darwin-x64 darwin-arm64 win32-x64
+python3 tools/verify.py
+```
+
+输出在 `dist-090/`。构建脚本下载并校验 Electron、离线语音和 npm 依赖。Mac 使用本地临时签名。可查看[读取器构建源码](build/readers/fresh/)与[目录生成逻辑](tools/catalog070.py)，后者用于维护目录，依赖另行采集的上游快照，日常构建不需运行。
+
+[官网源码](website/)可用 `python3 tools/site.py` 生成，下载文件单独提供。[统计后台](analytics/)只分析官网日志和公开的 GitHub 下载数，部署须单独保护。桌面端不需要连接此后台。
+
+## 开源与更新
+
+轻点独立开发，与 OpenAI、《三角洲行动》 及其他提及的品牌无隶属关系。自研代码采用 [Apache License 2.0](LICENSE)，客户端永久免费。仓库公开工具、模型接入、窗口控制、网站和统计实现。第三方模型权重、服务端和使用额度由各提供方管理。第三方组件按其各自条款分发，详见 [ThirdParty](app/ThirdParty.txt) 和 [许可证目录](app/licenses/)。
+
+通过 [Releases](https://github.com/wubin1836/Qing/releases) 获取持续更新。欢迎在 [Issues](https://github.com/wubin1836/Qing/issues) 附系统、版本、复现步骤和脱敏错误。请勿上传密钥、私人文档或完整屏幕截图。

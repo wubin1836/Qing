@@ -1,0 +1,9 @@
+# Website analytics
+
+This optional dashboard uses only website request logs and public release counts. There is no desktop telemetry in this service.
+
+- Copy the static interface (index.html, admin.css, admin.js) to a dedicated protected admin directory outside the public root. Use TLS, a unique locally generated password hash file, and HTTP Basic authentication covering the directory **and the JSON**. Never commit secrets or data. See nginx.conf.example for the sample log format and protected location.
+- Adjust the paths in the systemd unit and configure log rotation. Keep the executable and service definitions owned by root. The restricted service user needs read access to the site log and release file sizes, and write access to the reports directory. Link the protected admin/stats.json to reports/stats.json.
+- Run `python3 report.py /path/to/reports/stats.json /var/log/nginx /path/to/releases` with release archives under `VERSION/downloads`. The imported legacy combined log and the new JSON log must not overlap. The collector reads qing-stats.log and lingdrop-access.log including numbered or compressed rotations. Nginx must use UTC+8 for the JSON dates. Change the GitHub repository in report.py for a fork. Test with `python3 -m unittest discover -s analytics` from the repository root.
+- Before publishing, verify unauthenticated requests to both /admin/ and /admin/stats.json return 401. Serve admin files with no-store. Never put logs in a served directory.
+- Each refresh recomputes the available logs and keeps daily rollups for 90 days. Use a bounded log retention window. Same-day IP and user-agent pairs estimate visitors. Raw network identifiers are not saved in the report. Visits and completed transfers are estimates. Unknown referrers, bots, caches, download managers and midnight boundaries affect counts. The first GitHub read establishes the baseline. New asset downloads are attributed to the polling day, with no source attribution.

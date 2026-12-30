@@ -1,0 +1,36 @@
+import datetime as dt, json, unittest
+from unittest.mock import patch
+from report import aggregate,sync,tz
+class Test(unittest.TestCase):
+ def setUp(self):
+  self.item='Qing-0.9.0-darwin-arm64.zip'
+  self.size={self.item:100}
+  self.day='2026-12-30'
+ def line(self,**kwargs):
+  return json.dumps(dict(dict(method='GET',done='OK',date=self.day+'T12:12:12+08:00',ip='192.0.2.10',uri='/',status=200,bytes=23,ref='www.baidu.com',ua='Test browser',utm='',range=''),**kwargs))
+ def file(self,**kwargs):
+  return self.line(uri='/downloads/'+self.item,**kwargs)
+ def test_filter(self):
+  events=[dict(method='HEAD'),dict(done=''),dict(uri='/admin/'),dict(uri='/admin/stats.json'),dict(uri='/assets/test.css'),dict(ua='Googlebot'),dict(ua='QingQA'),dict(status=404),dict(status=301)]
+  self.assertEqual(aggregate([self.line(**v) for v in events]+['invalid'],self.size),{})
+ def test_pv(self):
+  r=aggregate([self.line(),self.line(utm='GH',uri='/en/'),self.line(uri='/guides/install/',ref='dive.infimind.com'),self.line(ref='',ip='192.0.2.11')],self.size)[self.day]
+  self.assertEqual((r['pv'],r['uv']),(4,2))
+  self.assertEqual(r['sources'],{'utm / gh':1,'www.baidu.com':1,'站内跳转':1,'直接或未知':1})
+  self.assertNotIn('192.0.2.',json.dumps(r))
+ def test_files(self):
+  rows=[self.file(bytes=100),self.file(bytes=11),self.file(bytes=100,done=''),self.file(status=206,range='bytes 50-99/100',bytes=50),self.file(status=206,range='bytes 0-55/100',bytes=56)]
+  r=aggregate(rows,self.size)[self.day]
+  self.assertEqual((r['requests'],r['downloads'],r['platform']['darwin-arm64']),(4,2,2))
+ def test_separate(self):
+  r=aggregate([self.file(status=206,range='bytes 0-49/100',bytes=50),self.file(status=206,range='bytes 50-99/100',bytes=50,ip='other')],self.size)[self.day]
+  self.assertEqual(r['downloads'],0)
+ def test_legacy(self):
+  line='192.0.2.10 - - [30/Dec/2026:09:00:12 +0800] "GET /?utm_source=blog HTTP/1.1" 200 253 "-" "Browser"'
+  self.assertEqual(aggregate([line],{})[self.day]['sources'],{'utm / blog':1})
+ def test_sync(self):
+  gh={'daily':{}};now=dt.datetime(2026,12,30,12,tzinfo=tz)
+  with patch('report.getgithub',side_effect=[{'a':8},{'a':10,'b':1},TimeoutError()]):
+   for i in [0,1,15,32]:sync(gh,now+dt.timedelta(minutes=i))
+  self.assertEqual(gh['daily'],{self.day:3});self.assertTrue(gh['waiting']);self.assertEqual(gh['total'],11)
+if __name__=='__main__':unittest.main()
