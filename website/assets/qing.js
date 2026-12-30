@@ -133,6 +133,9 @@ function carousel(root){
   move(drag.dx)
  })
  function release(e){
+  // Touch implicitly captures on the child. Its loss bubbles when the
+  // viewport takes over the swipe. Only a loss on the viewport ends it.
+  if(e.type==='lostpointercapture'&&e.target!==view)return
   if(!drag||e.pointerId!==drag.id)return
   const {dx,time}=drag;drag=null
   if(!suppress){schedule();return}
