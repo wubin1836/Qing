@@ -3,7 +3,7 @@ import tempfile,os,shutil,struct,sys,plistlib,hashlib,subprocess,zipfile
 os.chdir(Path(__file__).resolve().parents[1])
 B=Path("build")
 V=B/'vendor'
-D=Path(os.environ.get('QING_STAGE','dist-090'))
+D=Path(os.environ.get('QING_STAGE','dist-091'))
 D.mkdir(exist_ok=True)
 def cp(src,dst):
     if dst.exists():raise FileExistsError(str(dst))
@@ -40,7 +40,7 @@ def pack(arch):
         root=out/'Contents';resources=root/'Resources'
         info=plistlib.loads((root/'Info.plist').read_bytes())
         (root/'MacOS'/'Electron').rename(root/'MacOS'/'Qing')
-        info.update(CFBundleExecutable='Qing',CFBundleName='轻点',CFBundleDisplayName='轻点',CFBundleIdentifier='cn.lingdrop.desktop',CFBundleShortVersionString='0.9.0',CFBundleVersion="902",LSMinimumSystemVersion='14.0',NSMicrophoneUsageDescription='普通语音在本机转写。开启实况语音并确认后，会把本段录音发给 AI-HIVE 分析。',NSScreenCaptureUsageDescription='仅捕获选定窗口。你可选择在本机预览，或授权将关键画面发给 AI-HIVE。',NSHumanReadableCopyright='Qing · 轻点')
+        info.update(CFBundleExecutable='Qing',CFBundleName='轻点',CFBundleDisplayName='轻点',CFBundleIdentifier='cn.lingdrop.desktop',CFBundleShortVersionString='0.9.1',CFBundleVersion="910",LSMinimumSystemVersion='14.0',NSMicrophoneUsageDescription='普通语音在本机转写。开启实况语音并确认后，会把本段录音发给 AI-HIVE 分析。',NSScreenCaptureUsageDescription='仅捕获选定窗口。你可选择在本机预览，或授权将关键画面发给 AI-HIVE。',NSHumanReadableCopyright='Qing · 轻点')
         for k in ['NSCameraUsageDescription','NSBluetoothAlwaysUsageDescription','NSAppleEventsUsageDescription']:info.pop(k,None)
         (root/'Info.plist').write_bytes(plistlib.dumps(info))
         shutil.copy2(B/'light.icns',resources/'electron.icns')
@@ -73,7 +73,7 @@ def pack(arch):
         subprocess.run(['codesign','--force','--deep','--sign','-','--timestamp=none',str(out)],check=True)
         subprocess.run(['codesign','--verify','--strict','--deep',str(out)],check=True)
     if '--zip' in sys.argv:
-        zipfile_path=D/('Qing-0.9.0-'+arch+'.zip')
+        zipfile_path=D/('Qing-0.9.1-'+arch+'.zip')
         if win:
             with zipfile.ZipFile(zipfile_path,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=3) as z:
                 for f in out.rglob('*'):

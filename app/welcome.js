@@ -37,7 +37,7 @@ function paintSetup(){
   <div class="tryHint">${icon('sparkles')}<p>试着说「打开计算器，点击 8」。<br>想让 GPT 看懂窗口，稍后可在偏好设置绑定 AI-HIVE。</p></div>`
  const title=showAccess?(ready?'这两项权限已就绪':'让轻点看得见，也点得动'):mac?'用你喜欢的方式叫我':'欢迎使用轻点'
  const sub=showAccess?'只看你选的窗口，确认后才操作。按 Esc 可停止。':'可以直接打字，也可以选择语音输入。'
- wizard.innerHTML=`<div class="setupTop"><div><img src="brand.webp" alt="">轻点 <em>Qing</em></div><span>${mac?(first?'1 / 2':'2 / 2'):'Windows'}</span></div>
+ wizard.innerHTML=`<div class="setupTop"><div><img src="qing.png" alt="">轻点 <em>Qing</em></div><span>${mac?(first?'1 / 2':'2 / 2'):'Windows'}</span></div>
  <div class="setupBody"><h2 id="setupTitle">${title}</h2><p class="setupSub">${sub}</p>
  <div class="setupModes"><span>问一问<b>只回答，不动电脑</b></span><span>指给我<b>圈出位置，你来点</b></span><span>帮我做<b>确认后，替你操作</b></span></div>
  ${body}

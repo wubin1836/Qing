@@ -179,7 +179,7 @@ function settings(){
  <label class="setting between"><div>朗读回答<small>只使用设备上的中文语音，按 Esc 停止</small></div><input id="voiceReply" type="checkbox" ${profile.voiceReply?'checked':''}></label></div>
  <div class="box"><div class="between"><h3>隐私与权限</h3>${btn('welcome','权限向导','shield-check','secondary')}</div><p class="muted" style="margin:9px 0">轻点仅在你主动选择、刷新或确认操作后读取指定窗口。语音转写在本机完成。</p>
  ${profile.mac?['screen','access','mic'].map((k,i)=>`<div class="setting between"><div>${['屏幕录制','辅助功能','麦克风'][i]}<small>${['选择窗口时使用','确认点击、滚动或输入时使用','点麦克风后开始录音'][i]}</small></div>${btn('open','系统设置','external-link','secondary',k)}</div>`).join(''):'<div class="notice">支持普通权限的主窗口。部分受保护应用或管理员窗口无法读取。</div>'}
- </div><div class="box"><h3>近 30 天的运行情况</h3><p id="operationStats" class="muted">正在读取本机统计…</p><small>统计这台电脑的对话、操作、转写、读网页、创作核价与提交请求。失败含网络、余额和输入错误。取消不计入成功率。仅在本机保存每日计数。</small></div><div class="between muted">轻点 Qing · 0.9.0 ${btn('help','查看使用指南','circle-help','link')}</div>`
+ </div><div class="box"><h3>近 30 天的运行情况</h3><p id="operationStats" class="muted">正在读取本机统计…</p><small>统计这台电脑的对话、操作、转写、读网页、创作核价与提交请求。失败含网络、余额和输入错误。取消不计入成功率。仅在本机保存每日计数。</small></div><div class="between muted">轻点 Qing · 0.9.1 ${btn('help','查看使用指南','circle-help','link')}</div>`
  const stats=$('operationStats')
  call('operationStats').then(v=>{
    if(stats?.isConnected)stats.textContent=(v.total?'请求成功率 '+v.rate+'%　·　成功 '+v.ok+' / '+v.total+'　·　错误 '+v.failed+'　·　异常中断 '+v.interrupted:'暂时没有完成的请求')+'　·　取消 '+v.cancelled+'　·　耗时超过 15 秒 '+v.slow+(v.stored?'':'　·　统计文件暂不可用')

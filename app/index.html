@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'; worker-src 'self'; media-src blob:; base-uri 'none';form-action 'none'">
-<title>轻点 Qing · 中文桌面助手</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="pilot.css"><link rel="stylesheet" href="welcome.css"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="studio-panels.css"><link rel="stylesheet" href="sight.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="desktop.css"><link rel="stylesheet" href="reading.css"><link rel="stylesheet" href="media-picker.css"><link rel="stylesheet" href="intake.css"></head>
+<title>轻点 Qing · 个人 AI 助手</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="pilot.css"><link rel="stylesheet" href="welcome.css"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="studio-panels.css"><link rel="stylesheet" href="sight.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="desktop.css"><link rel="stylesheet" href="reading.css"><link rel="stylesheet" href="media-picker.css"><link rel="stylesheet" href="intake.css"></head>
 <body>
 <aside id="rail">
  <div class="railTop">
@@ -33,14 +33,17 @@
  </header>
  <section id="desk">
    <div class="home">
-    <h1>轻轻一点，<br>让工作生活<span>轻松一点。</span></h1>
+    <div class="qingHello">
+     <button class="qingFriend" aria-label="轻点蓝兔，查看使用帮助" title="打开轻点使用指南" data-do="help"><img src="qing.png" alt="抱着纸飞机的轻点蓝兔" width="132" height="132"></button>
+     <div><div class="qingIdentity">轻点 Qing　/　个人 AI 助手</div><h1>轻轻一点，<br>让工作生活<span>轻松一点。</span></h1></div>
+    </div>
 
    </div>
 
    <div id="thread" role="region" aria-label="工作台对话与任务" tabindex="0" hidden></div>
    <div id="inputWrap">
     <div class="composer">
-     <div class="compactHead"><img src="brand.webp" alt="">轻点 <span>Qing</span><div class="spacer"></div><button data-do="compact" class="icon" title="打开工作台"><i data-i="maximize-2"></i></button><button data-do="close" class="icon"><i data-i="x"></i></button></div>
+     <div class="compactHead"><img src="qing.png" alt="">轻点 <span>Qing</span><div class="spacer"></div><button data-do="compact" class="icon" title="打开工作台"><i data-i="maximize-2"></i></button><button data-do="close" class="icon"><i data-i="x"></i></button></div>
      <div id="attach"></div><div id="shelf" hidden></div>
      <textarea id="task" aria-label="输入指令" spellcheck="false" maxlength="5000" placeholder="输入指令，或点麦克风说话…"></textarea>
      <div id="mediaOptions" hidden></div>

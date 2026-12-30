@@ -239,3 +239,14 @@ body.compact #plusMenu :is(button,#creative button,#launchBtn,#pick,#memory){pad
 .idea[data-tone="2"]{--tone:#8052d7}
 .idea>small{white-space:nowrap;font-size:var(--ui-size,13px);color:#687587}
 .idea>svg,.idea>small{flex-shrink:0}
+
+/* Qing companion. Keep the existing task column and system type settings. */
+.qingHello{display:flex;align-items:center;justify-content:center;gap:clamp(7px,1.25vw,20px);text-align:left}
+.qingIdentity{font-size:12px;line-height:1.45;color:#586f90;letter-spacing:.035em;margin-bottom:7px;font-weight:510}
+#desk .qingFriend{border:0;flex:none;padding:0;background:none;box-shadow:none;width:clamp(103px,15vw,148px);height:auto;border-radius:42%;cursor:help}
+#desk .qingFriend img{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 8px #426bb023)}
+#desk .qingFriend:focus-visible{outline:2px solid #3467ee}
+body.compact #desk .compactHead img{width:30px;height:30px;object-fit:contain}
+@media(max-height:760px){#desk .qingFriend{width:103px}.qingIdentity{margin-bottom:4px}}
+@media(max-height:640px),(max-width:750px){#desk .qingFriend{width:74px}.qingIdentity{display:none}}
+@media(max-width:520px){.qingHello{gap:2px}#desk .qingFriend{width:58px}#desk .qingHello h1{font-size:21px}}
