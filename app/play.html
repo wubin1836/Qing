@@ -1,0 +1,29 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>五子棋 · 轻点 Qing</title>
+<link rel="stylesheet" href="play.css">
+</head>
+<body>
+<main>
+ <header><div class="brand"><img alt="" src="logo.png">轻点 <span>Qing</span></div><span class="state" id="state">AI 对弈中</span></header>
+ <section class="layout">
+  <div class="board" id="board" role="group" aria-label="五子棋棋盘，方向键移动，回车落子"></div>
+  <section class="panel">
+   <p class="eyebrow">五子棋　/　自由规则</p>
+   <h1 id="turn" aria-live="polite">黑方先手</h1>
+   <div class="players"><div id="black" class="player"><i></i><span>黑方 AI</span></div><div id="white" class="player"><i></i><span>白方 AI</span></div></div>
+   <div class="insight"><small id="count">第 1 手</small><strong id="move">从天元开始</strong><p id="note">横、竖或斜向先连成五子的一方获胜。</p></div>
+   <button id="take">接手下一手</button>
+   <div class="actions"><button id="pause">暂停</button><button id="speed">1× 速度</button><button id="restart">再来一局</button></div>
+   <p class="foot">本地规则 AI · 无需联网<br>空格暂停，Esc 停下。接手后点击空位落子。</p>
+  </section>
+ </section>
+</main>
+<script src="gomoku.js"></script><script src="play.js"></script>
+</body>
+</html>

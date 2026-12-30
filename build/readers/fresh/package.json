@@ -1,0 +1,11 @@
+{
+  "name": "qing-readers",
+  "private": true,
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "ipaddr.js": "2.5.0",
+    "parse5": "8.1.1",
+    "pdfjs-dist": "6.5.438"
+  }
+}

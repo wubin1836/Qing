@@ -1,0 +1,146 @@
+/* Conversations */
+#desk.isChat #thread{
+ width:min(100%,calc(var(--measure) + 28px));padding:0 14px 20px;margin:0 -14px;
+ overflow-y:auto;overflow-x:hidden;scroll-padding:53px 16px 18px;min-width:0;overscroll-behavior:contain;
+ mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 6px),transparent)
+}
+#desk.isChat #thread:has(.routeBox){mask-image:none}
+#desk.isChat #thread:focus-visible{outline-offset:-3px}
+#thread .msg,#thread .msg:not(.user){margin:6px 0 24px;gap:9px;min-width:0}
+#thread .msg .text,#thread .msg:not(.user) .text{font-size:var(--body-size);line-height:var(--line-height);letter-spacing:.002em;color:#191b1d;tab-size:2}
+#thread .msg.user .text{font-size:var(--body-size);line-height:1.55;background:#f2f3f4;color:#1d2022;border-radius:18px;padding:9px 15px;max-width:84%}
+#thread .name{font-size:13px;line-height:1.5;color:#70757a}
+#thread .name:empty{display:none}
+#thread .pending .text{color:var(--muted)}
+#thread .replyActions{gap:1px;margin:0 0 0 -6px}
+#thread .replyActions button{width:29px;height:29px;color:#7b7f84}
+#thread .replyActions button:hover{color:#222}
+#thread .replyActions svg{width:16px;height:16px}
+::selection{background:#c4ddff;color:#0e223a}
+#thread .richAnswer{width:100%;max-width:100%;min-width:0;white-space:normal}
+.richAnswer>:first-child{margin-top:0}
+.richAnswer>:last-child{margin-bottom:0}
+.richAnswer p{margin:0 0 .78em;white-space:pre-wrap}
+.richAnswer h3,.richAnswer h4{margin:1.1em 0 .45em;font-size:1.05em;font-weight:600;line-height:1.56;color:inherit}
+.richAnswer h4{font-size:1em}
+.richAnswer ol,.richAnswer ul{margin:0 0 .9em;padding-left:1.55em}
+.richAnswer li+li{margin-top:.3em}
+.richAnswer li{padding-left:.16em}
+.richAnswer li::marker{color:#4d5055;font-size:.93em}
+.richAnswer strong{font-weight:590}
+.richAnswer blockquote{border-left:3px solid #d8dce0;padding:1px 0 1px 1em;margin:.7em 0;color:#51585f}
+.richAnswer code{font: .91em/1.65 ui-monospace,"SFMono-Regular",Consolas,monospace;background:#f3f4f6;border-radius:5px;padding:.14em .3em}
+.snippet{display:block;background:#f8f9fa;border-radius:14px;overflow:hidden;margin:1em 0;border:1px solid var(--line)}
+.snippet>div{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#676d72;padding:8px 10px 8px 15px;border-bottom:1px solid var(--line);user-select:none}
+.snippet button{display:flex;gap:5px;padding:4px 6px}
+.snippet button:hover{background:var(--hover)}
+.snippet button svg{height:14px;width:14px}
+.snippet pre{overflow:auto;max-height:46vh;white-space:pre;line-height:1.65;margin:0;padding:13px 16px}
+.snippet pre code{font-size:.91em;background:none;padding:0}
+.answerTable{max-width:100%;overflow:auto;margin:.7em 0 1.25em}
+.answerTable table{border-collapse:collapse;width:100%;text-align:left;font-size:1em}
+.answerTable td,.answerTable th{padding:.6em 1em .6em 0;border-bottom:1px solid var(--line);min-width:5em;vertical-align:top;overflow-wrap:anywhere}
+.answerTable th{font-weight:580;border-color:#d3d6d9}
+.answerTable tr:hover td{background:#fafbfc}
+#toast{font-size:13px;background:#212326;color:white;border-radius:14px;box-shadow:0 4px 18px #1112;pointer-events:none}
+/* Dialogs, controls, account & history */
+#sub,#sub:has(.hubTitle){padding:27px max(5%,(100% - 880px) / 2) 48px}
+#sub h2,.hubTitle h2{font-size:var(--page-title);font-weight:575;letter-spacing:-.025em;line-height:1.4;color:#1c1d20}
+#sub .subtitle,.hubTitle p{font-size:var(--ui-size);line-height:1.6;color:#6b7176;margin:6px 0 22px}
+.hubTitle p{margin-bottom:0}
+#sub .box{box-shadow:none;padding:19px 21px;border-color:var(--line);border-radius:16px}
+#sub .box h3,dialog h3{font-size:calc(var(--ui-size) + 1px);color:#1b1c1f;font-weight:580}
+button.primary,.hubTitle .primary,.hubForm .primary{background:#18191b;border-radius:20px;box-shadow:none;color:white;padding-inline:16px}
+button.primary:hover,.hubTitle .primary:hover{background:#36373a;box-shadow:none;filter:none}
+button.secondary,.field button.secondary{background:#f1f2f3;color:#373a3e;border-radius:19px}
+button.secondary:hover{background:#e9eaec;color:#202224}
+button.link{color:#445369}
+button.link:hover{text-decoration:underline;text-underline-offset:3px;color:#214fc6}
+button:is(.primary,.secondary,.link){font-size:var(--ui-size)}
+dialog,.box .notice{color:var(--ink)}
+dialog{border:1px solid #11182112;box-shadow:0 18px 68px #04091320,0 1px 6px #191f2912;border-radius:21px}
+dialog::backdrop{background:#1015192c;backdrop-filter:blur(3px)}
+dialog p,dialog li,.memo p,.creation p{color:#535a61}
+dialog .window:hover,.item:hover,#catalog button:is([aria-pressed=true],:hover){background:var(--fill);color:var(--ink)}
+#catalog button[aria-pressed=true] svg{color:var(--blue)}
+.field input,.field select,.field textarea,select,.hubForm input,.hubForm select,.hubForm textarea,.memoFields :is(input,select),#findModel,.creation :is(textarea,select){border-radius:11px;border:1px solid #dfe2e4;color:#24292e;background:#fbfbfc}
+input:not([type=checkbox]):focus,select:focus,.hubSearch:focus-within,.field textarea:focus,.hubForm textarea:focus,.creation textarea:focus,#findModel:focus{border-color:#9eaab6;box-shadow:0 0 0 2px #8693a214}
+input[type=checkbox]:checked{background:#245bed}
+.segment{background:#f1f2f4;border-radius:12px}
+.segment button{color:#595f65;padding:7px 14px;font-size:var(--ui-size)}
+.segment button.active{box-shadow:0 1px 3px #1518201b;color:#1a1c1d}
+.segment button:not(.active):hover{color:#27292c;background:#e9eaec}
+#activeLink,#connectionCard .muted,#connectionCard .join,.setting small{color:#6d7378;font-size:13px}
+#connectionCard .join{background:#f6f7f8;border-color:transparent}
+#connectionCard .link,#sub [data-do=help].link{color:#285dc5}
+#connectionCard #activeLink{font-size:13px}
+#sub .chatRow{border-bottom:1px solid #eff0f1}
+.chatRow .item{padding:14px 10px;border-radius:12px}
+.chatRow .item strong{font-weight:500;font-size:var(--ui-size)}
+.chatRow .item .clamp{flex:1}
+.chatRow .item .clamp strong{display:block;overflow:hidden;text-overflow:ellipsis}
+.chatRow .item .badge,.window .badge,.item .badge{background:#f0f3f7;color:#46556b}
+.chatRow>.link{color:#72777c;padding:7px 11px}
+.chatRow>.link:hover{background:#fff1ee;color:#b13324;text-decoration:none}
+#sub .cards{gap:12px}
+#sub .sample{background:white;color:#24292c;border:1px solid var(--line);border-radius:16px;gap:0;padding:14px 16px;box-shadow:none}
+#sub .sample:hover{background:#fbfbfc;border-color:#d9dcdf;box-shadow:0 2px 8px #0d142005;transform:none}
+#sub .sample .row{font-size:calc(var(--ui-size) + 1px);font-weight:550;color:#222529}
+#sub .sample .row>svg{margin-left:auto;opacity:.65;color:#565d64}
+#sub .sample p{color:#64696f;font-size:var(--ui-size);margin:12px 0 14px}
+#sub .sample .routeTags{font:450 12px/1.6 var(--sans);color:#5a6370}
+#sub .sample .routeTags em{margin-inline:3px;color:#94999e}
+#sub .sample .badge{padding:7px;background:#eff3fa;color:#4067b9}
+#sub .sample .badge.c1{background:#e8f7f3;color:#168067}
+#sub .sample .badge.c2{background:#f3effe;color:#7454bd}
+/* Directory */
+.hubUpdates{margin:17px 0 12px;font-size:13px;color:#6b7178}
+.setupBar{font-size:13px;color:#5d6267;background:#f5f6f7;gap:14px}
+.hubSearch{border-radius:13px;border-color:#dfe1e3}
+.hubSearch input,.hubSearch input[type=search]:focus{background:none;box-shadow:none}
+.hubFilters{gap:4px;margin:15px 0 14px}
+.hubFilters button{padding:6px 11px;font-size:13px;color:#606469}
+#hubList{gap:0 26px}
+.hubRow{border:0;border-bottom:1px solid #eceef0;border-radius:0;gap:12px;min-height:68px;padding:11px 5px}
+.hubRow:hover{background:#f8f9fa;border-bottom-color:#eceef0;border-radius:10px}
+.hubRow b{font-size:var(--ui-size);font-weight:520}
+.hubRow small{font-size:12px;color:#737980}
+.hubRow em{font-size:12px;color:#656b72}
+.hubRow em[data-ready=true]{color:#117359}
+.hubRow>svg{width:13px}
+.hubGlyph{color:#535e6f;background:#f1f3f6;border-radius:11px}
+.hubGlyph[data-tone=jianying],.hubGlyph[data-tone=notion],.hubGlyph[data-tone=douyin],.hubGlyph[data-tone=figma]{background:#262729;color:white}
+.hubGlyph[data-tone=google-chrome],.hubGlyph[data-tone=feishu],.hubGlyph[data-tone=wps-office]{background:#eaf2ff;color:#2963cd}
+.hubGlyph[data-tone=blender]{background:#fff2e6;color:#d5680a}
+.hubGlyph[data-tone=photoshop]{background:#102a47;color:#69c8ff}
+.hubGlyph[data-tone=ffmpeg],.hubGlyph[data-tone=wechat]{background:#e4f7ef;color:#138259}
+/* The official site carries the brand. Keep its colors on the welcome screen. */
+#welcome{background:white;border:0}
+#welcome .setupTop{background:linear-gradient(to top,white,transparent 49%),url(clouds.webp) center 50%/cover;height:117px}
+#welcome .setupTop div{color:#101b30;font-size:17px}
+.setupTop em{margin-top:4px;font-style:normal}
+#welcome .setupModes span{display:block;padding:10px 2px;font-weight:550;color:#193158;font-size:13px;background:#fff;border:1px solid #e2eaf7;border-radius:12px}
+.setupModes span:first-child{--tone:var(--ask)}
+.setupModes span:nth-child(2){--tone:var(--guide)}
+.setupModes span:nth-child(3){--tone:var(--act)}
+.setupModes span:before{margin-right:6px;vertical-align:2px}
+#welcome .setupModes b{display:block;font-size:12px;color:#516581;font-weight:400;margin-top:3px}
+#welcome .setupBody h2{color:#101b30;font-size:var(--page-title);font-weight:585}
+#welcome .permitBox{border-color:var(--line)}
+#welcome .permitRow p{color:#616871}
+#welcome .setupFoot .primary{background:var(--blue)}
+@media(max-width:1050px){
+ #hubList{column-gap:14px}
+ .hubRow{gap:8px}
+ .hubRow>svg{display:none}
+ .hubFilters button{padding-inline:9px}
+ #sub .segment button{padding-inline:11px}
+}
+
+#sub .hubRow b{font-size:var(--body-size)}
+#sub .hubTitle .primary{font-size:13px}
+#sub .setting,#sub .field,.toolInfo,.setupBody .setupSub,dialog p,dialog li{font-size:var(--ui-size)}
+.hubForm :is(textarea,input,select),#findModel,.creation :is(textarea,select){font-size:var(--ui-size)}
+#sub h3,#sub .box h3,#modal h3,.workDetail b{font-size:calc(var(--ui-size) + 1px)}
+#thread .richAnswer p{line-height:var(--line-height)}
+@media(max-height:710px){#welcome .setupTop{height:83px}#welcome .setupBody h2{font-size:19px}}

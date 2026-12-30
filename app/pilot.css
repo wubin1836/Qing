@@ -1,0 +1,20 @@
+.launch{margin-top:10px;border:1px solid #dbe5f4;background:#ffffff88}.launch span{margin-left:auto;font-size:11px;color:#72809b}
+nav{margin-top:12px}.brand span{font-size:11px}
+#launchBtn,#private{color:#506887;font-size:12px;gap:5px;padding:7px 8px;white-space:nowrap}
+#launchBtn:hover,#private:hover{background:#edf4ff;color:var(--blue)}
+#private[aria-pressed=true]{color:#107662;background:#e3f9ee}
+#private{margin-right:auto;margin-left:10px;padding:3px 9px}#private svg,#launchBtn svg{width:16px;height:16px}
+.tools{gap:7px}.tools button,#hint,.attachment button{white-space:nowrap}
+.attachment{width:100%;align-items:center}.attachment button:first-child{margin-right:auto;min-width:0;overflow:hidden}.attachment button:first-child div{min-width:0}.attachment .secondary{padding:6px 9px;font-size:12px}
+.searchApps{border:1px solid #d8dfec;background:#f9fbff;width:100%;padding:11px 14px;border-radius:12px;margin:6px 0 14px;user-select:text;color:#172443;font-size:14px}
+.appGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;max-height:43vh;overflow:auto;margin:0 0 15px}
+.appGrid button{display:flex;gap:8px;justify-content:flex-start;border-radius:12px;background:#f5f7fc;padding:10px 8px;font-size:13px}
+.appGrid button:hover{background:#e8efff;color:#1846b9}.appGrid b{width:28px;height:28px;line-height:28px;border-radius:9px;color:#214baa;background:#e2eaff}
+.appGrid button:nth-child(3n+2) b{background:#dbf5ed;color:#166c5b}.appGrid button:nth-child(3n) b{background:#fff0d9;color:#975210}
+.join{display:flex;gap:13px;align-items:center;background:#eff5ff;color:#244790;padding:13px 16px;border-radius:12px;flex-wrap:wrap;margin:18px auto 8px;font-size:13px}
+.frame mark{font-size:13px;color:#fff;background:#1d50dcb0;text-align:center;pointer-events:none}#manual img{cursor:crosshair;max-height:44vh}#manual .frame{line-height:1.5}
+body.compact #launchBtn span{display:none}.compact #launchBtn{padding:4px}body.compact .tools{gap:5px}
+@media(max-width:1060px){#launchBtn span{display:none}.tools{gap:4px}#pick{padding:6px}#hint{font-size:11px}.attachment .secondary svg{display:none}.attachment button small{font-size:10px}#private{margin-left:4px}}
+@media(max-height:730px){#desk:has(.attachment)>.home:first-child{min-height:140px}#examples{margin-top:23px}}
+.brand{white-space:nowrap;letter-spacing:-.02em}.brand b{flex:none}.brand img{flex:none}.brand span{font-size:10px;letter-spacing:0}
+@media(max-width:1020px){.brand span{font-size:9.5px}.brand img{width:30px}.brand b{font-size:19px}.brand{gap:5px;padding-left:4px;padding-right:0}}

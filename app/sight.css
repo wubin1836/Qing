@@ -1,0 +1,35 @@
+#sightStart{font-weight:600;color:#224ea2}
+.choiceCard .frame{width:min(100%,calc(clamp(110px,100vh - 530px,280px) * var(--ratio,1.6)));aspect-ratio:var(--ratio,1.6)}
+.choiceCard .frame img{width:100%;height:100%;max-height:none}
+.choiceCard .frame .pin{position:absolute;cursor:pointer;display:grid;place-items:center;width:25px;height:25px;transform:translate(-50%,-146%);font-weight:700;font-size:13px;border-radius:50%;padding:0;border:2px solid white;color:white;background:#2050db;box-shadow:0 3px 9px #123f9050}
+.choiceCard .frame .pin:after{content:'';position:absolute;top:100%;height:12px;width:2px;background:#2050db}
+.choiceCard .frame .pin.below{transform:translate(-50%,46%)}
+.choiceCard .frame .pin.below:after{top:auto;bottom:100%}
+.choiceCard .frame .pin:hover{background:#102f80}
+.choiceCard .act button[data-do=pickMatch]{min-width:90px;color:#1e43af;background:#f3f6ff;border-color:#d7e2ff;font-weight:600}
+.choiceCard .act button[data-do=pickMatch]:is(:hover,:focus-visible){color:#fff;background:#184bd3}
+dialog:has(#sightBox){width:min(740px,90vw);max-height:94vh;border-radius:23px}
+#sightBox [hidden]{display:none!important}
+.sightView{position:relative;display:grid;place-items:center;background:linear-gradient(128deg,#182948,#0b1629);border-radius:16px;overflow:hidden;margin-top:12px;height:clamp(162px,34vh,330px)}
+.sightView>img,.sightView>canvas{display:block;width:100%;height:100%;min-height:0;object-fit:contain;max-height:clamp(162px,34vh,330px)}
+.sightBadge,#sightClock:not(:empty){position:absolute;display:flex;align-items:center;gap:8px;top:12px;left:12px;height:26px;padding:0 11px;border-radius:10px;color:#f5f8ff;background:#12203bea;border:1px solid #ffffff2c;backdrop-filter:blur(14px);font-size:12px;font-weight:550}
+#sightClock:not(:empty){right:12px;left:auto;font-variant-numeric:tabular-nums}
+.sightBadge i{width:7px;height:7px;background:#afc9fc;border-radius:50%}
+.sightOn .sightBadge i{background:#59f0b5;box-shadow:0 0 0 3px #59f0b528}
+.sightPaused .sightBadge i{background:#ffce80;box-shadow:0 0 0 3px #ffce8028}
+.sightPaused #sightCanvas{visibility:hidden}
+.sightPaused .sightBadge{top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap}
+.sightInfo,.sightActions,.sightOptions{display:flex;align-items:center;gap:10px}
+.sightInfo{justify-content:space-between;padding:12px 0 9px;color:#44577b;font-size:12px}
+.sightInfo b{max-width:66%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#sightPrompt{border:1px solid #dbe2f0;border-radius:13px;padding:11px 12px;width:100%;line-height:1.5;resize:none;background:#f8faff;font-size:14px}
+#sightPrompt:focus{border-color:#6992ee;box-shadow:0 0 0 3px #d8e5ff80}
+#sightPrompt[readonly]{border-color:transparent}
+.sightOptions{margin-top:8px}
+.sightOptions button{border-radius:9px;border:1px solid #dee5f2;padding:6px 12px;font-size:13px;color:#324669}
+.sightOptions button[aria-pressed=true]{background:#e9f1ff;border-color:#83abff;color:#174aab}
+#sightPrivacy{color:#526581;font-size:13px;margin:12px 0 10px;line-height:1.6}
+#sightLine:not(:empty){max-height:85px;overflow:auto;padding:10px 12px;background:#edf4ff;border-radius:11px;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word;user-select:text}
+.sightActions{margin-top:15px}
+.sightActions span{margin-right:auto;color:#607290;font-size:12px}
+@media(max-height:700px){.sightView{height:180px}.sightView>img,.sightView>canvas{max-height:180px}#sightLine:not(:empty){max-height:62px}}

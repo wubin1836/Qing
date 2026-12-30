@@ -1,0 +1,53 @@
+.workBox{background:#fff;border:1px solid #dfe6f1;box-shadow:0 12px 35px #213a7709,0 2px 6px #213a7706;border-radius:19px;padding:19px 22px;width:min(100%,590px);margin-top:4px}
+.workTop,.workActions,.workSteps>div,.workTop b,.workSteps i{display:flex;align-items:center}
+.workTop{justify-content:space-between;gap:14px;font-size:13px}
+.workTop b{gap:9px;color:#203453;font-weight:600}.workTop b svg{color:#3c65e1}
+.workTop span,.workBox small{font-size:12px;color:#6c7c93}
+.workSteps{padding:12px 0;display:grid;gap:0}
+.workSteps>div{gap:11px;height:31px;font-size:13px;color:#526381;position:relative}
+.workSteps>div:not(:last-child)::after{content:"";position:absolute;top:25px;left:9px;width:1px;height:11px;background:#dae0ed}
+.workSteps i{border-radius:100%;height:19px;width:19px;font:550 11px system-ui;background:#eef2f8;justify-content:center;color:#617493}
+.workSteps i svg{width:12px;height:12px;stroke-width:2.5}
+.workSteps .working{font-weight:600;color:#214bb9}.workSteps .working i{background:#285bea;color:white}
+.workSteps .working svg{animation:workSpin 1s linear infinite}
+.workSteps .complete i{background:#def6ed;color:#087855}.workSteps .complete{color:#223858}
+@keyframes workSpin{to{transform:rotate(360deg)}}
+.workDetail{background:#f5f7fb;border-radius:11px;padding:12px 14px;font-size:13px;line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;max-height:150px;overflow:auto}
+.workDetail b{font-size:17px;font-variant-numeric:tabular-nums;color:#1e3868}.workDetail small{display:block}
+.workActions{gap:9px;flex-wrap:wrap;margin-top:16px}.workActions small{margin-left:auto}
+
+#readyState{height:31px;border-radius:20px;gap:7px;font-size:12px;padding:0 12px;color:#43546e;background:#ffffff8c;border:1px solid #ffffffaa;white-space:nowrap}
+#readyState span{width:6px;height:6px;border-radius:50%;background:#cb8043;box-shadow:0 0 0 3px #ffb05229}
+#readyState.ok span{background:#00a483;box-shadow:0 0 0 3px #00b58b1f}
+#readyState:hover,#floating:hover{background:white}
+.videoResult{display:flex;align-items:center;gap:14px;max-width:540px;border:1px solid #e5eaf2;border-radius:15px;padding:16px 18px;background:white;margin:7px 0 3px}
+.videoResult i{display:grid;place-items:center;flex:none;width:44px;height:44px;background:linear-gradient(135deg,#edf3ff,#dfe9ff);border-radius:15px;color:#3256c2}
+.videoResult small{font-size:12px;color:#607699}.videoResult b{display:block;font-size:15px;line-height:1.6;font-weight:560;padding-top:3px}
+#desk.isChat #thread{padding-top:28px}
+#desk.isChat #task{height:54px}
+#main:has(.isChat){background:linear-gradient(180deg,#f5f8fd,white 38%)}
+#thread .msg.user .text{background:#e9f0ff;color:#243859;border-radius:19px 19px 6px 19px;padding:11px 16px}
+#thread .msg:not(.user){gap:9px}
+#thread .msg:not(.user) .text{font-size:15px;line-height:1.75}
+#thread .name{font-size:12px;color:#62718b}
+#thread .name img{width:20px}
+#desk .sample{transition:box-shadow .2s,transform .2s,border-color .2s}
+#desk .sample:hover{transform:translateY(-3px);box-shadow:0 8px 24px #415d8d11;border-color:#d4e2f8}
+#desk>.home:first-child .intro{letter-spacing:0;color:#455878}
+#desk #eyebrow{font-size:12px;letter-spacing:.12em}
+#desk h1{font-size:clamp(32px,3.4vw,49px);font-weight:580;letter-spacing:-.035em}
+#desk .composer{transition:box-shadow .18s,border-color .18s}
+#desk .composer:focus-within{box-shadow:0 18px 58px #2246811a,0 0 0 1px #719af36b,0 0 0 4px #6fa2f413}
+#desk .composer:not(:focus-within){box-shadow:0 15px 45px #2d458518,0 1px 4px #28457909,0 0 0 1px #34476c0e}
+#desk .tools #send{background:#244eb3;box-shadow:0 5px 12px #244eb32b}
+#desk .tools #send[aria-label="停止任务"]{background:#c25044}
+#desk .tools #send:hover{filter:brightness(1.12)}
+#desk .tools #send:active{transform:scale(.95)}
+body.compact #desk .composer{background:radial-gradient(ellipse at 7% 0%,#e5eeff,transparent 68%),linear-gradient(132deg,#fff,#f9fbff)}
+body.compact .compactHead{color:#243553;padding-bottom:5px}
+body.compact #desk #task{font-size:18px;line-height:1.58}
+body.compact #modes{background:#e4ecf891}
+body.compact #desk #inputWrap{padding-top:0}
+@media(max-height:715px){.workBox{padding:12px 16px}.workSteps>div{height:26px}.workDetail{padding:8px 13px}.workActions{margin-top:10px}#desk.isChat #task{height:41px}#thread .msg{margin:8px 0 14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+button:focus-visible{outline:2px solid #6c93fd;outline-offset:3px}

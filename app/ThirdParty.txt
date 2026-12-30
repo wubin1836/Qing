@@ -1,0 +1,14 @@
+轻点 Qing 0.9.0
+
+Electron 45.8.2 — Electron contributors, MIT. See LICENSE and LICENSES.chromium.html.
+Lucide icons 1.96.0 — Lucide contributors, ISC (Feather portions under MIT). See Lucide-License.txt.
+sherpa-onnx and sherpa-onnx-node 2.0.4 — k2-fsa and sherpa-onnx contributors, Apache-2.0.
+https://github.com/k2-fsa/sherpa-onnx
+https://github.com/csukuangfj/sherpa-onnx-node
+ONNX Runtime — Microsoft Corporation, MIT.
+SenseVoiceSmall — FunAudioLLM / FunASR team. Original model published at https://github.com/FunAudioLLM/SenseVoice
+Converted model by csukuangfj, sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17, model.int8.onnx, multilingual offline recognition.
+https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17
+The model is subject to the FunASR Model Open Source License Agreement v1.1.
+See licenses/FunASR-MODEL_LICENSE.txt, licenses/sherpa-onnx-LICENSE.txt and licenses/onnxruntime-LICENSE.txt.
+Local readers — PDF.js 6.5.438, fflate 0.8.4, parse5 8.1.1, entities 9.0.0 and ipaddr.js 2.5.0. See licenses/.

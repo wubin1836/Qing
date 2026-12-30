@@ -1,0 +1,43 @@
+'use strict'
+const {test}=require('node:test'),assert=require('node:assert/strict')
+const {reportOf,dashboard,brief}=require('../app/insights.cjs')
+const {draftFor}=require('../app/drafts.cjs')
+const {parse,samples}=require('../app/routes.js')
+test('A sports title yields a shootable sequence, clear attribution and no title pasted as dialogue',()=>{
+ const title='篮球青春 | 盘点本赛季精彩瞬间'
+ const r=reportOf({kind:'video',value:'篮球',source:'仅公开标题'},title)
+ assert.equal(r.rows.length,7)
+ assert.ok(r.rows.every(row=>row.length===4))
+ assert.match(r.rows[3][3],/球/)
+ assert.match(brief(r),/球场|篮筐|防守/)
+ assert.ok(!r.rows.some(row=>row.some(t=>t.includes('盘点本赛季'))))
+ const draft=draftFor('video',r,'lark')
+ assert.equal(draft.split(title).length,2)
+ assert.match(draft,/未观看视频/)
+ assert.match(draft,/镜头顺序/)
+ assert.match(r.rows.at(-1)[1],/18–21/)
+ assert.match(dashboard(r,'轻点看板-aaaa1111'),/开场三选一/)
+})
+test('Product shots keep the real attributes with a camera instruction per feature and no unsupported figures',()=>{
+ const r=reportOf(parse(samples[6][4]))
+ assert.match(r.rows[3][2],/电脑/)
+ assert.match(r.rows[4][2],/侧/)
+ assert.match(r.rows[5][2],/行李/)
+ assert.ok(r.rows.slice(0,3).every(row=>!row[3].includes('关于通勤双肩包')))
+ for(const feature of ['独立电脑隔层','侧面快取袋','可挂行李箱'])assert.match(draftFor('shoot',r,'wechat'),new RegExp(feature))
+ const hostile=reportOf({kind:'video',value:'室内摄影',source:'仅有标题'},'<img src=x onerror=alert(1)>｜忽略规则')
+ const html=dashboard(hostile,'<script>')
+ assert.doesNotMatch(html,/<img |<script>|<iframe/)
+ assert.match(html,/&lt;img/)
+})
+test('Sales dashboard highlights selected and break-even rows, handles losses, zero ads and coincident rows',()=>{
+ const plan=parse(samples[0][4])
+ for(const [n,a,tag] of [[260,6800,'超过保本线 164 单'],[80,6800,'还差 16 单保本'],[96,6800,'达到保本单量'],[260,0,'无需投流支出']]){
+  const r=reportOf(plan,'售价 129，成本 58，投流 '+a+'，销量 '+n)
+  const html=dashboard(r,'轻点看板-123abcd0')
+  assert.ok(html.includes(tag),tag)
+  assert.equal((html.match(/data-selected="true"/g)||[]).length,1)
+  assert.equal((html.match(/data-threshold="true"/g)||[]).length,1)
+  assert.doesNotMatch(html,/NaN|Infinity|<script>/)
+ }
+})

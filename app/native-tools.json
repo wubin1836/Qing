@@ -1,0 +1,28 @@
+{
+  "douyin": {
+    "version": "1.0.12",
+    "platforms": {
+      "win32-x64": {
+        "archive": "douyin-open-cli-1.0.12-windows-amd64.zip",
+        "size": 10067051,
+        "sha256": "4b591df97558135e681aa449396fe9a629fae6fb9c3b1d02972c873ac85ce77b",
+        "executable": "9966f2c4e3ad347a84383c18e7009e090385babce2144546cdafd7846aa8f22c",
+        "bytes": 19665920
+      },
+      "darwin-x64": {
+        "archive": "douyin-open-cli-1.0.12-darwin-amd64.tar.gz",
+        "size": 10143280,
+        "sha256": "9c9d56f3c1d2b1f4f435a076843754f432bfeef33695582338678156ea8f11a0",
+        "executable": "4cd21609f0302abe713ff3b9db692f0271a4d3e8f24a3440f942f346aee01003",
+        "bytes": 19640640
+      },
+      "darwin-arm64": {
+        "archive": "douyin-open-cli-1.0.12-darwin-arm64.tar.gz",
+        "size": 9579530,
+        "sha256": "fdf9dba0a5b3831c256dc6ac3dc3bf87d56c0c89b132ba08a1944ccd84f4138a",
+        "executable": "c7d25487ed6c75ed94be2e386582d5482f3b75e7b61e3681f6657ea7de6176bf",
+        "bytes": 18680914
+      }
+    }
+  }
+}

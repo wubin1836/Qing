@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'; worker-src 'self'; media-src blob:; base-uri 'none';form-action 'none'">
+<title>轻点 Qing · 中文桌面助手</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="pilot.css"><link rel="stylesheet" href="welcome.css"><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="studio-panels.css"><link rel="stylesheet" href="sight.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="desktop.css"><link rel="stylesheet" href="reading.css"><link rel="stylesheet" href="media-picker.css"><link rel="stylesheet" href="intake.css"></head>
+<body>
+<aside id="rail">
+ <div class="railTop">
+   <button class="brand" data-do="home" title="回到工作台"><img src="brand.webp" alt=""><b>轻点</b><span>Qing</span></button>
+   <button class="icon" data-do="findChat" title="搜索对话" aria-label="搜索对话" aria-expanded="false" aria-controls="filterChat"><i data-i="search"></i></button>
+ </div>
+ <button class="new" data-do="new"><i data-i="square-pen"></i>新对话<span id="newKey"></span></button>
+ <button class="nav launch" data-do="apps"><i data-i="app-window-mac"></i>打开软件<span id="launcherKey"></span></button>
+ <nav id="nav"></nav>
+ <div class="recent"><div class="caption">最近任务<button class="icon" data-do="history" title="管理记录" aria-label="管理记录"><i data-i="history"></i></button></div><input id="filterChat" type="search" placeholder="搜索对话" aria-label="搜索对话" hidden><div id="recents"></div><button data-do="saveChats" id="saveHint" hidden>仅本次保留 · 开启加密保存</button></div>
+ <div class="spacer"></div>
+ <footer><button data-do="settings" class="nav"><i data-i="settings"></i>偏好设置</button>
+ <div class="walletCard"><button class="account" data-do="settings"><div class="hive"><i data-i="boxes"></i></div><div><strong>AI-HIVE</strong><small id="status"></small><span id="amount" aria-live="polite">蜂蜜 · 未连接</span></div><i data-i="chevron-right"></i></button><button id="refreshWallet" class="honeyRefresh" data-do="refreshHoney" aria-label="刷新蜂蜜" title="刷新蜂蜜"><i data-i="refresh-cw"></i></button><button id="refill" data-do="topup" hidden>蜂蜜不足，去充值 ↗</button></div></footer>
+</aside>
+<div id="main">
+ <header>
+  <div id="headL"><button class="icon" data-do="sidebar" title="切换侧边栏" aria-expanded="true" aria-controls="rail" aria-label="切换侧边栏"><i data-i="panel-left"></i></button><span class="divider"></span><b id="title">工作台</b><button id="jumpLatest" aria-controls="thread" hidden><i data-i="arrow-down"></i>回到最新</button></div>
+  <div id="headR"><button id="readyState" data-do="welcome" title="检测电脑操作权限"><span></span>检查权限</button>
+  <button id="floating" data-do="compact"><i data-i="picture-in-picture-2"></i><span>悬浮窗</span><kbd id="key"></kbd></button>
+   <button id="reading" class="icon" data-do="showReading" title="阅读偏好" aria-label="阅读偏好" aria-controls="typeMenu" aria-expanded="false"><i data-i="sliders-horizontal"></i></button>
+   <div class="pop" id="typeMenu" role="group" aria-label="阅读偏好" hidden>
+    <strong>阅读偏好</strong>
+    <div><span>文字大小</span><div class="typebar"><button data-do="typeSize" data-id="small">小</button><button data-do="typeSize" data-id="normal">标准</button><button data-do="typeSize" data-id="large">大</button></div></div>
+    <div><span>对话宽度</span><div class="typebar"><button data-do="typeWidth" data-id="normal">标准</button><button data-do="typeWidth" data-id="wide">宽松</button></div></div>
+   </div>
+   <button class="icon" data-do="help" title="使用帮助" aria-label="使用帮助"><i data-i="circle-help"></i></button>
+   <div id="winControls"><button data-do="minimize" class="icon"><i data-i="minus"></i></button><button data-do="maximize" class="icon"><i data-i="maximize"></i></button><button data-do="close" class="icon"><i data-i="x"></i></button></div>
+  </div>
+ </header>
+ <section id="desk">
+   <div class="home">
+    <h1>轻轻一点，<br>让工作生活<span>轻松一点。</span></h1>
+
+   </div>
+
+   <div id="thread" role="region" aria-label="工作台对话与任务" tabindex="0" hidden></div>
+   <div id="inputWrap">
+    <div class="composer">
+     <div class="compactHead"><img src="brand.webp" alt="">轻点 <span>Qing</span><div class="spacer"></div><button data-do="compact" class="icon" title="打开工作台"><i data-i="maximize-2"></i></button><button data-do="close" class="icon"><i data-i="x"></i></button></div>
+     <div id="attach"></div><div id="shelf" hidden></div>
+     <textarea id="task" aria-label="输入指令" spellcheck="false" maxlength="5000" placeholder="输入指令，或点麦克风说话…"></textarea>
+     <div id="mediaOptions" hidden></div>
+     <div class="tools">
+      <button id="addTask" data-do="showPlus" class="icon" aria-label="添加内容或操作" aria-expanded="false" aria-controls="plusMenu" title="添加内容或操作"><i data-i="plus"></i></button>
+      <div id="modes"><button data-do="showModes" id="modeToggle" aria-haspopup="menu" aria-controls="modeMenu" aria-expanded="false"></button></div>
+      <button id="model" data-do="models" aria-haspopup="dialog" aria-expanded="false"></button><button id="exitArt" data-do="exitArt" hidden title="退出创作，保留输入" aria-label="退出创作"></button>
+      <div class="pop" id="modeMenu"  role="menu" hidden></div><div class="pop" id="plusMenu" hidden>
+      <button data-do="inputFiles" data-id="file"><i data-i="clip090"></i>添加文件<small>PDF、Office</small></button>
+      <button data-do="inputFiles" data-id="image"><i data-i="picture-art"></i>添加图片<small>可粘贴</small></button>
+      <button data-do="inputFiles" data-id="video"><i data-i="clapperboard"></i>添加视频</button>
+      <button data-do="inputFiles" data-id="folder"><i data-i="folder090"></i>添加文件夹</button>
+      <button data-do="inputLink"><i data-i="link-2"></i>添加网址</button>
+      <button data-do="windows" id="pick" title="选择一个窗口"><i data-i="app-window"></i>选择窗口</button>
+      <button data-do="inputSkill"><i data-i="boxes"></i>调用技能<small>CLI / MCP</small></button>
+      <button data-do="memory" id="memory"><i data-i="history"></i>我的记忆</button>
+      <button data-do="apps" id="launchBtn"><i data-i="app-window-mac"></i>打开软件</button>
+      <span id="creative" hidden></span></div>
+      <div class="spacer"></div>
+      <button id="sightStart" data-do="sight" title="选择窗口，听语音、看变化"><i data-i="scan"></i><span>实况</span></button>
+      <button id="record" data-do="voice" class="icon" title="离线语音输入"><i data-i="mic"></i></button>
+      <button id="send" data-do="send" aria-label="发送" title="发送指令"><i data-i="arrow-up"></i></button>
+     </div>
+    </div>
+    <div id="notice" hidden role="status"></div><div class="under"><span id="hint"></span></div>
+   </div>
+   <div id="examples" class="home"><div class="between"><b>试试这些</b><button data-do="shuffle"><i data-i="refresh-cw"></i>换一组</button></div><div class="cards" id="samples"></div></div>
+ </section>
+ <section id="sub" hidden></section>
+</div>
+<dialog id="welcome" aria-labelledby="setupTitle"></dialog><dialog id="modal"></dialog>
+<div id="toast" hidden role="status"></div>
+<script src="icons.js"></script><script src="work.js"></script><script src="search.js"></script><script src="starters.js"></script><script src="routes.js"></script><script src="guide-path.js"></script><script src="ui.js"></script><script src="welcome.js"></script><script src="pilot.js"></script><script src="flow.js"></script><script src="ear.js"></script><script src="journey.js"></script><script src="media-picker.js"></script><script src="studio.js"></script><script src="vision.js"></script><script src="sight.js"></script><script src="reading.js"></script><script src="workspace.js"></script><script src="directory.js"></script><script src="availability.js"></script><script src="file-reader.js"></script><script src="intake.js"></script><script src="control.js"></script>
+</body></html>

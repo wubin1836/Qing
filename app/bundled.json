@@ -1,0 +1,80 @@
+{
+  "playwright-mcp": [
+    "@playwright/mcp",
+    "cli.js",
+    "0.0.88",
+    "sha512-NvUihuqaANa3zfMz3wS5NmbqfgH+ZPEYOkdydz6fIeQaKXgzIZrxEE9tSjUl3JPeuLVwbo0s5LLPWPEDGjz3qQ=="
+  ],
+  "mcp-server-sequential-thinking": [
+    "@modelcontextprotocol/server-sequential-thinking",
+    "dist/index.js",
+    "2.2.2",
+    "sha512-FcVD6RQVKQ0Pn80eb4Ju/5jxFVW4nRoa9OXT5RXht2EurhOlAauHkFi6v14/DPyFSqJWxA9Mv2kRCIOaoz7wOg=="
+  ],
+  "playwright-cli": [
+    "@playwright/cli",
+    "playwright-cli.js",
+    "0.1.27",
+    "sha512-DME+yOl1kdojXje+0sOSUUNaH+/tcRD2mfOCpvS1S0vgRf+UMuq4u8phMCUUNLcfEk/S1e+Ho47S8y4OUgFm5Q=="
+  ],
+  "notion-mcp-server": [
+    "@notionhq/notion-mcp-server",
+    "bin/cli.mjs",
+    "2.7.0",
+    "sha512-4wDcyOIyazARVdHRTsgNzuOT0T0SyM66dMQGa35AzAHd8QJZUjBSSJKkzNbOCHE7TfWkspxYlUY1vWzpLVZ9mQ=="
+  ],
+  "jianying-mcp": [
+    "@capcut/jianying-mcp",
+    "bin/jianying-mcp.cjs",
+    "0.8.123",
+    "sha512-yMjfZPKRsBLpepndhCYASrBqlxW8tPXMBWc/ZjP3eghbBKcdzM5U4xEl3LLGhb8dM/QqeniR+5NzMsprYa1EcQ=="
+  ],
+  "chrome-devtools": [
+    "chrome-devtools-mcp",
+    "out/Default/gen/src/bin/chrome-devtools.js",
+    "1.17.0",
+    "sha512-ak40ip3Q5hp9U45Dta4nKM1rmG1PhKO66JoQvR1jCdfqK8m/HWPxEhXC9LZT4VVenAUkNjkfnYCjrisX53rHPg=="
+  ],
+  "chrome-devtools-mcp": [
+    "chrome-devtools-mcp",
+    "out/Default/gen/src/bin/chrome-devtools-mcp.js",
+    "1.17.0",
+    "sha512-ak40ip3Q5hp9U45Dta4nKM1rmG1PhKO66JoQvR1jCdfqK8m/HWPxEhXC9LZT4VVenAUkNjkfnYCjrisX53rHPg=="
+  ],
+  "mcp-server-supabase": [
+    "@supabase/mcp-server-supabase",
+    "dist/cli.js",
+    "0.23.0",
+    "sha512-g47Y4W9Z5epgALRKCDuxN7nG7vgsDISj99EcrpXOgPS0w9f+lOIweAUSl1p369F5V8moFmTgI3x6BEQcwC6FKQ=="
+  ],
+  "prettier": [
+    "prettier",
+    "bin/prettier.cjs",
+    "3.10.3",
+    "sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA=="
+  ],
+  "sentry-mcp": [
+    "@sentry/mcp-server",
+    "dist/sentry-mcp.cjs",
+    "4.9.0",
+    "sha512-FxHEWryFYI8Nz12twhoAXM6a2phfjRC4Sr3KqRChXrk5dG8+cgSZgYTjmjQ12U9aVN5RW/u2D2Q8rCqJSXvruQ=="
+  ],
+  "context7-mcp": [
+    "@upstash/context7-mcp",
+    "dist/index.js",
+    "4.9.21",
+    "sha512-aACEv37KvfyrsTm6GqfFWG8FxpobCqv/bWpiXscLCIIUeRLEHlBMC5Ava2y66X8clUVFyRRsRgzFsmV3o4WQOA=="
+  ],
+  "lark-mcp": [
+    "@larksuiteoapi/lark-mcp",
+    "dist/cli.js",
+    "0.5.1",
+    "sha512-KgSzQIvVFUTHKjmTvAg3sSeyIZJ35CXMZQ3HygwT8/tQzDkuM4RsUSoVK4TVJKVsKCHP3QBOV9sAyBmMCBNc9g=="
+  ],
+  "svgo": [
+    "svgo",
+    "bin/svgo.js",
+    "4.1.0",
+    "sha512-bkxnTg1kSU0guhIBmibA6UUhrQmPVA1XsQLN+ylCd+UWzbnLkySOcXpyk1mrl05f+pcaCx2eHb+sp6BgMZWX+Q=="
+  ]
+}

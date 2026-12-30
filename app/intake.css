@@ -1,0 +1,33 @@
+#plusMenu{width:238px;max-height:min(378px,calc(50vh - 30px));overflow:auto;overscroll-behavior:contain}
+#plusMenu button small{margin-left:auto;color:#7a7e89;font-size:11.5px}
+#inputWrap.inArt .tools #addTask{display:flex!important}
+#inputWrap.inArt #plusMenu button:not([data-id=image],[data-id=video]){display:none!important}
+#shelf:not([hidden]){display:flex;align-items:center;gap:7px;overflow-x:auto;padding:4px 1px 9px}
+#shelf>small{white-space:nowrap}
+.material{display:flex;border:1px solid #e4e5e8;border-radius:12px;background:#fff;align-items:center;flex-shrink:0;padding:4px;gap:2px}
+.material button{display:flex;align-items:center;gap:7px;color:#282b30;text-align:left;border-radius:8px;padding:4px;font-size:12.5px}
+.material button:hover{background:#f1f3f6}
+.material span{max-width:155px;display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.material small{display:block;color:#777f89;font-size:11px;margin-top:2px}
+.material img{width:34px;height:34px;border-radius:6px;object-fit:cover}
+.material svg{width:18px;height:18px}
+.material button+button svg{width:14px;height:14px;color:#747880}
+.dropping #inputWrap{outline:2px dashed #246ae8;outline-offset:3px}
+#inputURL{width:100%;padding:10px;border:1px solid #dde0e5;border-radius:9px}
+.inspect{border-radius:12px;background:#f6f7f9;margin:9px 0;padding:11px 15px;overflow-wrap:anywhere}
+.inspect summary{cursor:pointer;font-size:13px;font-weight:520}
+.inspect pre{white-space:pre-wrap;max-height:24vh;overflow:auto;font-family:inherit;font-size:13px;line-height:1.65;color:#4d535b}
+.inspect img{width:auto;max-width:100%;max-height:230px;border-radius:7px;margin:4px}
+.reviewSend{margin-top:18px}
+#plusMenu #creative{display:none}
+.memo .memoMore{display:grid;gap:5px;margin:9px 0}
+.memo .memoMore input{width:100%;padding:8px 10px;border:1px solid #dfe3e9;border-radius:9px;font-size:13px}
+
+.memoActions{padding-top:4px;margin-top:10px}
+#shelf:not([hidden]){flex-wrap:wrap;max-height:126px;overflow-y:auto}
+body.compact #shelf:not([hidden]){flex-wrap:nowrap;max-height:60px}
+#modal:has(.memo){padding-top:20px}
+#modal .memo .memoMore{font-size:12.5px;margin-block:3px}
+#modal .memo{gap:8px}
+#modal .memo h4{margin-block:5px 2px}
+#modal .memo p{margin-block:6px}

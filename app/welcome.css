@@ -1,0 +1,27 @@
+#welcome{width:min(572px,92vw);padding:0;border:none;border-radius:25px;max-height:94vh;box-shadow:0 30px 105px #18296348;background:#fff;color:#14233e;outline:none}
+#welcome::backdrop{background:#192b4947;backdrop-filter:blur(9px)}
+.setupTop{position:relative;height:107px;padding:0 31px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(to top,#fff,transparent 45%),url(summit.webp) 76% 47%/cover}
+.setupTop div{display:flex;align-items:center;font-weight:650;font-size:19px;gap:9px}.setupTop img{width:36px}
+.setupTop span{font-size:12px;font-weight:560;color:#243654;background:#ffffffcb;border-radius:22px;padding:5px 12px}
+.setupBody{padding:0 32px 26px}.setupBody h2{margin:1px 0 0;font-size:25px;font-weight:630;line-height:1.42;letter-spacing:-.025em}
+.setupBody .setupSub{font-size:14px;margin:6px 0 18px;line-height:1.6}
+.permitBox{border:1px solid #e0e7f1;border-radius:18px;padding:0 16px}
+.permitRow{display:flex;align-items:center;gap:13px;min-height:82px;padding:14px 0}
+.permitRow+.permitRow{border-top:1px solid #e6ebf3}.permitRow>div{flex:1}
+.permitRow i{display:grid;place-items:center;border-radius:12px;background:#edf3ff;color:#3062d8;width:39px;height:39px}
+.permitRow i svg{width:21px;height:21px}
+.permitRow strong{font-size:14px;font-weight:590}
+.permitRow p,.dragHint p,.tryHint p,.windowsNote{font-size:12px;color:#62718a;line-height:1.62;margin:3px 0 0}
+.permitRow .permit{padding:8px 15px;background:#eaf0ff;font-size:13px;color:#1e54c6;font-weight:550;border-radius:30px;gap:4px}
+.permitRow .permit:hover{background:#dfeaff}.permitRow .granted:disabled{opacity:1;background:#e6f6ee;color:#1d7856}.permitRow .permit svg{width:15px}
+.dragHint,.tryHint{margin:15px 0 6px;display:flex;align-items:center;gap:15px;background:#f4f7fc;border-radius:14px;padding:12px 14px}
+#appDrag{background:white;border:1px dashed #b5c9e6;font-weight:580;font-size:12px;gap:6px;cursor:grab;padding:6px 10px;border-radius:10px;-webkit-user-drag:element}#appDrag img{width:25px}
+.dragHint p,.tryHint p{margin:0}.tryHint>svg{width:23px;color:#2d56b7;flex-shrink:0}.setupFootnote{display:flex;align-items:center;gap:8px;color:#8190ab;padding-top:4px}
+.setupFootnote button,.setupStatus button{font-size:12px;color:#335dbc;padding:2px}.setupFootnote button:hover,.setupStatus button:hover{text-decoration:underline}
+.setupStatus{min-height:26px;color:#94501a;font-size:12px;line-height:1.5;padding-top:5px}.setupStatus button{display:inline-block}
+.setupActions{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.setupActions .main{border-radius:12px;background:#1f54d7;color:white;font-size:14px;gap:14px;padding:12px 21px;min-width:125px;font-weight:550}.setupActions .main:hover{background:#1747be}
+.setupActions .quiet{font-size:13px;color:#546480;padding:10px 0}.setupActions .quiet:hover{color:#1843ac}
+#setupKey{border:1px solid #dae2ef;border-radius:10px;padding:8px 12px;color:#2b456a;background:#f7f9fd;max-width:160px;font-size:13px;appearance:auto}
+.windowsNote{margin-bottom:14px;padding:12px;background:#f0f5ff;border-radius:12px}
+@media(max-height:710px){.setupTop{height:87px}.permitRow{min-height:70px}.setupBody{padding-bottom:19px}}

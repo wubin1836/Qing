@@ -1,0 +1,15 @@
+node_modules/
+.DS_Store
+.env*
+*.key
+*.pem
+*.log
+__pycache__/
+build/*
+!build/light.iconset/
+!build/readers/
+dist*/
+*.zip
+analytics/stats.json
+*.htpasswd
+website/downloads/
