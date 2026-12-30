@@ -28,6 +28,12 @@
 
 解压前比对 [SHA-256](https://github.com/wubin1836/Qing/releases/download/v0.9.0/SHA256SUMS.txt)。试用构建，Mac 尚未公证，Windows 尚未签名。Mac 请将应用移入「应用程序」，Windows 请完整解压后运行 Qing.exe。遇到系统拦截先核实来源，保留系统安全防护。[安装帮助](https://dive.infimind.com/guides/install/)
 
+## 教程与免费工具
+
+[全部中文教程](https://dive.infimind.com/guides/?utm_source=github)　·　[Mac 授权排查](https://dive.infimind.com/guides/mac-permissions/?utm_source=github)　·　[Windows 窗口操作](https://dive.infimind.com/guides/windows-desktop/?utm_source=github)　·　[MCP 接入](https://dive.infimind.com/guides/mcp-server/?utm_source=github)
+
+在浏览器里试算[直播保本单量](https://dive.infimind.com/guides/live-break-even/?utm_source=github)、[广告投产比](https://dive.infimind.com/guides/ad-roas/?utm_source=github)和[折后毛利](https://dive.infimind.com/guides/discount-calculator/?utm_source=github)，再把生成的中文指令复制到桌面端。试算数据仅在浏览器内处理。
+
 ## 三分钟试试轻点
 
 1. **问一问**　点击「＋」，加两份报价，问「哪些项目看起来便宜，算上运费反而更贵？」。发送前可以检查材料。

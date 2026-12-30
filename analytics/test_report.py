@@ -33,4 +33,23 @@ class Test(unittest.TestCase):
   with patch('report.getgithub',side_effect=[{'a':8},{'a':10,'b':1},TimeoutError()]):
    for i in [0,1,15,32]:sync(gh,now+dt.timedelta(minutes=i))
   self.assertEqual(gh['daily'],{self.day:3});self.assertTrue(gh['waiting']);self.assertEqual(gh['total'],11)
+ def test_audience(self):
+  from collections import defaultdict
+  from report import periods
+  groups=defaultdict(list)
+  r=aggregate([self.line(),self.line(ua='Other'),self.line(ip='::ffff:192.0.2.10'),self.line(ip='2001:db8::2'),self.line(ip='2001:db8:0:0::2'),self.line(date='2026-12-29T22:00:00+08:00'),self.file(ip='192.0.2.55')],self.size,groups)
+  day=r[self.day]
+  self.assertEqual((day['pv'],day['uv'],day['ips']),(5,3,2))
+  self.assertEqual(day['sourceReach']['www.baidu.com'],{'uv':3,'ips':2})
+  self.assertEqual(day['pageReach']['/'],{'uv':3,'ips':2})
+  now=dt.datetime(2026,12,30,tzinfo=tz)
+  p=periods(r,groups,now)
+  self.assertEqual((p['7']['uv'],p['7']['ips'],p['yesterday']['ips']),(3,2,1))
+  self.assertNotIn('192.0.2.',json.dumps([r,p]))
+  self.assertNotIn('2001:db8',json.dumps([r,p]))
+  r['2026-12-20']={'pv':5}
+  self.assertNotIn('30',periods(r,groups,now))
+ def test_disjoint_days(self):
+  r=aggregate([self.file(status=206,range='bytes 0-49/100',bytes=50),self.file(date='2026-12-29T20:45:11+08:00',status=206,range='bytes 50-99/100',bytes=50)],self.size)
+  self.assertEqual(sum(day['downloads'] for day in r.values()),0)
 if __name__=='__main__':unittest.main()

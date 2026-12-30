@@ -1,6 +1,6 @@
 'use strict'
 const by=id=>document.getElementById(id),node=(tag,text,cls)=>{let el=document.createElement(tag);el.textContent=text??'';if(cls)el.className=cls;return el}
-let data,rows=[],selected=''
+let data,rows=[],selected='',reach
 const sum=(list,k)=>list.reduce((a,[,r])=>a+(r[k]||0),0)
 function rank(id,key){
  const list=selected?rows.filter(([d])=>d===selected):rows
@@ -10,25 +10,34 @@ function rank(id,key){
  if(selected){
   let b=node('button',selected+'　× 查看全部');b.onclick=()=>{selected='';render()};box.append(b)
  }
- const max=sum(list,'pv')||1
+ const detail=selected?data.days[selected]:reach
+ const metrics=detail?.[key==='pages'?'pageReach':'sourceReach']
+ const head=node('div','','rank labels')
+ head.append(...[key==='pages'?'路径':'来源','PV','UV','IP'].map(s=>node('b',s)))
+ box.append(head)
  if(!totals.size)box.append(node('p','暂无访问'))
  for(const [k,v] of [...totals].sort((a,b)=>b[1]-a[1])){
-  const div=node('div','','rank'),bar=node('progress')
-  bar.max=max;bar.value=v;div.title=k
-  div.append(node('span',k),bar,node('b',v));box.append(div)
+  const div=node('div','','rank'), row=metrics?.[k]
+  div.title=k
+  div.append(node('span',k),node('b',v),node('b',row?.uv??'—'),node('b',row?.ips??'—'));box.append(div)
  }
 }
-function values(d,r){return [d,r.pv,r.uv,r.requests,r.downloads,...['darwin-arm64','darwin-x64','win32-x64'].map(k=>r.platform[k]||0),data.github.daily[d]??'—']}
+function values(d,r){return [d,r.pv,r.uv,r.ips??"—",r.requests,r.downloads,...['darwin-arm64','darwin-x64','win32-x64'].map(k=>r.platform[k]||0),data.github.daily[d]??'—']}
 function select(d){selected=selected===d?'':d;render();by('refs').parentElement.scrollIntoView({block:'center'})}
 function render(){
  if(!data)return
- rows=Object.entries(data.days).sort(([a],[b])=>b.localeCompare(a)).slice(0,Number(by('span').value))
+ const span=by('span').value
+ const ordered=Object.entries(data.days).sort(([a],[b])=>b.localeCompare(a))
+ rows=span==='yesterday'?ordered.slice(1,2):ordered.slice(0,Number(span))
+ if(selected&&!rows.some(([d])=>d===selected))selected=''
+ reach=data.periods?.[span]??(rows.length===1?rows[0]?.[1]:null)
+ by('scope').textContent=rows.at(-1)[0]+(rows.length>1?' 至 '+rows[0][0]:'')+'　·　'+(reach?'访客与 IP 均在所选时段内去重，人数为估算值。':'历史日志不足，无法计算该时段的去重访客与 IP。')
  let gh=data.github
  by('time').textContent='北京时间　'+data.asof.slice(0,19).replace('T',' ')+'　·　每分钟更新'
  by('github').textContent=gh.asof?'GitHub Releases 截至 '+gh.asof.slice(0,16).replace('T',' ')+' 累计下载 '+gh.total+' 次。自 '+gh.since+' 起约每 15 分钟同步。'+(gh.waiting?'本次同步失败，暂用上次结果。':''):'GitHub 数据待首次同步。'
  const incr=rows.map(([d])=>gh.daily[d]).filter(Number.isFinite)
  by('cards').replaceChildren()
- for(const [label,v] of [['页面浏览',sum(rows,'pv')],['访客人次 · 估算',sum(rows,'uv')],['下载请求',sum(rows,'requests')],['官网完整下载',sum(rows,'downloads')],['GitHub 新增下载',incr.length?incr.reduce((a,b)=>a+b,0):'—']]){
+ for(const [label,v] of [['PV 浏览量',sum(rows,'pv')],['UV 访客估算',reach?.uv??'—'],['独立 IP',reach?.ips??'—'],['下载请求',sum(rows,'requests')],['官网完整下载',sum(rows,'downloads')],['GitHub 新增下载',incr.length?incr.reduce((a,b)=>a+b,0):'—']]){
   let div=node('div',label,'card');div.append(node('b',v.toLocaleString()));by('cards').append(div)
  }
  by('days').replaceChildren();by('chart').replaceChildren()
@@ -38,8 +47,8 @@ function render(){
   const b=node('button',d);b.onclick=()=>select(d)
   let first=node('td');first.append(b);tr.append(first,...values(d,r).slice(1).map(v=>node('td',v)))
   by('days').append(tr)
-  const pair=node('div');pair.title=d+'　浏览 '+r.pv+'　下载 '+r.downloads;pair.onclick=()=>select(d)
-  for(const val of [r.pv,r.downloads]){let bar=node('i');bar.style.height=(val?Math.max(1,100*val/peak):0)+'%';pair.append(bar)}
+  const pair=node('div');pair.title=d+'　PV '+r.pv+'　UV '+r.uv+'　IP '+(r.ips??'—')+'　下载 '+r.downloads;pair.onclick=()=>select(d)
+  for(const val of [r.pv,r.uv,r.ips,r.downloads]){let bar=node('i');bar.style.height=(val?Math.max(1,100*val/peak):0)+'%';pair.append(bar)}
   by('chart').prepend(pair)
  }
  by('dates').replaceChildren(node('span',rows.at(-1)[0]),node('span',rows[0][0]))
@@ -48,10 +57,10 @@ function render(){
 by('span').onchange=()=>{selected='';render()}
 by('export').onclick=()=>{
  if(!rows.length)return
- let lines=[Array.from(document.querySelectorAll('th'),n=>n.textContent).concat(['访问来源','来源浏览量'])]
+ let lines=[Array.from(document.querySelectorAll('th'),n=>n.textContent).concat(['访问来源','来源 PV','来源 UV','来源独立 IP'])]
  for(const [d,r] of rows){
   lines.push(values(d,r))
-  for(const [k,v] of Object.entries(r.sources))lines.push([d,...Array(8).fill(''),/^[=+\-@]/.test(k)?"'"+k:k,v])
+  for(const [k,v] of Object.entries(r.sources))lines.push([d,...Array(9).fill(''),/^[=+\-@]/.test(k)?"'"+k:k,v,r.sourceReach?.[k]?.uv??'—',r.sourceReach?.[k]?.ips??'—'])
  }
  const blob=new Blob(['\ufeff'+lines.map(l=>l.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
  const a=node('a');a.href=URL.createObjectURL(blob);a.download='Qing-'+rows[0][0]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)

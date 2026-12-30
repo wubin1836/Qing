@@ -12,6 +12,12 @@
 2. Use a sample window to test permissions. Ask answers questions, Guide shows where to click and Act runs authorized actions. Some steps need your confirmation. The desktop interface is in Chinese.
 3. Connect your own AI-HIVE credentials for online chat, image or video generation. Content selected for online use may be sent to the provider. Local preferences are editable. Cloud personalization is off by default.
 
+## Guides and free tools
+
+[Browse all tutorials](https://dive.infimind.com/en/guides/?utm_source=github) including [Mac permissions](https://dive.infimind.com/en/guides/mac-permissions/?utm_source=github), [Windows control](https://dive.infimind.com/en/guides/windows-desktop/?utm_source=github) and [MCP setup](https://dive.infimind.com/en/guides/mcp-server/?utm_source=github).
+
+Try [break-even volume](https://dive.infimind.com/en/guides/live-break-even/?utm_source=github), [ad ROAS](https://dive.infimind.com/en/guides/ad-roas/?utm_source=github) or [discount scenarios](https://dive.infimind.com/en/guides/discount-calculator/?utm_source=github) in your browser. Copy the resulting Chinese prompt into Qing to create a workbook.
+
 ## Three use cases
 
 Open a preview to explore the corresponding [interactive example](https://dive.infimind.com/en/?utm_source=github#demo).

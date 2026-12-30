@@ -1,4 +1,5 @@
 """Aggregate a dedicated site's Nginx log. Keep only daily totals in the private JSON."""
+import ipaddress
 import datetime as dt,hashlib,json,re,gzip,os,secrets,sys
 from collections import Counter,defaultdict
 from pathlib import Path
@@ -25,8 +26,29 @@ def source(ref,utm):
  if ref=='dive.infimind.com':return '站内跳转'
  return ref if re.fullmatch(r'[a-z0-9][a-z0-9.-]{0,125}\.[a-z]{2,24}',ref) else '直接或未知'
 def bucket():
- return dict(pv=0,requests=0,downloads=0,platform=Counter(),sources=Counter(),pages=Counter(),visitors=set())
-def aggregate(lines,sizes):
+ return dict(pv=0,requests=0,downloads=0,platform=Counter(),sources=Counter(),pages=Counter())
+def window_summary(days, groups):
+ # The temporary hashes are scoped to this run and never serialized.
+ users=set();addresses=set();channels=defaultdict(set);paths=defaultdict(set)
+ for day in days:
+  for ip,who,channel,path in groups.get(day,()):
+   addresses.add(ip);users.add(who)
+   channels[channel].add((ip,who));paths[path].add((ip,who))
+ def breakdown(items,limit):
+  return {k:dict(uv=len(v),ips=len({a for a,_ in v})) for k,v in sorted(items.items(),key=lambda row:(-len(row[1]),row[0]))[:limit]}
+ return dict(uv=len(users),ips=len(addresses),sourceReach=breakdown(channels,100),pageReach=breakdown(paths,200))
+
+def periods(rollups, groups, now):
+ result={}
+ for key,length,offset in [('1',1,0),('yesterday',1,1),('7',7,0),('30',30,0),('90',90,0)]:
+  dates=[(now.date()-dt.timedelta(days=i+offset)).isoformat() for i in range(length)]
+  # Rotated-away logs cannot support cross-day identity matching.
+  if all(rollups.get(d,{}).get('pv',0)==len(groups.get(d,())) for d in dates):
+   result[key]=window_summary(dates,groups)
+ return result
+
+def aggregate(lines,sizes,groups=None):
+ if groups is None:groups=defaultdict(list)
  data=defaultdict(bucket);chunks={};salt=secrets.token_bytes(16)
  for line in lines:
   try:r=parse(line)
@@ -36,17 +58,25 @@ def aggregate(lines,sizes):
   if not ua or agent.search(ua) or status not in (200,206,304):continue
   m=archive.fullmatch(path)
   if not m and (status==206 or not re.fullmatch(r'/(?:en/)?(?:guides/(?:[a-z0-9-]+/)?)?(?:index\.html)?',path)):continue
-  who=hashlib.blake2s(f'{d}|{ip}|{ua}'.encode(),key=salt,digest_size=12).digest()
+  try:
+   address=ipaddress.ip_address(ip)
+   ip=str(getattr(address,'ipv4_mapped',None) or address)
+  except ValueError:continue
+  def token(value):return hashlib.blake2s(value.encode(),key=salt,digest_size=16).digest()
+  who=token(ip+'|'+ua)
   row=data[d]
   if not m:
-   row['pv']+=1;row['visitors'].add(who)
-   row['sources'][source(ref,utm)]+=1;row['pages'][path.removesuffix('index.html')]+=1
+   row['pv']+=1
+   channel=source(ref,utm)
+   path=path.removesuffix('index.html')
+   row['sources'][channel]+=1;row['pages'][path]+=1
+   groups[d].append((token(ip),who,channel,path))
    continue
   if status==304:continue
   total=sizes.get(path.rsplit('/',1)[1])
   row['requests']+=1
   if not total:continue
-  key=(who,path)
+  key=(d,who,path)
   if status==206:
    matched=re.fullmatch(r'bytes (\d+)-(\d+)/(\d+)',span)
    if not matched:continue
@@ -62,9 +92,9 @@ def aggregate(lines,sizes):
   elif n!=total:continue
   chunks.pop(key,None)
   row['downloads']+=1;row['platform'][m[1]]+=1
- for row in data.values():
-  row['uv']=len(row.pop('visitors'))
-  row['sources']=dict(row['sources'].most_common(100));row['pages']=dict(row['pages'].most_common(50))
+ for day,row in data.items():
+  row.update(window_summary([day],groups))
+  row['sources']=dict(row['sources'].most_common(100));row['pages']=dict(row['pages'].most_common(200))
  return data
 def logs(folder):
  for name in ['lingdrop-access.log','qing-stats.log']:
@@ -98,18 +128,20 @@ def main():
  old=json.loads(dest.read_text()) if dest.exists() else {}
  sizes={f.name:f.stat().st_size for f in releases.glob('*/downloads/*.zip')}
  olddata=old.get('days',{})
- new=aggregate(logs(logdir),sizes)
+ groups=defaultdict(list)
+ new=aggregate(logs(logdir),sizes,groups)
  for k,v in new.items():
-  if k in olddata and k==min(new) and v['pv']+v['requests']<olddata[k]['pv']+olddata[k]['requests']:continue
+  if k in olddata and (v['pv']<olddata[k]['pv'] or v['requests']<olddata[k]['requests']):continue
   olddata[k]=v
  days={}
  for i in range(90):
   d=(now.date()-dt.timedelta(days=i)).isoformat()
   days[d]=olddata.get(d,dict(uv=0,pv=0,requests=0,downloads=0,sources={},platform={},pages={}))
+  if not days[d]['pv']:days[d]['ips']=0
  gh=old.get('github',{'daily':{}})
  sync(gh,now)
  gh['daily']={k:v for k,v in gh['daily'].items() if k in days}
- doc=dict(asof=now.isoformat(timespec='seconds'),days=days,github=gh)
+ doc=dict(asof=now.isoformat(timespec='seconds'),days=days,github=gh,periods=periods(days,groups,now))
  temp=dest.with_suffix('.tmp')
  temp.write_text(json.dumps(doc,ensure_ascii=False,separators=(',',':')))
  temp.chmod(0o640)

@@ -1,0 +1,74 @@
+"""Audit the built site without a browser or network. Run after tools/site.py."""
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit, urljoin
+from xml.etree import ElementTree
+import json
+
+root=Path(__file__).resolve().parents[1]/'website'
+base='https://dive.infimind.com'
+sitemap=ElementTree.parse(root/'sitemap.xml').getroot()
+urls=(root/'urls.txt').read_text().splitlines()
+assert [v.findtext('{*}loc') for v in sitemap]==urls
+assert len(urls)==len(set(urls))
+assert 'Sitemap: '+base+'/sitemap.xml' in (root/'robots.txt').read_text().splitlines()
+assert set(urls)=={base+'/'+str(p.relative_to(root)).removesuffix('index.html') for p in root.rglob('index.html')}
+
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.ids=set()
+        self.links=[]
+        self.langs={}
+        self.h1=0
+        self.canonical=[]
+        self.json=[]
+        self.title=self.desc=self.tag=''
+        self.feed(path.read_text())
+    def handle_starttag(self,tag,values):
+        a=dict(values)
+        self.tag=tag
+        if 'id' in a:
+            assert a['id'] not in self.ids,a['id']
+            self.ids.add(a['id'])
+        if tag=='h1':self.h1+=1
+        if tag=='link' and a.get('rel')=='canonical':self.canonical.append(a['href'])
+        if tag=='link' and a.get('hreflang'):self.langs[a['hreflang']]=a['href']
+        if tag=='meta' and a.get('name')=='description':self.desc=a['content']
+        if tag=='meta' and a.get('name')=='robots':assert 'noindex' not in a['content']
+        if tag=='a' and 'href' in a:self.links.append(a['href'])
+        if tag=='img':assert 'alt' in a
+        if tag in ['script','img'] and a.get('src'):self.links.append(a['src'])
+        if tag=='link' and a.get('rel') in ('stylesheet','icon'):self.links.append(a['href'])
+        if tag=='script' and a.get('type')=='application/ld+json':self.tag='ld'
+    def handle_endtag(self,tag):self.tag=''
+    def handle_data(self,data):
+        if self.tag=='title':self.title+=data
+        if self.tag=='ld':self.json+=json.loads(data)['@graph']
+
+pages={url:Page(root/url[len(base)+1:]/'index.html') for url in urls}
+graph={url:set() for url in urls}
+for item,(url,page) in zip(sitemap,pages.items()):
+    assert page.h1==1 and page.canonical==[url] and page.title and page.desc,url
+    assert url.startswith(base+'/') and '/admin' not in url
+    assert page.langs=={v.get('hreflang'):v.get('href') for v in item.findall('{*}link')},url
+    assert set(page.langs)=={'zh-CN','en','x-default'}
+    assert all(pages[a].langs==page.langs for a in page.langs.values())
+    assert url in [v.get('url') for v in page.json],url
+    for ref in page.links:
+        parsed=urlsplit(urljoin(url,ref))
+        if parsed.netloc!=urlsplit(base).netloc or parsed.path.startswith('/downloads/'):continue
+        if parsed.path.startswith('/assets/'):
+            assert (root/parsed.path[1:]).is_file(),ref
+            continue
+        dest=base+parsed.path
+        assert dest in pages,(url,ref)
+        if parsed.fragment:assert parsed.fragment in pages[dest].ids,(url,ref)
+        graph[url].add(dest)
+assert len({v.title for v in pages.values()})==len(urls)
+assert len({v.desc for v in pages.values()})==len(urls)
+for lang in ['/','/en/']:
+    reached={base+lang}
+    for _ in range(2):reached|=set().union(*(graph[k] for k in reached))
+    assert {u for u in urls if u.startswith(base+'/en/')==(lang=='/en/')}<=reached
+print(len(pages),'pages, canonicals, hreflang, metadata, links, assets and two-click reach OK')

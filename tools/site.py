@@ -3,7 +3,7 @@ from pathlib import Path
 from hashlib import sha256
 from html import escape
 import json
-import paper
+import paper, discover
 base=Path(__file__).resolve().parents[1]
 out=base/'website'
 site='https://dive.infimind.com'
@@ -24,17 +24,37 @@ def page(path,title,desc,content,home=False):
  data={'@context':'https://schema.org','@type':'SoftwareApplication' if home else 'WebPage','name':'轻点 Qing' if home else title,'url':url,'description':desc,'inLanguage':lang}
  if path==paper.ROUTE:
   data.update({'@type':'TechArticle','headline':title,'version':paper.VERSION,'author':{'@type':'Organization','name':'Qing','url':site+'/'},'image':site+'/assets/architecture-'+t('zh','en')+'.svg'})
- if home:data.update(operatingSystem='macOS 14+, Windows x64',applicationCategory='ProductivityApplication',softwareVersion=ver,offers={'@type':'Offer','price':0,'priceCurrency':'CNY'},downloadUrl=gh+'/releases/tag/v'+ver,codeRepository=gh,license=gh+'/blob/main/LICENSE')
+ if home:data.update(operatingSystem='macOS 14+, Windows x64',applicationCategory='ProductivityApplication',softwareVersion=ver,offers={'@type':'Offer','price':0,'priceCurrency':'CNY'},downloadUrl=gh+'/releases/tag/v'+ver,sameAs=gh,license=gh+'/blob/main/LICENSE')
+ slug=path.rstrip('/').split('/')[-1]
+ guide=path!='/guides/' and not home
+ art=site+'/assets/'+discover.picture(slug)
+ org={'@type':'Organization','name':'轻点 Qing','url':site+'/'}
+ website={'@type':'WebSite','@id':site+'/#website','name':'轻点 Qing','alternateName':'Qing','url':site+'/','inLanguage':['zh-CN','en'],'publisher':org}
+ data.pop('@context')
+ data.update(image=data.get('image',art))
+ graph=[data]
+ if home:
+  graph.extend([website,{'@type':'WebPage','name':title,'url':url,'isPartOf':{'@id':website['@id']},'inLanguage':lang}])
+ else:
+  data['isPartOf']={'@id':website['@id']}
+  if guide:data.update({'@type':'TechArticle','headline':title.split(' | ')[0],'author':org,'publisher':org})
+  else:data['@type']='CollectionPage'
+  parts=[('轻点 Qing',site+link('/')),(t('使用指南','Guides'),site+link('/guides/'))]
+  if guide:parts.append((data['headline'],url))
+  graph.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':n,'name':name,'item':u} for n,(name,u) in enumerate(parts,1)]})
+ data={'@context':'https://schema.org','@graph':graph}
+ extra='' if home or path==paper.ROUTE else f'<script defer src="{asset("guides.js")}"></script>'
  html=f'''<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title><meta name="description" content="{escape(desc)}"><link rel="canonical" href="{url}">
 <link rel="alternate" hreflang="zh-CN" href="{site+path}"><link rel="alternate" hreflang="en" href="{site+'/en'+path}"><link rel="alternate" hreflang="x-default" href="{site+path}">
-<meta property="og:type" content="website"><meta property="og:title" content="{escape(title)}"><meta property="og:url" content="{url}"><meta property="og:description" content="{escape(desc)}"><meta property="og:image" content="{site}/assets/plus.png">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta property="og:site_name" content="轻点 Qing"><meta property="og:locale" content="{t('zh_CN','en_US')}"><meta property="og:type" content="{'article' if guide else 'website'}"><meta property="og:title" content="{escape(title)}"><meta property="og:url" content="{url}"><meta property="og:description" content="{escape(desc)}"><meta property="og:image" content="{art}">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/brand.webp"><link rel="stylesheet" href="{asset("qing.css")}">
-<script type="application/ld+json">{json.dumps(data,ensure_ascii=False)}</script><script defer src="{asset("qing.js")}"></script></head>
+<script type="application/ld+json">{json.dumps(data,ensure_ascii=False)}</script><script defer src="{asset("qing.js")}"></script>{extra}</head>
 <body><header><nav>{brand()}<div id="links"><a href="{link('/')}#demo">{t('使用案例','Use cases')}</a><a href="{link('/')}#system">{t('工作原理','How it works')}</a><a href="{link(paper.ROUTE)}">{t('技术报告','Technical report')}</a><a href="{link('/guides/')}">{t('使用指南','Guides')}</a></div>
 <div class="end"><a class="lang" href="{other}">{icon('globe')}{t('EN','中文')}</a><a href="{gh}">GitHub {icon('arrow')}</a><a class="dark" href="{link('/')}#download">{t('下载','Download')}</a><button id="menu" aria-controls="links" aria-expanded="false" aria-label="{t('菜单','Menu')}">{icon('menu')}</button></div></nav></header>
-<main>{content}</main><footer><div>{brand()}<a href="{gh}">GitHub {icon('arrow')}</a><a href="{gh}/releases">Releases</a><a href="{link('/guides/privacy/')}">{t('隐私说明','Privacy')}</a><a href="{gh}/issues">{t('反馈','Issues')}</a></div>
+<main>{content}</main><footer><div>{brand()}<a href="{gh}">GitHub {icon('arrow')}</a><a href="{gh}/releases">Releases</a><a href="{link('/guides/')}">{t('教程与免费工具','Guides and tools')}</a><a href="{link('/guides/privacy/')}">{t('隐私说明','Privacy')}</a><a href="{gh}/issues">{t('反馈','Issues')}</a></div>
 <p>{t('轻点由国内团队独立开发，与 OpenAI、《三角洲行动》无隶属或合作关系。提及的商标归各自权利人所有。','Qing is independently developed in China and unaffiliated with OpenAI or Delta Force. Trademarks belong to their owners.')}</p><p class="record"><a href="https://infimind.com/" target="_blank" rel="noopener noreferrer">北京极睿科技有限责任公司</a><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备17058102号-7</a></p></footer></body></html>'''
  f=out/link(path).lstrip('/')/'index.html'
  f.parent.mkdir(parents=True,exist_ok=True);f.write_text(html)
@@ -129,6 +149,8 @@ def cases():
  for idx,(entry,(key,_,name,_)) in enumerate(zip([shop,tim,game],labels)):
   body,note=entry.split('<p class="caption">')
   slides.append(f'<div data-example="{key}" role="group" aria-label="{idx+1} / 3 · {name}" data-pos="{[0,1,-1][idx]}">{body}</div>')
+  lesson=next(slug for slug,value in discover.cases.items() if value==key)
+  note=note.replace('</p>',f'　<a href="{link(discover.route(lesson))}">{t("查看完整教程","Read guide")} →</a></p>')
   notes.append(f'<p class="caption" data-note="{key}">{note}')
  return f'''<section class="showcases" id="demo" aria-roledescription="{t("轮播","carousel")}" aria-label="{t("使用案例","Use cases")}">
 <div class="selector"><div class="switches">{switches}</div>
@@ -168,9 +190,9 @@ def home(feature):
 <p>{t('客户端永久免费，源代码持续更新。绑定 AI-HIVE 后使用云端模型，费用按服务商规则计算。','Free desktop app, open source and actively maintained. AI-HIVE cloud models are billed separately by the provider.')}</p>
 <div class="builds">{''.join(f'<a href="{download(a)}" download><strong>{"Windows" if "win32" in a else "macOS 14+"} · {l}</strong><small>ZIP　{size}</small>{icon("down")}</a>' for a,l,size in archs)}</div>
 <div class="more"><a href="/downloads/SHA256SUMS.txt">SHA-256</a><a href="{link('/guides/install/')}">{t("安装帮助","Install guide")}</a><a href="{gh}/releases/tag/v{ver}">GitHub Releases ↗</a></div></section>'''
- page('/',t("轻点 Qing｜开源免费的国产 Skydive · MCP、CLI 与 AI 电脑控制｜Mac & Windows","Qing | Free, open-source Chinese Skydive alternative for Mac & Windows"),t("轻点 Qing 是国产开源 AI 电脑助手，整合 MCP 工具、CLI 命令行和 Computer Use 软件控制。查看 AI 开店、千牛与巨量千川数据汇总到 WPS、B 站追更邮件和游戏接管案例。支持 macOS 与 Windows，客户端永久免费。","An independent Chinese desktop AI assistant for macOS and Windows. Combine MCP tools, CLI, file analysis and computer use in one free, open-source app."),hero+cases()+system+examplesHTML+rpa+downloads,True)
+ page('/',t("轻点 Qing｜开源免费的国产 Skydive · MCP、CLI 与 AI 电脑控制｜Mac & Windows","Qing | Free, open-source Chinese Skydive alternative for Mac & Windows"),t("轻点 Qing 是国产开源 AI 电脑助手，整合 MCP 工具、CLI 命令行和 Computer Use 软件控制。查看 AI 开店、千牛与巨量千川数据汇总到 WPS、B 站追更邮件和游戏接管案例。支持 macOS 与 Windows，客户端永久免费。","An independent Chinese desktop AI assistant for macOS and Windows. Combine MCP tools, CLI, file analysis and computer use in one free, open-source app."),hero+cases()+system+examplesHTML+rpa+discover.teasers(english,link,icon)+downloads,True)
 if __name__=='__main__':
- from guides import guides
+ samples=discover.build_data()
  import subprocess
  subprocess.run(['node',str(base/'tools/site-samples.cjs')],check=True)
  urls=[]
@@ -178,15 +200,15 @@ if __name__=='__main__':
   heading,description,article,feature=paper.render(english,gh,asset)
   page(paper.ROUTE,heading+t(' | 轻点技术报告',' | Qing technical report'),description,article)
   home(feature)
-  title=t('使用指南','Qing guides')
-  index=f'<li><a href="{link(paper.ROUTE)}">{heading}</a><span>{description}</span></li>'
-  for slug,zh,en,cn,us in guides:
-   h=t(zh,en)
-   lines=t(cn,us).split('|')
-   path='/guides/'+slug+'/'
-   index+=f'<li><a href="{link(path)}">{h}</a><span>{lines[0]}</span></li>'
-   more=f'<div class="more"><a href="{link("/")}#download">{t("下载轻点","Download")}</a><a href="{gh}">GitHub ↗</a><a href="{link("/guides/")}">{title}</a></div>'
-   page(path,h+' | 轻点 Qing',lines[0],f'<article class="docs"><a href="{link("/guides/")}">← {title}</a><h1>{h}</h1><p>{lines[0]}</p><h2>{t("接下来怎么做","Next steps")}</h2><ol>'+''.join(f'<li>{p}</li>' for p in lines[1:])+'</ol>'+more+'</article>')
-  page('/guides/',title+' | 轻点 Qing',t('轻点桌面助手使用指南，了解安装、授权、跨软件操作与模型配置。','Installation, setup, app control and models in Qing.'),f'<article class="docs"><h1>{title}</h1><ul>{index}</ul></article>')
- (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{url}</loc></url>\n' for url in urls)+'</urlset>\n')
+  discover.library(english,link,icon,page,heading,description,samples)
+ assert len(set(urls))==len(urls)
+ # Record substantive editorial revisions. A rebuild alone must not change dates.
+ entries=[]
+ for url in urls:
+  stem=url[len(site):].removeprefix('/en/')
+  path='/'+stem.lstrip('/')
+  alternates=''.join(f'<xhtml:link rel="alternate" hreflang="{lang}" href="{href}"/>' for lang,href in [('zh-CN',site+path),('en',site+'/en'+path),('x-default',site+path)])
+  entries.append(f'<url><loc>{url}</loc><lastmod>2026-12-30</lastmod>{alternates}</url>')
+ (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+'\n'.join(entries)+'\n</urlset>\n')
+ (out/'urls.txt').write_text('\n'.join(urls)+'\n')
  (out/'robots.txt').write_text('User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: '+site+'/sitemap.xml\n')
