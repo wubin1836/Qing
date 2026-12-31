@@ -4,9 +4,11 @@
 
 # 轻点 Qing
 
-**中国的 Personal Agent · 国产 Skydive 风格电脑助手 · 开源 · 客户端永久免费**
+**中国的 Personal Agent · Skydive 和 Muse 的国产开源替代方案 · 客户端永久免费**
 
 轻轻一点，让工作生活轻松一点。
+
+[Skydive、Muse、MiniSkydive 与轻点怎么选？](https://dive.infimind.com/guides/desktop-agents/)　·　[用个人助手写周报](https://dive.infimind.com/guides/personal-agent/)
 
 [**访问官网**](https://dive.infimind.com/?utm_source=github)　·　[**立即下载**](https://github.com/wubin1836/Qing/releases/latest)　·　[**三个案例**](#三个案例)　·　[**技术报告**](docs/architecture.md)　·　[English](README.en.md)
 

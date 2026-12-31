@@ -1,41 +1,38 @@
 """Render searchable and crawlable task guides from actual Qing workflows."""
 from html import escape as e
 from recipes import recipes
+import desktop_agents as agents
 from guides import guides
 from pathlib import Path
 import json, subprocess
 ROOT=Path(__file__).resolve().parents[1]
 categories=[
  ('start','下载与上手','Getting started','install mac-permissions windows-desktop workbench voice-control screen-ocr'),
- ('choose','选择电脑助手','Choosing a desktop agent','skydive chatgpt-desktop computer-use codex rpa miniskydive opensky'),
+ ('choose','选择电脑助手','Choosing a desktop agent','desktop-agents skydive chatgpt-desktop computer-use codex rpa miniskydive opensky'),
  ('agents','个人智能体与实时交互','Personal agents and live interaction','muse personal-agent antigravity gemini deepseek-flash realtime'),
  ('office','办公自动化','Office workflows','wps meeting-notes wechat-tasks compare-quotes folder-organizer web-summary'),
  ('store','电商经营与免费计算器','Store reports and calculators','qianchuan-wps live-break-even ad-roas discount-calculator'),
  ('studio','内容创作与娱乐','Creative workflows','bilibili-digest product-storyboard video-analysis ai-image-video delta-force'),
  ('tools','工具接入与模型','Tools and models','mcp-cli mcp-server cli-tools gpt hive-errors ai-memory privacy architecture')]
 overrides={
- 'skydive':('国产 Skydive 替代方案，如何选开源 AI 电脑助手？','Choosing an open-source Skydive alternative for Mac and Windows'),
+ 'skydive':('国产 Skydive 怎么选？轻点的语音、看屏与电脑操作','A Chinese Skydive alternative for Mac and Windows'),
  'install':('轻点 Qing 免费下载与安装指南，Mac 和 Windows 怎么选？','Download and install Qing for Mac and Windows'),
  'mcp-cli':('MCP、CLI 与 Computer Use 如何配合控制软件？','MCP, CLI and Computer Use in one desktop assistant'),
  'computer-use':('Computer Use 教程，让 AI 打开 Chrome 搜索 4399','Computer Use tutorial for Chrome and 4399'),
  'rpa':('AI Agent 和传统 RPA 有什么区别？','Desktop AI agents and RPA compared'),
  'codex':('用习惯了 Codex，怎样用对话控制桌面软件？','From Codex-style chat to desktop automation'),
- 'miniskydive':('MiniSkydive 与轻点，怎么评估开源电脑助手？','Evaluating MiniSkydive and Qing'),
+ 'miniskydive':('MiniSkydive 与轻点 Qing 对比，开源电脑助手怎么装？','MiniSkydive vs Qing for open-source desktop control'),
  'opensky':('Open Sky 与开源电脑助手，如何核对下载来源？','Open Sky and desktop agents — checking project identity'),
  'gpt':('AI-HIVE 怎么接入 GPT、图片和视频模型？','Connect GPT and media models through AI-HIVE'),
  'hive-errors':('AI-HIVE 请求过于频繁怎么办？排查 429 和 502','AI-HIVE rate limits and 502 errors'),
  'privacy':('AI 控制电脑会看到哪些数据？屏幕、附件与隐私设置','What can Qing see? Screen access, attachments and privacy')}
 # Contextual actions and editorial references.
 external={
- 'muse':('Meta · Muse','https://muse.ai/blog/how-we-designed-muse'),
- 'personal-agent':('Qing · GitHub','https://github.com/wubin1836/Qing'),
  'antigravity':('Google · Antigravity IDE','https://antigravity.google/product/antigravity-ide/'),
  'gemini':('Google · Gemini','https://gemini.google/us/overview/productivity/'),
  'deepseek-flash':('DeepSeek · Computer Use','https://api-docs.deepseek.com/zh-cn/guides/computer_use/'),
  'realtime':('Qwen Omni Realtime','https://help.aliyun.com/zh/model-studio/omni-realtime-websocket-access'),
- 'skydive':('OpenAI · Meet Skydive','https://openai.com/index/meet-skydive/'),
  'chatgpt-desktop':('OpenAI · Meet Skydive','https://openai.com/index/meet-skydive/'),
- 'miniskydive':('MiniSkydive · GitHub','https://github.com/MiG-NJU/MiniSkydive'),
  'codex':('OpenAI · Codex','https://openai.com/codex/'),
  'opensky':('Qing · GitHub','https://github.com/wubin1836/Qing'),
  'bilibili-digest':('MediaStorm · Bilibili','https://space.bilibili.com/946974/upload/video'),
@@ -59,8 +56,8 @@ def build_data():
  return json.loads(subprocess.check_output(['node','-e',script],cwd=ROOT))
 def teasers(en,link,icon):
  def t(a,b):return b if en else a
- picks=[('skydive','Skydive',t('国产开源电脑助手怎么选？','How to evaluate an open-source alternative')),
-        ('muse','Meta Muse',t('在找中国的 Muse？先比较一封邮件','Looking for a Chinese Muse alternative?')),
+ picks=[('skydive',t('国产 Skydive','Skydive'),t('让 AI 在窗口里找到导出按钮','Find the Export button on screen')),
+        ('muse',t('国产 Muse','Meta Muse'),t('从三份资料到一封邮件草稿','Turn three sources into one draft')),
         ('personal-agent','Personal Agent',t('让每周简报沿用你的写作习惯','A personal style for weekly briefs')),
         ('realtime','Qwen Omni',t('边看窗口边聊，随时插话','Talk over a shared window')),
         ('computer-use','Computer Use',t('让 AI 打开 Chrome 搜索 4399','Open Chrome and search for 4399')),
@@ -70,6 +67,7 @@ def teasers(en,link,icon):
         ('mcp-cli','MCP × CLI',t('什么时候调用工具，什么时候点击？','When to use tools or clicks'))]
  return f"""<section class="block learning" id="learn"><div class="kicker">04　/　{t('使用指南','GUIDES')}</div>
 <h2>{t('从你手上的任务开始。','Start with a task.')}</h2>
+<p class="agentLinks"><a href="{link(route('desktop-agents'))}">{t('对比 Skydive、Muse 和轻点','Compare Skydive, Muse and Qing')} →</a><a href="{link(route('miniskydive'))}">{t('MiniSkydive 与轻点怎么选？','MiniSkydive or Qing?')} →</a></p>
 <div class="tiles">{''.join(f'<a href="{link(route(k))}"><small>{tag}</small><strong>{label}</strong>{icon("arrow")}</a>' for k,tag,label in picks)}</div>
 <a class="learnall" href="{link('/guides/')}">{t('查看所有教程和免费工具','Browse all guides and free tools')} →</a></section>"""
 def calculator(slug,t):
@@ -108,11 +106,13 @@ def library(en,link,icon,page,heading,description,samples):
   title,intro,*rest=t(zh,us)
   if isinstance(prompt,int):prompt=samples[prompt]
   data[slug]=(title,intro,rest,prompt,mode)
+ data[agents.COMPARE]=agents.comparison(t)
+ refs={**external,**agents.sources(en)}
  data['architecture']=(heading,description,[],'','')
  assert set(data)==set(' '.join(g[3] for g in categories).split())
  hub=link('/guides/')
  name=t("使用指南","Guides")
- summary=t("查找轻点 Qing 的 Mac 与 Windows 安装教程、AI 电脑操作、MCP 和 CLI 接入方法。下载 WPS 样表，试算直播保本量、折扣与广告投产比。","Find Qing installation, computer use and MCP guides. Download a WPS example or run ad, discount and break-even calculations.")
+ summary=t("比较 Skydive、Muse、MiniSkydive 和轻点 Qing，选适合自己的 Personal Agent。查看 Mac 与 Windows 安装教程、MCP 与 CLI 接入方法，下载 WPS 样表或试算广告投产比。","Compare Skydive, Muse, MiniSkydive and Qing. Find setup help, personal agent workflows, MCP and CLI guides, WPS examples and free calculators.")
  top=f"""<section class="library"><div class="eyeline">QING　/　{t('使用指南','GUIDES')}</div>
 <h1>{t('想让 AI 帮你做什么？','What would you like to do?')}</h1>
 <p>{summary}</p><input hidden id="findguide" type="search" aria-label="{t('搜索教程','Search guides')}" placeholder="{t('搜索教程、软件或问题，例如 WPS、投产比、Skydive','Search by task, app or question')}">
@@ -134,20 +134,24 @@ def library(en,link,icon,page,heading,description,samples):
     actions+=f'<a href="{link("/")}#{cases[slug]}">{t("查看图文演示","View example")} →</a>'
    if slug=='qianchuan-wps':
     actions+=f'<a download href="/assets/shop-{t("zh","en")}.xlsx">{t("下载 WPS 样表","Download XLSX")} ↓</a>'
-   if slug in external:
-    text,href=external[slug]
+   if slug in refs:
+    text,href=refs[slug]
     actions+=f'<a href="{href}">{text} ↗</a>'
    if slug in ('install','mac-permissions','windows-desktop'):
     actions+=f'<a href="{link("/")}#download">{t("选择系统并下载","Choose a download")} ↓</a>'
    more=[slugs[(i+n)%len(slugs)] for n in (1,2)]
    more+=['architecture' if 'architecture' not in more else 'install']
+   more=agents.RELATED.get(slug,more)
+   context=agents.context(slug,t,link,en) if slug in agents.PAGES else ''
+   note=agents.note(slug,t) if slug in agents.PAGES else ''
+   step_title=t('用同一封通知试一试','Test with the same launch memo') if slug==agents.COMPARE else t('操作步骤','Steps')
    body=f"""<article class="lesson">{crumb}<h1>{e(title)}</h1><p class="lead">{e(intro)}</p>
 <div class="extras">{actions}</div>{tool}
-<h2>{t('操作步骤','Steps')}</h2>
-<ol>{''.join('<li>'+e(s)+'</li>' for s in steps)}</ol>{task}
+{context}<h2>{step_title}</h2>
+<ol>{''.join('<li>'+e(s)+'</li>' for s in steps)}</ol>{task}{note}
 <div class="nextread"><h2>{t('继续阅读','Related guides')}</h2>
 {''.join(f'<a href="{link(route(k))}">{e(data[k][0])} →</a>' for k in more)}
 </div><div class="extras"><a href="{link("/")}#download">{t('免费下载轻点 Qing','Download Qing')} ↓</a><a href="{hub}">{t('全部指南','All guides')}</a></div></article>"""
    page(route(slug),title+t(" | 轻点 Qing"," | Qing"),intro,body)
   top+='</div></section>'
- page('/guides/',t('AI 电脑助手使用指南与免费工具 | 轻点 Qing','Desktop AI guides and free tools | Qing'),summary,top+'</section>')
+ page('/guides/',t('Personal Agent 选型、电脑操作教程与免费工具 | 轻点 Qing','Desktop AI guides and free tools | Qing'),summary,top+'</section>')

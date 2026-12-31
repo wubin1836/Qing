@@ -1,0 +1,18 @@
+.agentGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:32px}
+.agentGrid section,.agentNote{padding:24px;background:#fff;border:1px solid #dce5f3;border-radius:20px}
+.agentGrid section{display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 8px 24px #12356406}
+.agentGrid section:last-child,.agentNote{background:linear-gradient(130deg,#eff5ff,#f8fbff)}
+.agentGrid a,.agentNote a{color:#2151ce;font-size:14px;font-weight:600}
+.agentGrid a:hover,.agentNote a:hover{text-decoration:underline}
+.agentGrid h2,.agentNote h2{font-size:20px;margin:12px 0 10px;line-height:1.4;text-wrap:balance}
+.agentGrid p,.agentNote p{font-size:16px;color:#3c5070;line-height:1.8;margin:0;overflow-wrap:anywhere}
+.agentGrid p{margin-bottom:18px}
+.agentMore{margin-top:auto}
+.agentNote{margin-top:30px}
+.agentNote h2{margin-top:0}
+@media(max-width:680px){.agentGrid{grid-template-columns:1fr}.agentGrid section,.agentNote{padding:19px}}
+.agentLinks{display:flex;flex-wrap:wrap;gap:10px 24px;margin:18px 0 28px;text-align:left}
+.agentLinks a{font-size:16px;font-weight:550;color:#2151ce}
+.hero p a{font-weight:550;color:#30476e;white-space:nowrap}
+.hero p a:hover,.agentLinks a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:680px){.agentLinks a{font-size:14px}.agentLinks{gap:7px}}

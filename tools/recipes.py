@@ -293,13 +293,13 @@ In Act, open the export panel without saving. Test a focus change. Compare platf
 """,'只打开当前文档的导出面板，停在选择格式这一步，不要保存。','act')
 
 guide('muse',"""
-寻找中国的 Muse？先用一项任务比较两种 AI 助手
-把一周的更新整理成一封邮件。你希望 AI 在后台独立处理，还是希望它在你面前操作已经登录的浏览器？这个选择比吉祥物长什么样更重要。
+国产 Muse 怎么选？用一封邮件比较 Meta Muse 和轻点
+搜索「Muse中国」时，如果你想找能在中文桌面上整理资料的个人助手，可以试试轻点 Qing。用三份公开资料，比较从核对来源到写好邮件草稿的过程。
 先写下交付物。比如三条附来源的更新、一段变化说明和一封待审的邮件。比较结果时，逐条打开链接，检查发布日期与作者。
 Meta Muse 的设计强调个人助手的持续陪伴。轻点 Qing 是独立的国产开源 Personal Agent，使用你在 Mac 或 Windows 上选择的窗口和接入的工具。它不会为你启动一台云端虚拟机。
 第一次试用，可以只提供三份公开资料，让轻点整理出处。再接入浏览器窗口核对信息，最后把稿件交给自己检查。把登录和发送留给本人。
 ""","""
-Looking for a Chinese alternative to Meta Muse?
+Meta Muse and Qing compared with one email draft
 Try the same weekly digest with two assistants. Decide whether you prefer work running separately or visible steps in the browser you already use.
 Define the result first. Ask for three linked updates, a short summary of what changed and a draft email. Open each source to check dates and authors.
 Meta describes Muse as a personal assistant. Qing is an independent, open-source personal agent for Mac and Windows. It works with selected windows and connected tools on your computer. It does not create a cloud VM for you.
@@ -307,14 +307,14 @@ Start with three public documents. Review the citations in your browser, check t
 ""","从我附上的三份资料中提炼一周变化，列出原文标题、出处、日期和一句话摘要。缺的写待核实。只写邮件草稿，不发送。")
 
 guide('personal-agent',"""
-什么是 Personal Agent？让个人 AI 助手记住你的交付习惯
-每周五都要把零散的工作记录变成周报。轻点把它拆成三件事，读材料、沿用你的格式、在你指定的位置完成交付。
+Personal Agent 是什么？让个人 AI 助手记住你的周报格式
+Personal Agent 是能按个人偏好协助完成任务的 AI 助手。以国产开源的轻点 Qing 为例，试着让它记住周报格式，读本周材料，再把新内容整理成稿。
 选一份脱敏的旧周报当范例。把稳定的格式偏好和本周的临时数据分开，例如只保留“先写风险，再写进展，最后列负责人”。
 第一次用「问一问」检查结构。要自己掌握操作，就用「指给我」定位按钮。想交给它做，再选择窗口和「帮我做」，只授权本次任务需要的操作。
 下一周换一份新材料。检查旧数字有没有混进来，核对日期、负责人和待确认项。在记忆设置中检查并清理不再适用的偏好。
 ""","""
 What is a personal agent? Build a reusable weekly brief
-A weekly report involves reading the latest notes, keeping a familiar format and placing the result where you need it.
+A personal agent uses your preferences to help with recurring tasks. Teach Qing a weekly format, give it fresh notes and check the result in a new chat.
 Use a redacted report as a style example. Separate long-lived preferences such as risks first, then progress and owners from the numbers that change each week.
 Use Ask to review the structure, Guide for help locating a control, or Act to delegate steps in a selected window. Grant only the access needed for the task.
 Try a new set of notes next week. Check dates, owners and open questions for facts copied from the previous report. Review saved preferences and remove obsolete ones.

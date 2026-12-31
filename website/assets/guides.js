@@ -5,7 +5,7 @@
  const input=el('#findguide')
  if(input){
   input.hidden=false
-  const text=v=>v.normalize('NFKC').toLowerCase().replace(/\s+/g,'')
+  const text=v=>v.normalize('NFKC').toLowerCase().replace(/[\s_·.‐‑–—-]+/g,'')
   function filter(){
    let total=0
    for(const group of all('[data-topic]')){

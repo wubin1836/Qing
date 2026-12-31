@@ -4,6 +4,7 @@ from hashlib import sha256
 from html import escape
 import json
 import paper, discover
+import desktop_agents as agents
 base=Path(__file__).resolve().parents[1]
 out=base/'website'
 site='https://dive.infimind.com'
@@ -32,6 +33,8 @@ def page(path,title,desc,content,home=False):
  website={'@type':'WebSite','@id':site+'/#website','name':'轻点 Qing','alternateName':'Qing','url':site+'/','inLanguage':['zh-CN','en'],'publisher':org}
  data.pop('@context')
  data.update(image=data.get('image',art))
+ if guide and slug in agents.PAGES:
+  data.update(agents.metadata(slug,english))
  graph=[data]
  if home:
   graph.extend([website,{'@type':'WebPage','name':title,'url':url,'isPartOf':{'@id':website['@id']},'inLanguage':lang}])
@@ -44,6 +47,8 @@ def page(path,title,desc,content,home=False):
   graph.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':n,'name':name,'item':u} for n,(name,u) in enumerate(parts,1)]})
  data={'@context':'https://schema.org','@graph':graph}
  extra='' if home or path==paper.ROUTE else f'<script defer src="{asset("guides.js")}"></script>'
+ if home or slug in agents.PAGES:
+  extra+=f'<link rel="stylesheet" href="{asset("agents.css")}">'
  html=f'''<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title><meta name="description" content="{escape(desc)}"><link rel="canonical" href="{url}">
@@ -169,7 +174,7 @@ def home(feature):
 <a class="qingMascot" href="{link('/guides/personal-agent/')}"><img src="{asset('qing.png')}" width="150" height="150" fetchpriority="high" alt="{t('抱着纸飞机的轻点蓝兔 · 了解个人助手','Qing and a paper plane · Meet your personal agent')}"></a>
 <a class="pill" href="{gh}/releases/tag/v{ver}"><i></i> {t("国产 Skydive　·　开源永久免费","Open source　·　Free forever")}　·　v{ver} {icon("next")}</a>
 <h1>{t('轻轻一点，<br class="mobilebreak">让工作生活<span>轻松一点。</span>','One little click.<wbr> <span>A little more ease.</span>')}</h1>
-<p>{t('中国的 Personal Agent。<br class="mobilebreak">轻点用 MCP、CLI 和软件控制，帮你把任务做到最后。','An open-source personal agent from China. MCP, CLI and desktop control in one conversation.')}</p>
+<p>{t('想找','Looking for a Chinese alternative to ')}<a href="{link('/guides/skydive/')}">{t('国产 Skydive','Skydive')}</a>{t(' 或 ',' or ')}<a href="{link('/guides/muse/')}">{t('国产 Muse','Muse')}</a>{t('？','? ')}<br class="mobilebreak">{t('轻点是能用中文操作电脑的开源 ','Try Qing, an open-source ')}<a href="{link('/guides/personal-agent/')}">Personal Agent</a>{t('。',' for Mac and Windows.')}</p>
 <div class="actions"><a class="primary" href="#download">{icon("down")}{t("免费下载轻点","Download Qing")}</a><a class="outline" href="{gh}">GitHub {t("源码","source")} {icon("arrow")}</a></div>
 <div class="platforms">{''.join(f'<a href="{download(a)}" download>{"Windows" if "win32" in a else "Mac"} · {l}</a>' for a,l,_ in archs)}</div></div>'''
  methods=[('mcp','MCP',t('接通工具','Connect tools'),t('在「软件与工具」中查看服务提供的能力。接入后，按工具定义传递参数，拿回结构化结果。','Discover what a connected server can do, pass structured arguments and read its output.')),
@@ -203,7 +208,7 @@ def home(feature):
 <p>{t('客户端永久免费，源代码持续更新。实时对话需自备百炼密钥，其他云端功能使用 AI-HIVE。模型费用由对应服务商另计。','Free desktop app, open source and actively maintained. Bring your own Model Studio key for realtime voice. Other cloud features use AI-HIVE. Provider fees apply.')}</p>
 <div class="builds">{''.join(f'<a href="{download(a)}" download><strong>{"Windows" if "win32" in a else "macOS 14+"} · {l}</strong><small>ZIP　{size}</small>{icon("down")}</a>' for a,l,size in archs)}</div>
 <div class="more"><a href="/downloads/SHA256SUMS.txt">SHA-256</a><a href="{link('/guides/install/')}">{t("安装帮助","Install guide")}</a><a href="{gh}/releases/tag/v{ver}">GitHub Releases ↗</a></div></section>'''
- page('/',t("轻点 Qing｜开源免费的国产 Skydive · 中国的 Personal Agent｜Mac 与 Windows","Qing | Free, open-source Chinese Skydive alternative for Mac & Windows"),t("想找中国的 Muse 或 Skydive 替代方案？轻点 Qing 是国产开源 AI 电脑助手，整合 MCP 工具、CLI 命令行和 Computer Use 软件控制。支持全双工语音实时对话、插话打断和选定窗口共享。查看 AI 开店、千牛与巨量千川数据汇总到 WPS、B 站追更邮件和游戏接管案例。支持 macOS 与 Windows，客户端永久免费。","An independent Chinese desktop AI assistant for macOS and Windows. Combine full-duplex voice, window sharing, MCP, CLI, file analysis and computer use in one free, open-source app."),hero+cases()+live+system+examplesHTML+rpa+discover.teasers(english,link,icon)+downloads,True)
+ page('/',t("轻点 Qing｜国产 Skydive、国产 Muse 的开源选择 · Personal Agent","Qing | Open-source personal agent for Mac and Windows"),t("寻找 Skydive 或 Muse 的国产替代方案？轻点 Qing 是独立开发的开源 Personal Agent，支持 Mac 和 Windows。用中文语音提问，结合 MCP、CLI 和电脑操作整理资料、分析报表。客户端永久免费，云端模型另计费。","Explore Qing, a Chinese alternative to Skydive and Muse. Combine voice, MCP, CLI and desktop control on Mac and Windows. Free client, separate model fees."),hero+cases()+live+system+examplesHTML+rpa+discover.teasers(english,link,icon)+downloads,True)
 if __name__=='__main__':
  samples=discover.build_data()
  import subprocess
@@ -222,6 +227,7 @@ if __name__=='__main__':
   path='/'+stem.lstrip('/')
   alternates=''.join(f'<xhtml:link rel="alternate" hreflang="{lang}" href="{href}"/>' for lang,href in [('zh-CN',site+path),('en',site+'/en'+path),('x-default',site+path)])
   revised='2026-12-31' if path in ['/','/guides/','/guides/realtime/','/guides/voice-control/','/guides/privacy/'] else '2026-12-30'
+  if path in {discover.route(slug) for slug in agents.PAGES}:revised=agents.REVISED
   entries.append(f'<url><loc>{url}</loc><lastmod>{revised}</lastmod>{alternates}</url>')
  (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+'\n'.join(entries)+'\n</urlset>\n')
  (out/'urls.txt').write_text('\n'.join(urls)+'\n')

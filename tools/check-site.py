@@ -72,3 +72,24 @@ for lang in ['/','/en/']:
     for _ in range(2):reached|=set().union(*(graph[k] for k in reached))
     assert {u for u in urls if u.startswith(base+'/en/')==(lang=='/en/')}<=reached
 print(len(pages),'pages, canonicals, hreflang, metadata, links, assets and two-click reach OK')
+
+# Important landing pages must be reachable and attributable without JavaScript.
+for lang in ['/','/en/']:
+    home=base+lang
+    hub=home+'guides/'
+    comparison=hub+'desktop-agents/'
+    for slug in ('desktop-agents','miniskydive','skydive','muse','personal-agent'):
+        dest=hub+slug+'/'
+        assert dest in graph[home] and dest in graph[hub],dest
+        article=pages[dest].json[0]
+        assert article['@type']=='TechArticle' and article['citation'],dest
+        assert set(article['citation'])<=set(pages[dest].links),dest
+        assert lang+'#download' in pages[dest].links,dest
+        if dest!=comparison:
+            assert comparison in graph[dest] and dest in graph[comparison],dest
+    assert 'mosedive' in pages[comparison].ids and '#mosedive' in pages[comparison].links
+    assert 'mosedive' in pages[comparison].desc
+for slug,term in [('muse','Muse'),('skydive','Skydive')]:
+    landing=pages[base+'/guides/'+slug+'/']
+    assert '国产 '+term in landing.title and term+'中国' in landing.desc
+print('Bilingual agent guides, visible sources, comparison links and downloads OK')

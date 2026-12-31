@@ -1,10 +1,12 @@
 # Qing · 轻点
 
-**A free, open-source Chinese desktop assistant in the style of Skydive.** Combine MCP tools, CLI adapters and window control in a single conversation.
+**An independent, open-source personal agent from China for macOS and Windows.** Combine MCP tools, CLI adapters and window control in a single conversation.
 
 [Website](https://dive.infimind.com/en/?utm_source=github) · [Cases](#three-use-cases) · [Technical report](docs/architecture.en.md) · [Download](https://github.com/wubin1836/Qing/releases/latest) · [中文说明](README.md)
 
 ![Qing desktop workflow with sample data](website/assets/plus.png)
+
+[Compare Skydive, Muse, MiniSkydive and Qing](https://dive.infimind.com/en/guides/desktop-agents/) · [Build a weekly brief](https://dive.infimind.com/en/guides/personal-agent/)
 
 ## Get started
 
