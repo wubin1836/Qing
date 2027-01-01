@@ -1,0 +1,54 @@
+.h-home,.h-wrap,.h-lab,.proof{width:min(1060px,90%);margin:auto;padding:72px 0 96px}
+.h-home{max-width:965px}.h-home h1,.h-article h1,.h-lab h1,.proof h2{letter-spacing:-.04em;line-height:1.24;text-wrap:balance}
+.h-home h1{font-size:clamp(36px,5.2vw,62px);margin:18px 0}
+.h-home>p,.h-article>p,.h-lab>p,.proof>p{color:#485973;line-height:1.86;font-size:17px;max-width:750px}
+.h-actions,.h-next,.proof-under,.proof-heading{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap}
+.h-actions{margin:22px 0 30px;gap:10px}
+.h-actions>a{padding:9px 16px;border-radius:24px;background:white;box-shadow:0 0 0 1px #d9e2f0;font-size:14px;font-weight:550}
+.h-actions>a:first-child{background:#1b50e0;color:white;box-shadow:none}
+.h-actions>a:hover{box-shadow:0 0 0 2px #76a4ff}
+.h-search{display:block;margin:36px 0 4px}
+.h-search input{width:100%;border-radius:14px;border:1px solid #cad7ea;padding:15px 22px;font:inherit;background:#ffffffd9;color:#10203a}
+.h-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:24px 0}
+.h-grid a{padding:26px;border:1px solid #e0e7f0;border-radius:18px;background:white}
+.h-grid a:hover{transform:translateY(-2px);box-shadow:0 10px 32px #255df113}
+.h-grid small,.h-nav a[aria-current],.h-next,.h-lab>a,.proof a{color:#204fc6;font-weight:600}
+.h-grid strong{display:block;margin:14px 0 10px;font-size:21px;letter-spacing:-.02em;line-height:1.45}
+.h-grid a>span{color:#52647d;line-height:1.8}
+.h-wrap{display:grid;grid-template-columns:200px minmax(0,740px);gap:7%;align-items:start}
+.h-nav{position:sticky;top:110px;display:grid;gap:5px;font-size:14px;color:#51627d}
+.h-nav a{padding:8px 15px;border-radius:10px}
+.h-nav a:hover,.h-nav a[aria-current]{background:#e9f0ff}
+.h-article h1{font-size:clamp(30px,3.4vw,44px);margin:17px 0}
+.h-article h2{font-size:23px;line-height:1.45;margin:42px 0 10px;letter-spacing:-.02em}
+.h-article>p{font-size:16px;line-height:1.95;overflow-wrap:anywhere}
+.h-article .h-lead{font-size:18px;color:#344969}
+.h-article video,.h-shot,.proof video{background:#eaf1fa;display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 8px 36px #24385d10;outline:1px solid #112f5c12;margin:24px 0 15px}
+.h-shot{max-width:610px}
+.h-note{background:#f2f6ff;color:#193978;border-left:3px solid #2462ef;padding:22px 28px;margin:42px 0;font-size:16px}
+.h-note p{margin-top:8px;line-height:1.85}
+.h-next,.proof-under,.proof-heading{justify-content:space-between}
+.h-next{border-top:1px solid var(--line);padding-top:26px}
+.h-lab{max-width:780px;padding-top:36px}
+.h-lab h1{font-size:31px;margin:15px 0 8px}
+.lab-tools{position:sticky;top:72px;background:white;padding:18px 0;border-bottom:1px solid #cad9f1;display:flex;flex-wrap:wrap;gap:10px}
+.lab-tools button,.lab-tools input{font:600 20px system-ui;padding:10px 16px;border:1px solid #bccce5;border-radius:12px;background:#f5f8ff;color:#193354}
+.lab-tools button:hover{background:#e1eeff}
+.lab-tools input{width:160px;background:white}
+.lab-tools output{flex-basis:100%;color:#2451b3}
+#lab-rows div{display:flex;gap:22px;align-items:center;justify-content:space-between;font-size:18px;padding:28px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#lab-rows progress{accent-color:#139e88;width:47%}
+.proof{max-width:980px;padding:28px 0 10px}
+.proof h2{margin-top:14px;font-size:clamp(25px,3.2vw,39px)}
+.proof>p{margin-top:12px;max-width:none}
+.proof-under{color:#556885;font-size:14px}
+.proof-heading{align-items:end}
+.proof video{border:6px solid #fff;box-shadow:0 18px 60px #16388415}
+@media(max-width:810px){
+.h-home,.h-wrap,.h-lab{padding:32px 0 56px}.h-wrap{display:block}.h-nav{position:static;display:flex;overflow-x:auto;white-space:nowrap;padding-bottom:10px;margin-bottom:30px}
+.h-grid{grid-template-columns:1fr}.h-grid a{padding:20px}.h-article h2{font-size:20px}.h-article>p,.h-article .h-lead,.h-home>p,.proof>p,.h-lab>p{font-size:16px}
+.h-actions>a{font-size:13px;padding:8px 12px}.lab-tools button,.lab-tools input{font-size:17px;padding:9px 11px}
+.lab-tools input{width:111px}.lab-tools{top:60px;gap:6px}.proof-under{font-size:12px;gap:7px}
+#lab-rows div{font-size:15px;padding:20px 0;gap:10px}.proof video{border:2px solid white;border-radius:10px}
+.h-note{padding:18px}.proof{padding:34px 0 18px}.proof h2{font-size:clamp(21px,5.4vw,32px)}
+}

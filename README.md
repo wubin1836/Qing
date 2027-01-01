@@ -18,15 +18,28 @@
 
 轻点把 **MCP、CLI 和软件控制** 放进同一个对话框。你可以加一份文档来问问题，选一个窗口让它指出下一步，或者授权它执行支持的跨软件任务。
 
-[![轻点 0.9 的对话、附件与工具菜单，内容为演示数据](website/assets/plus.png)](https://dive.infimind.com/?utm_source=github#demo)
+[![在 Chrome 测试表中连续点击、滚动和打断。点击观看实测。](website/assets/qing-120-01.jpg)](https://dive.infimind.com/help/tests/?utm_source=github)
 
-## 1.2.0 候选版 · 边聊边做
+**[两段原速录像](https://dive.infimind.com/help/tests/) · [在线帮助](https://dive.infimind.com/help/) · [8 页 PDF 使用手册](https://dive.infimind.com/assets/Qing-1.2.0-Guide-zh-CN.pdf) · [打开浏览器练习表](https://dive.infimind.com/help/lab/)**
+
+## 1.2.0 · 边聊边做
 
 说「点击数据，然后点击筛选」，轻点从当前窗口找到按钮并检查变化。执行中可以改口，移动鼠标也能接管。实时工具建议与文字输入先让你确认。
 
-在「实时对话 → 一起看窗口」选定目标，再开启「边聊边做」。[使用方法与边界](docs/live-drive.md) · [本地测试页](tests/live-drive-lab.html)
+在「实时对话 → 一起看窗口」选定目标，再开启「边聊边做」，点「允许操作并开始」。限定一个窗口，每次最多 3 分钟。[使用方法与边界](docs/live-drive.md) · [本地测试页](tests/live-drive-lab.html)
 
-## 1.1.0 · 窗口缩小，对话继续
+### 一句语音如何变成一次点击
+
+| 环节 | 轻点怎样处理 | 实现 |
+| --- | --- | --- |
+| 通话 | 语音输入与回答并行。说话时按约 1 帧/秒发送已共享窗口的 JPEG。 | [AI-HIVE 与千问](app/duplex.cjs) |
+| 定位 | 明确按钮名先用本机 OCR。语义指令可由千问建议控件原文，再核对唯一目标。 | [指令与定位](app/live-drive.cjs) |
+| 授权 | 输入和模型建议需要单次确认。插话会取消未完成的步骤，迟到的回复不能沿用旧授权。 | [悬浮控制](app/drive-ui.js) |
+| 复核 | 操作前重读窗口，操作后检查变化。用户仍需检查实际结果。 | [窗口采集](app/sight.js) · [测试](tests/live-drive.test.cjs) |
+
+[用 3 条口令复现操作](https://dive.infimind.com/help/live-drive/) · [实测数据、限制与复现方法](docs/realtime-120.md)
+
+## 窗口缩小，对话继续
 
 按 **⌘ ⇧ 空格** 或 **Ctrl + Shift + 空格** 打开悬浮窗，点「实时对话」。边看一张报表边提问，想改口就直接说。点「打断」可以立即停止当前播报，再按快捷键展开工作台，继续同一通电话。
 
@@ -50,19 +63,19 @@
 
 1. 登录 [AI-HIVE](https://ai-hive.cn/platform/keys)，创建自己的 API 密钥。在「偏好设置 → API」点「绑定并连接」。已有 API 连接可直接点「测试实时连接」，确认语音权限。无需单独填写地址或第二把密钥。
 2. 在输入框旁点「实时对话 → 开始语音」。纯语音不读取窗口或草稿。也可以选「一起看窗口」，核对问题与预览后确认。按 Esc 随时结束。
-3. 每次最长 3 分钟。全双工语音通过 AI-HIVE 调用 `qwen3.8-omni-flash-realtime`。共享时，说话期间约每秒发送一张所选窗口画面，快速变化的细节可能遗漏。默认只回答。1.2.0 候选版可显式开启「边聊边做」。模型消耗记入当前 AI-HIVE 账号。
+3. 每次最长 3 分钟。全双工语音通过 AI-HIVE 调用 `qwen3.8-omni-flash-realtime`。共享时，说话期间约每秒发送一张所选窗口画面，快速变化的细节可能遗漏。默认只回答。1.2.0可显式开启「边聊边做」。模型消耗记入当前 AI-HIVE 账号。
 
-[操作指南](https://dive.infimind.com/guides/realtime/) · [验收记录和限制](docs/realtime-110.md)
+[操作指南](https://dive.infimind.com/guides/realtime/) · [验收记录和限制](docs/realtime-120.md)
 
-## 直接下载 1.1.0
+## 直接下载 1.2.0
 
 | 你的电脑 | 安装包 | 获取方式 |
 | --- | --- | --- |
-| Mac · Apple 芯片 M 系列 | 297 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v1.1.0/Qing-1.1.0-darwin-arm64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-1.1.0-darwin-arm64.zip) |
-| Mac · Intel | 307 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v1.1.0/Qing-1.1.0-darwin-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-1.1.0-darwin-x64.zip) |
-| Windows · x64 | 331 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v1.1.0/Qing-1.1.0-win32-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-1.1.0-win32-x64.zip) |
+| Mac · Apple 芯片 M 系列 | 297 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v1.2.0/Qing-1.2.0-darwin-arm64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-1.2.0-darwin-arm64.zip) |
+| Mac · Intel | 307 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v1.2.0/Qing-1.2.0-darwin-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-1.2.0-darwin-x64.zip) |
+| Windows · x64 | 331 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v1.2.0/Qing-1.2.0-win32-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-1.2.0-win32-x64.zip) |
 
-解压前比对 [SHA-256](https://github.com/wubin1836/Qing/releases/download/v1.1.0/SHA256SUMS.txt)。试用构建，Mac 尚未公证，Windows 尚未签名。Mac 请将应用移入「应用程序」，Windows 请完整解压后运行 Qing.exe。遇到系统拦截先核实来源，保留系统安全防护。[安装帮助](https://dive.infimind.com/guides/install/)
+解压前比对 [SHA-256](https://github.com/wubin1836/Qing/releases/download/v1.2.0/SHA256SUMS.txt)。Mac 尚未公证，Windows 尚未签名。Mac 请将应用移入「应用程序」，Windows 请完整解压后运行 Qing.exe。遇到系统拦截先核实来源，保留系统安全防护。[安装帮助](https://dive.infimind.com/guides/install/)
 
 ## 教程与免费工具
 
@@ -95,7 +108,7 @@
 
 [![图 1　轻点从授权到结果验证的执行流程](website/assets/architecture-zh.svg)](docs/architecture.md)
 
-**验证范围**　1.1.0 通过了 327 项本地自动测试。Apple 芯片 Mac 和 Windows x64 的安装包分别通过 22 项与 24 项检查。下面的故障注入实验来自 0.9.0。3,200 次模拟请求中注入了 64 次故障，冷却期重复请求被拦截 64 次。[实验方法与限制](https://dive.infimind.com/guides/architecture/#sec-08)说明了模拟测试、平台发布检查和实际使用反馈的区别。
+**验证范围**　1.2.0 通过了 344 项本地自动测试。Apple 芯片 Mac 和 Windows x64 的安装包分别通过 22 项与 24 项检查。下面的故障注入实验来自 0.9.0。3,200 次模拟请求中注入了 64 次故障，冷却期重复请求被拦截 64 次。[实验方法与限制](https://dive.infimind.com/guides/architecture/#sec-08)说明了模拟测试、平台发布检查和实际使用反馈的区别。
 
 ## 一条任务，怎么做？
 
@@ -118,7 +131,7 @@
 
 - **连接 AI-HIVE**　在侧栏绑定自己的凭据。问答默认 GPT-6.3 Astra。模型调用使用自己的额度，服务商可能计费。[请求和限流处理](app/hive.cjs) · [模型输出解析](app/core.cjs) · [流式输出](app/stream.cjs)
 - **创作图片与视频**　选择可用模型，核对参考素材、规格和预计用量后提交。[创作实现](app/creative.cjs) · [模型选择](app/media-models.cjs) · [参考材料](app/reference.cjs)
-- **窗口与语音**　只选本次需要的窗口。实时对话使用全双工语音与选定窗口取样，画面约每秒一帧。[AI-HIVE 实时连接](app/duplex.cjs) · [音频播放与打断](app/duplex.js) · [感知逻辑](app/sight.cjs) · [语音](app/speech.cjs)
+- **窗口与语音**　只选本次需要的窗口。实时对话使用全双工语音与选定窗口取样，说话期间向千问发送的画面约每秒一帧。[AI-HIVE 实时连接](app/duplex.cjs) · [音频播放与打断](app/duplex.js) · [感知逻辑](app/sight.cjs) · [语音](app/speech.cjs)
 - **个人记忆**　按账户在本机保存偏好，可检查、修改、压缩、清空。云端个性化默认关闭。使用在线能力时所选材料和窗口内容可能发送至服务商。[记忆实现](app/memory.cjs) · [完整使用说明](docs/guide.md)
 
 ## 从源码构建

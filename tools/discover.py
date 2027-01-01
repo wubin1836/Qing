@@ -117,7 +117,7 @@ def library(en,link,icon,page,heading,description,samples):
  top=f"""<section class="library"><div class="eyeline">QING　/　{t('使用指南','GUIDES')}</div>
 <h1>{t('想让 AI 帮你做什么？','What would you like to do?')}</h1>
 <p>{summary}</p><input hidden id="findguide" type="search" aria-label="{t('搜索教程','Search guides')}" placeholder="{t('搜索教程、软件或问题，例如 WPS、投产比、Skydive','Search by task, app or question')}">
-<div class="topics">{''.join(f'<a href="#{k}">{t(a,b)}</a>' for k,a,b,_ in categories)}</div><p role="status" id="found" hidden></p>"""
+<div class="topics"><a href="{link('/help/')}">{t('帮助中心与 PDF 手册','Help and handbook')} ↗</a>{''.join(f'<a href="#{k}">{t(a,b)}</a>' for k,a,b,_ in categories)}</div><p role="status" id="found" hidden></p>"""
  for category,cn,eng,keys in categories:
   group=t(cn,eng)
   slugs=keys.split()
@@ -140,6 +140,9 @@ def library(en,link,icon,page,heading,description,samples):
     actions+=f'<a href="{href}">{text} ↗</a>'
    if slug in ('install','mac-permissions','windows-desktop'):
     actions+=f'<a href="{link("/")}#download">{t("选择系统并下载","Choose a download")} ↓</a>'
+   if slug in ('mac-permissions','windows-desktop','install','hive-account','realtime','privacy','skydive','computer-use','voice-control'):
+    dest={'mac-permissions':'troubleshooting','windows-desktop':'troubleshooting','install':'setup','hive-account':'setup','privacy':'control'}.get(slug,'live-drive')
+    actions+=f'<a href="{link("/help/"+dest+"/")}">{t("查看 1.2.0 操作说明","Qing 1.2.0 walkthrough")} →</a>'
    more=[slugs[(i+n)%len(slugs)] for n in (1,2)]
    more+=['architecture' if 'architecture' not in more else 'install']
    more=agents.RELATED.get(slug,more)

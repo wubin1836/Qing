@@ -18,6 +18,11 @@ class Test(unittest.TestCase):
   self.assertEqual((r['pv'],r['uv']),(4,2))
   self.assertEqual(r['sources'],{'utm / gh':1,'www.baidu.com':1,'站内跳转':1,'直接或未知':1})
   self.assertNotIn('192.0.2.',json.dumps(r))
+ def test_help_visits(self):
+  urls=['/help/','/help/live-drive/index.html','/en/help/tests/','/assets/qing-120-01.mp4','/assets/Qing-1.2.0-Guide-zh-CN.pdf','/help/other/bad/']
+  r=aggregate([self.line(uri=u) for u in urls],self.size)[self.day]
+  self.assertEqual((r['pv'],r['uv'],r['ips'],r['requests'],r['downloads']),(3,1,1,0,0))
+  self.assertEqual(r['pages'],{'/help/':1,'/help/live-drive/':1,'/en/help/tests/':1})
  def test_files(self):
   rows=[self.file(bytes=100),self.file(bytes=11),self.file(bytes=100,done=''),self.file(status=206,range='bytes 50-99/100',bytes=50),self.file(status=206,range='bytes 0-55/100',bytes=56)]
   r=aggregate(rows,self.size)[self.day]

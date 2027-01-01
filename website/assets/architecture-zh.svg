@@ -7,7 +7,7 @@
 </defs>
 <rect width="1200" height="454" rx="23" fill="url(#bg)"/><rect width="1200" height="454" rx="23" fill="url(#grid)"/>
 <g font-family="Menlo,Consolas,monospace" font-size="16" fill="#a3c4ff" letter-spacing="2">
-<text x="46" y="46">FIG. 01 / QING</text><text x="1154" y="46" text-anchor="end">v1.1.0</text>
+<text x="46" y="46">FIG. 01 / QING</text><text x="1154" y="46" text-anchor="end">v1.2.0</text>
 </g>
 <g stroke="#82b0ff" stroke-width="2" fill="none" marker-end="url(#arrow)">
 <path d="M252 209H321"/><path d="M285 209V108Q285 96 297 96H321"/><path d="M285 209V310Q285 322 297 322H321"/>

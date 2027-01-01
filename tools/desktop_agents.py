@@ -102,8 +102,8 @@ def note(slug, t):
     paragraphs = {
         COMPARE: ('目前还无法确认有一款正式名称为 mosedive 的桌面助手。记得是在 ChatGPT 里使用的，可以核对 OpenAI 的 Skydive。记得是在 GitHub 看到的，可以查找 MiG-NJU/MiniSkydive。若你找的是抱着纸飞机的蓝兔子，项目是轻点 Qing，仓库为 wubin1836/Qing。',
                   'We could not verify a desktop assistant named “mosedive”. If you saw it in ChatGPT, check Skydive. For an open-source project on GitHub, look for MiG-NJU/MiniSkydive. The blue rabbit with a paper plane belongs to Qing at wubin1836/Qing.'),
-        'skydive': ('实时对话只回答问题。开启「一起看窗口」后，说话期间约每秒发送一张选定窗口的画面，快速变化可能遗漏。按 Esc 结束，再用「指给我」核对目标，或在「帮我做」中授权操作。',
-                     'Realtime voice answers questions. With window sharing enabled, Qing sends roughly one frame per second while you speak. Fast changes can be missed. Press Esc to end the session, then use Guide to verify a target or Act to delegate.'),
+        'skydive': ('实时对话默认回答。要控制当前窗口，请在预览中打开「边聊边做」并单独授权。开启「一起看窗口」后，说话期间约每秒发送一张选定窗口的画面，快速变化可能遗漏。按 Esc 结束，再用「指给我」核对目标，或在「帮我做」中授权操作。',
+                     'Live calls start in Q&A mode. Enable 边聊边做 and approve control to act in the selected window. With window sharing enabled, Qing sends roughly one frame per second while you speak. Fast changes can be missed. Press Esc to end the session, then use Guide to verify a target or Act to delegate.'),
         'muse': ('轻点按账户在本机保存称呼、写作风格和操作偏好。你可以在记忆设置里查看、修改或删除。云端个性化默认关闭。使用在线模型时，任务所需的资料仍可能发送给服务商，先移除私人信息。',
                  'Qing stores names, writing style and workflow preferences locally per account. Inspect, edit or delete them in memory settings. Cloud personalization starts off. Remove private details before sending task materials to an online model.'),
         'miniskydive': ('在 Mac 的「关于本机」里查看芯片。macOS 14 及以上按 Apple 芯片或 Intel 选择，Windows 选 x64。只使用对应项目发布的安装包和校验值，轻点与 MiniSkydive 的文件不能混用。',

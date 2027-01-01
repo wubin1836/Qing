@@ -93,3 +93,22 @@ for slug,term in [('muse','Muse'),('skydive','Skydive')]:
     landing=pages[base+'/guides/'+slug+'/']
     assert '国产 '+term in landing.title and term+'中国' in landing.desc
 print('Bilingual agent guides, visible sources, comparison links and downloads OK')
+
+# A release must match the client and link the user to working instructions.
+version=json.loads((root.parent/'app/package.json').read_text())['version']
+for prefix in ('/', '/en/'):
+    home=base+prefix
+    help_url=home+'help/'
+    expected={'/downloads/Qing-'+version+'-'+suffix+'.zip' for suffix in ('darwin-arm64','darwin-x64','win32-x64')}
+    app=pages[home].json[0]
+    assert app['softwareVersion']==version and expected<=set(pages[home].links)
+    assert app['softwareHelp']['url']==help_url and help_url in graph[home]
+    assert '/assets/Qing-'+version+'-Guide-zh-CN.pdf' in pages[help_url].links
+    for slug in ('setup','live-drive','control','troubleshooting','engineering','tests','lab'):
+        assert help_url+slug+'/' in graph[help_url]
+    videos=pages[help_url+'tests/'].json[0]['video']
+    assert len(videos)==2
+    for video in videos:
+        for key in ('contentUrl','thumbnailUrl'):
+            assert (root/urlsplit(video[key]).path[1:]).is_file()
+print('Release downloads, handbook, help and recording metadata OK')

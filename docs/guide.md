@@ -1,6 +1,8 @@
-# 轻点 Qing 1.1.0
+# 轻点 Qing 1.2.0
 
 轻轻一点，让工作生活轻松一点。
+
+[在线帮助](https://dive.infimind.com/help/) · [PDF 使用手册](https://dive.infimind.com/assets/Qing-1.2.0-Guide-zh-CN.pdf) · [故障排查](https://dive.infimind.com/help/troubleshooting/)
 
 ## 先连接自己的 AI-HIVE
 
@@ -13,6 +15,10 @@
 ## 在其他软件上方继续聊
 
 按 ⌘ ⇧ 空格或 Ctrl + Shift + 空格打开悬浮窗，点「实时对话」。麦克风图标仍用于离线转写。点「一起看窗口」会先展开预览，确认后回到小窗。通话中使用相同快捷键可以切换视图，点「打断」只停当前播报，按 Esc 结束。详见[悬浮通话](realtime-110.md)。
+
+## 边聊边做
+
+在 Chrome 的独立窗口打开[示例项目表](https://dive.infimind.com/help/lab/)。选择「实时对话 → 一起看窗口」，检查预览，打开「边聊边做」，点「允许操作并开始」。说「点击数据，然后点击筛选」。检查进度不超过 50% 的行是否消失。新通话需要重新授权。按 Esc 结束。[更多指令与限制](live-drive.md)
 
 ## 从「＋」开始
 

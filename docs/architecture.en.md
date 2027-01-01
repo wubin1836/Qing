@@ -1,8 +1,8 @@
 # How Qing executes desktop tasks
 
-A desktop assistant needs to know which tools are available, whether a target is still in the same place and whether an output can be opened again. This report follows those decisions through the open-source Qing 1.1.0 client.
+A desktop assistant needs to know which tools are available, whether a target is still in the same place and whether an output can be opened again. This report follows those decisions through the open-source Qing 1.2.0 client.
 
-[Website](https://dive.infimind.com/en/) · [Web edition](https://dive.infimind.com/en/guides/architecture/) · [中文](architecture.md) · [Release v1.1.0](https://github.com/wubin1836/Qing/releases/tag/v1.1.0)
+[Website](https://dive.infimind.com/en/) · [Web edition](https://dive.infimind.com/en/guides/architecture/) · [中文](architecture.md) · [Release v1.2.0](https://github.com/wubin1836/Qing/releases/tag/v1.2.0)
 
 ## Abstract
 
@@ -45,7 +45,13 @@ Realtime voice opens an encrypted WebSocket with AI-HIVE. Microphone input conti
 
 The floating bar and workspace share the same audio graph and WebSocket. Local speech energy reduces playback volume before server confirmation. One recent image of an approved window may be held locally for up to 1.4 seconds and sent only after voice detection. Short audio bursts during resize are merged in order.
 
-Qing checks the active API connection at session start. Voice access is verified separately from the text catalog. Switching accounts ends the old session. Realtime conversations answer questions only. Desktop input follows a separate approval flow.
+Qing checks the active API connection at session start. Voice access is verified separately from the text catalog. Switching accounts ends the old session. Calls start in Q&A mode. Talk and Act requires fresh permission for a single selected window. Cross-app workflows use a separate approval flow.
+
+The local detector analyzes 16 ms audio windows and interrupts pending work on new speech. Qing matches explicit labels with OCR. For inferred clicks, Qwen may suggest a label through `select_control` for an existing local utterance. It cannot specify coordinates or grant approval. Typing and model suggestions need review within 15 seconds.
+
+Qing requests a fresh frame from the active video track and rechecks the target. Unresolved single steps may invoke GPT-6.3 Astra under the active account at extra cost. The client stops if a visible change after input cannot be confirmed. A visual change alone does not establish business success.
+
+[Live command handling](../app/live-drive.cjs) · [Review controls](../app/drive-ui.js) · [Regression tests](../tests/live-drive.test.cjs)
 
 [Realtime connection](../app/duplex.cjs) · [Playback](../app/duplex.js) · [Account changes](../app/connections.cjs) · [1.1.0 results](../docs/realtime-110.md)
 
@@ -98,6 +104,8 @@ The gateway tracks pending requests, balance checks, the latest error and cooldo
 [07] [Gateway](../app/hive.cjs) · [Request journal](../app/health.cjs) · [Gateway tests](../tests/hive.test.cjs)
 
 ## 08 Evaluation and reproduction
+
+Version 1.2.0 passed 344 local tests, 22 Apple silicon checks and 24 Windows x64 checks. On an Intel Mac the desktop test harness supplied synthetic Mandarin to a real AI-HIVE session. Qing operated a Chrome window. In one run it signaled local cancellation 147 ms after the new utterance began. A separate text field required 12.51 seconds from recognition to approval prompt. These measure different events. See [recordings, protocol and limits](https://dive.infimind.com/en/help/tests/).
 
 The 1.1.0 suite covers 327 automated tests. With synthetic media and a real AI-HIVE account, we interrupted a spoken response with a request for 2947, then checked that the assistant distinguished 5 and 9 on screen from 7386 spoken aloud. See the [test record](../docs/realtime-110.md) for scope and failed attempts.
 

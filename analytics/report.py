@@ -57,7 +57,7 @@ def aggregate(lines,sizes,groups=None):
   d,ip,path,status,n,ref,ua,utm,span=r
   if not ua or agent.search(ua) or status not in (200,206,304):continue
   m=archive.fullmatch(path)
-  if not m and (status==206 or not re.fullmatch(r'/(?:en/)?(?:guides/(?:[a-z0-9-]+/)?)?(?:index\.html)?',path)):continue
+  if not m and (status==206 or not re.fullmatch(r'/(?:en/)?(?:(?:guides|help)/(?:[a-z0-9-]+/)?)?(?:index\.html)?',path)):continue
   try:
    address=ipaddress.ip_address(ip)
    ip=str(getattr(address,'ipv4_mapped',None) or address)
