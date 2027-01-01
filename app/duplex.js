@@ -50,7 +50,7 @@ function showDuplex(){
  dialog('实时对话',`<section id="sightBox" class="duplexBox">
   <div class="liveScene"><span id="sightClock"></span>
    <div id="duplexWave" aria-hidden="true">${[10,20,30,18,40,26,14].map(h=>'<i style="height:'+h+'px"></i>').join('')}</div>
-   <b id="liveLabel">想聊点什么？</b><span id="liveTip">轻点回答时，你可以直接插话</span>
+   <b id="liveLabel">想聊点什么？</b><span id="liveTip">选「一起看窗口」可开启边聊边做</span>
   </div>
   <div id="sightLine" role="status"></div>
   <p id="sightPrivacy">语音发往 AI-HIVE，使用你账号的蜂蜜。仅语音时不读取屏幕或输入框。每次最长 3 分钟，只回答，不操作。</p>
@@ -153,6 +153,7 @@ async function startDuplexVoice(r,current,update,fail){
  const {write,cancel}=liveCaptions(line,current)
  const outbox=audioOutbox(chunk=>call('sendDuplex',{id:r.id,...chunk}),fail)
  const shot=r.audioOnly?null:onsetFrame(duplexPicture)
+ let localImageAt=-Infinity
  const cut=document.createElement('button')
  cut.type='button';cut.className='secondary';cut.id='liveCut'
  cut.textContent='打断';cut.title='立即停止这次播报，继续听你说话';cut.hidden=true
@@ -188,7 +189,18 @@ async function startDuplexVoice(r,current,update,fail){
   $('duplexWave')?.classList.toggle('active',active)
   update()
  }
- r.pauseDuplex=()=>{speaking=answering=false;discard=true;outbox.clear();shot?.clear();player?.flush();duck?.reset();cut.hidden=true;state('正在听')}
+ r.driveHint=event=>{
+  if(!current())return
+  if(event.state==='review')write('请核对下方操作。可以确认、改口或停止。',true)
+  if(event.state==='planning')write('正在用最新画面定位目标…',true)
+  if(event.state==='done')write('画面已更新，可以继续下达指令。',true)
+  if(event.state==='stopped')write('操作已暂停，通话仍在继续。',true)
+ }
+ r.cutDriveVoice=()=>{
+  if(!player?.playing)return
+  discard=true;answering=false;player.flush();duck?.reset();state('正在听')
+ }
+ r.pauseDuplex=()=>{r.driveControl?.('pause');speaking=answering=false;discard=true;outbox.clear();shot?.clear();player?.flush();duck?.reset();cut.hidden=true;state('正在听')}
  state('正在连接 AI-HIVE…')
  input=new AudioContext({sampleRate:16000,latencyHint:'interactive'})
  output=new AudioContext({latencyHint:'interactive'})
@@ -224,7 +236,7 @@ async function startDuplexVoice(r,current,update,fail){
  if(mute){
   mute.hidden=false;mute.setAttribute('aria-pressed','false')
   mute.onclick=()=>{
-   muted=!muted;track.enabled=!muted;shot?.clear();outbox.clear()
+   muted=!muted;r.driveControl?.(muted?'mute':'resume');track.enabled=!muted;shot?.clear();outbox.clear()
    mute.setAttribute('aria-pressed',String(muted))
    mute.textContent=muted?'打开麦克风':'静音'
    state(player.playing?'正在回答':'正在听')
@@ -237,16 +249,27 @@ async function startDuplexVoice(r,current,update,fail){
   try{
    const now=performance.now()
    if(!muted&&player.playing)duck.feed(data)
-   const jpeg=muted?undefined:shot?.sample(now,data,speaking)
+   let jpeg=muted?undefined:shot?.sample(now,data,speaking)
+   if(r.drive&&!muted){
+    if(!jpeg&&!speaking&&now-localImageAt>=1060)jpeg=duplexPicture()
+    if(jpeg)localImageAt=now
+   }
    // Muting also suppresses audio blocks already queued in Chromium.
    if(muted)data.fill(0)
    outbox.push(data,jpeg)
   }catch(e){fail(e.message)}
  }
  source.connect(node);node.connect(input.destination)
- streaming=true;state('正在听')
- write(r.audioOnly?'已连接，可以直接说话。':'已连接，可以指着窗口提问。')
+ streaming=true;r.driveReady?.();state('正在听')
+ write(r.audioOnly?'已连接，可以直接说话。':r.drive?'试说「向下滚动三次」，插话可中断。':'已连接，可以指着窗口提问。')
 }
 window.light.on((name,e)=>{
- if(name==='duplex'&&activeSight?.duplex&&activeSight.id===e.id)activeSight.receiveDuplex?.(e)
+ if(name==='duplex'&&activeSight?.duplex&&activeSight.id===e.id){
+  if(e.kind==='drive'){
+   if(e.state==='listening')activeSight.cutDriveVoice?.()
+   activeSight.driveHint?.(e)
+   activeSight.driveEvent?.(e)
+  }
+  else activeSight.receiveDuplex?.(e)
+ }
 })

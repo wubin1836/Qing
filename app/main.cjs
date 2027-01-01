@@ -95,13 +95,18 @@ const realtime=duplex.binding({config})
 function profile(){return {qa:test,realtime:settings.provider==='api'&&vault.status('api')!=='empty',hasHistory:!!settings.recent&&!!settings.remember,setupDone:(!repairSetup&&!!settings.setupDone)||(test&&!process.argv.includes('--onboard-test')),provider:settings.provider,models:settings.models,accelerator:shortcut,remember:settings.remember,voiceReply:settings.voiceReply,mac,mini,connected:{api:vault.status('api')!=='empty',mcp:vault.status('mcp')!=='empty'},saved:{api:vault.status('api')==='saved',mcp:vault.status('mcp')==='saved'},speech:fs.existsSync(path.join(dir,'speech/model.int8.onnx'))}}
 function emit(name,data){if(win&&!win.isDestroyed())win.webContents.send('event',name,data)}
 function show(){if(mac&&app.isHidden())app.show();if(win.isMinimized())win.restore();win.show();win.focus()}
+function dockBounds(){
+  const b=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
+  win.setMinimumSize(driveId?550:500,driveId?300:190)
+  win.setBounds(driveId?{x:b.x+b.width-622,y:b.y+b.height-332,width:606,height:316}:
+    {x:Math.round(b.x+(b.width-650)/2),y:b.y+Math.round(b.height*.21),width:650,height:222})
+}
 function compact(enabled){
   if(enabled===mini)return
   mini=enabled
   if(mini){
     previousBounds=win.getBounds()
-    const b=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
-    win.setMinimumSize(500,190);win.setBounds({x:Math.round(b.x+(b.width-650)/2),y:b.y+Math.round(b.height*.21),width:650,height:222})
+    dockBounds()
   }else{
     win.setMinimumSize(930,660);if(previousBounds)win.setBounds(previousBounds)
   }
@@ -109,7 +114,7 @@ function compact(enabled){
   if(mac)win.setWindowButtonVisibility(!mini)
   emit('compact',mini)
 }
-let duplexId=null
+let duplexId=null,driveId=null
 let inSetup=false,statusPanel,accessRequested=false
 let repairSetup=mac&&app.isPackaged&&process.argv.includes('--repair-permissions')
 function toggleQuick(){
@@ -148,15 +153,18 @@ function releaseSight(id){
   if(id!==sightId)return
   if(!test&&globalShortcut.isRegistered('Escape'))globalShortcut.unregister('Escape')
   sightId=null;duplexId=null
+  if(driveId){driveId=null;if(mini&&win&&!win.isDestroyed())dockBounds()}
 }
 async function armSight(q){
   if(q?.duplex){
+    if(q.drive&&mac&&!(await native('check')).access)throw Error('请到权限向导开启轻点的辅助功能。仍可使用只读通话。')
     if(!profile().realtime)throw Error('请先连接自己的 AI-HIVE API。')
     realtime.cancel()
   }
   if(sightId||!test&&globalShortcut.isRegistered('Escape'))throw Error('请先停止当前任务。')
   const id=await sight.arm(q)
   sightId=id;duplexId=q?.duplex?id:null
+  if(q?.drive){driveId=id;if(mini)dockBounds()}
   try{
     if(!test&&!globalShortcut.register('Escape',()=>{endSight(id);emit('sightEnded',{id,reason:'已停止实况。'})}))
       throw Error('Esc 被占用，无法安全开始。')
@@ -302,6 +310,7 @@ const api={
   armSight,
   startDuplex:q=>sight.startDuplex(q),
   sendDuplex:q=>sight.sendDuplex(q),
+  driveCommand:q=>sight.driveCommand(q),
   checkRealtime:()=>{
    if(sightId)throw Error('请先停止实况。')
    return realtime.check()
@@ -459,7 +468,19 @@ async function main(){
    return run({...q,hint},transport)
   }})
   const visual=require('./sight.cjs')
-  sight=visual.bridge({agent,receiver:()=>win.webContents.mainFrame,
+  sight=visual.bridge({agent,
+   createDrive:options=>require('./live-drive.cjs').createDrive({...options,native,speech,primeOCR:mac,cursor:()=>screen.getCursorScreenPoint(),canActivate:()=>win.isFocused(),
+    decode:data=>{
+     const image=nativeImage.createFromBuffer(Buffer.from(data,'base64'))
+     return {...image.getSize(),bytes:image.toBitmap()}
+    },
+    plan:async q=>{
+     const {key,provider}=await config(true)
+     q.signal.throwIfAborted()
+     if(provider!=='api'||!key)throw Error('请检查 AI-HIVE 连接。')
+     return visual.recognize({...q,mode:'act',key},transport)
+    }}),
+   receiver:()=>win.webContents.mainFrame,
    sources:()=>require('electron').desktopCapturer.getSources({types:['window'],thumbnailSize:{width:0,height:0},fetchWindowIcons:false}),
    delta:q=>emit('sightDelta',q),openDuplex:realtime.open,duplexEvent:q=>emit('duplex',q),
    recognize:async q=>{
@@ -486,8 +507,8 @@ async function main(){
   if(mac)app.dock.setIcon(icon)
   const img=nativeImage.createFromPath(icon).resize({width:mac?22:32,height:mac?22:32,quality:'best'})
   img.setTemplateImage(false)
-  tray=new Tray(img);tray.setToolTip('轻点 Qing 1.1.0 · 电脑操作')
-  const trayMenu=Menu.buildFromTemplate([{label:'打开轻点 Qing 1.1.0',click:()=>{compact(false);show()}},{label:'快速提问',click:toggleQuick},{label:'停止当前任务',click:()=>{stop();emit('stop');show()}},{type:'separator'},{label:'退出轻点',click:()=>app.quit()}])
+  tray=new Tray(img);tray.setToolTip('轻点 Qing 1.2.0 · 电脑操作')
+  const trayMenu=Menu.buildFromTemplate([{label:'打开轻点 Qing 1.2.0',click:()=>{compact(false);show()}},{label:'快速提问',click:toggleQuick},{label:'停止当前任务',click:()=>{stop();emit('stop');show()}},{type:'separator'},{label:'退出轻点',click:()=>app.quit()}])
   tray.setContextMenu(trayMenu)
   if(!mac)tray.on('double-click',show)
   Menu.setApplicationMenu(mac?Menu.buildFromTemplate([{label:'轻点',submenu:[{role:'about',label:'关于轻点'},{role:'hide',label:'隐藏轻点'},{role:'quit',label:'退出轻点'}]},{label:'编辑',submenu:['undo','redo','cut','copy','paste','selectAll'].map(role=>({role}))},{role:'windowMenu',label:'窗口'}]):null)

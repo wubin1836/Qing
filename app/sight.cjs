@@ -57,7 +57,7 @@ async function recognize(q,transport){
  return q.mode==='ask'?{action:'answer',reason:txt}:parsePlan(txt,q.mode,q.screen)
 }
 // Window binding and usage limits live in the main process, separate from the UI.
-function bridge({agent,sources,receiver,recognize,openDuplex,duplexEvent=()=>{},expired,closed=()=>{},delta=()=>{},clock=Date.now}){
+function bridge({agent,sources,receiver,recognize,openDuplex,createDrive,duplexEvent=()=>{},expired,closed=()=>{},delta=()=>{},clock=Date.now}){
  let active
  function end(id){
   const a=active
@@ -81,19 +81,20 @@ function bridge({agent,sources,receiver,recognize,openDuplex,duplexEvent=()=>{},
  async function watch(a){
   verify(a)
   if(a.audioOnly)return
-  const w=await agent.sightTarget(a.frameId,a.controller.signal,a.duplex,true)
+  const w=await agent.sightTarget(a.frameId,a.controller.signal,a.duplex,true,a.drive)
   verify(a)
   if(w!==a.target)throw Error('窗口已切换，实况已停止。')
   return w
  }
- async function arm({frameId,mode,continuous=false,mic=false,dialogue=false,duplex=false,audioOnly=false,ticket}){
+ async function arm({frameId,mode,continuous=false,mic=false,dialogue=false,duplex=false,audioOnly=false,drive=false,ticket}){
+  if(drive!==false&&(drive!==true||!duplex||audioOnly||!frameId||!createDrive))throw Error('边聊边做需要先选择一个窗口。')
   if(audioOnly!==false&&(audioOnly!==true||!duplex||frameId!=null))throw Error('纯语音对话不能采集窗口。')
   if(active||!frameId&&!audioOnly||!['ask','guide','act'].includes(mode)||continuous&&(mic||mode!=='ask'))throw Error('请先停止上一段实况，或检查协助方式。')
   if(duplex!==false&&(duplex!==true||mode!=='ask'||mic!==true||continuous||dialogue||!openDuplex))throw Error('实时对话仅支持问一问。')
   if(dialogue!==false&&(dialogue!==true||mode!=='ask'||mic!==true||continuous))throw Error('语音追问仅支持问一问。')
   if(ticket!==undefined&&(typeof ticket!=='string'||!/^[a-f0-9-]{36}$/.test(ticket)))throw Error('实况请求无效。')
   const limit=duplex?180000:60000
-  const a=active={id:randomUUID(),ticket,controller:new AbortController(),frameId,mode,mic:!!mic,dialogue,duplex,audioOnly,history:[],seq:0,left:continuous||dialogue?3:1,until:clock()+limit}
+  const a=active={id:randomUUID(),ticket,controller:new AbortController(),frameId,mode,mic:!!mic,dialogue,duplex,audioOnly,drive,history:[],seq:0,left:continuous||dialogue?3:1,until:clock()+limit}
   a.timer=setTimeout(()=>fail(a,duplex?'实时对话已到 3 分钟上限。':'实况已到 60 秒上限。'),limit)
   try{
    if(audioOnly){a.granted=a.used=true;return a.id}
@@ -128,10 +129,13 @@ function bridge({agent,sources,receiver,recognize,openDuplex,duplexEvent=()=>{},
   try{
    await watch(a)
    const signal=a.controller.signal
-   a.link=await openDuplex({signal,task,
+   a.link=await openDuplex({signal,task,drive:a.drive,
+    onTurn:()=>{if(active===a&&!signal.aborted&&a.drive)return a.driver?.bindTurn()},
     onEvent:event=>{if(active===a&&!signal.aborted&&clock()<a.until)duplexEvent({...event,id})},
     onFail:reason=>fail(a,reason)})
    await watch(a)
+   if(a.drive)a.driver=createDrive({signal,target:a.target,verify:()=>verify(a),watch:()=>watch(a),
+    emit:event=>{if(active===a&&!signal.aborted&&clock()<a.until)duplexEvent({...event,kind:'drive',id})}})
    a.streaming=true
   }catch(e){end(a.id);throw e}
  }
@@ -139,7 +143,13 @@ function bridge({agent,sources,receiver,recognize,openDuplex,duplexEvent=()=>{},
   const a=active
   if(!a?.streaming||!a.duplex||a.id!==id)throw Error('实时对话未就绪。')
   if(a.audioOnly&&jpeg!==undefined)throw Error('纯语音对话不能发送画面。')
-  try{verify(a);a.link.push({pcm,jpeg})}catch(e){fail(a,'实时数据发送失败。');throw e}
+  try{verify(a);a.link.push({pcm,jpeg});a.driver?.push({pcm,jpeg})}catch(e){fail(a,'实时数据发送失败。');throw e}
+ }
+ function driveCommand(q){
+  const a=active
+  if(!a?.driver||!a.streaming||a.id!==q?.id)return false
+  verify(a)
+  return a.driver.control(q)
  }
  async function review({id,frames,task,pcm}){
   const a=active
@@ -179,6 +189,6 @@ function bridge({agent,sources,receiver,recognize,openDuplex,duplexEvent=()=>{},
   try{await watch(a);return true}
   catch{fail(a,'窗口身份或尺寸已改变，请重新选择。');return false}
  }
- return {arm,grant,startDuplex,sendDuplex,review,end,checkRaster,interrupt}
+ return {arm,grant,startDuplex,sendDuplex,driveCommand,review,end,checkRaster,interrupt}
 }
 module.exports={bridge,packet,wave,sourceFor,recognize}

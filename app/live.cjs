@@ -38,7 +38,7 @@ function namedChoices(cmd,rows,screen){
 function validFrame(a,b){
  return a&&b&&a.id===b.id&&a.pid===b.pid&&a.app===b.app&&a.w===b.w&&a.h===b.h&&a.name===b.name&&!blockedWindow.test(b.app+' '+b.name)
 }
-async function settled({sample,signal,prior,before,prime,delay=ms=>new Promise(r=>setTimeout(r,ms)),notify=()=>{}}){
+async function settled({sample,signal,prior,before,prime,sameImage=(a,b)=>a===b,delay=ms=>new Promise(r=>setTimeout(r,ms)),notify=()=>{}}){
  let prev,latest
  for(const ms of prime?[55,130,190,340,450]:[95,150,230,340,450]){
    if(signal.aborted)throw Error('已停止')
@@ -49,8 +49,8 @@ async function settled({sample,signal,prior,before,prime,delay=ms=>new Promise(r
      notify('等候窗口恢复');continue
    }
    if(!validFrame(prior,latest))throw Error('窗口身份变化，已停止。')
-   if(prime&&latest.base64!==before){prime(latest);prime=null}
-   if(prev&&prev.base64===latest.base64&&(latest.base64!==before||ms>=340))return latest
+   if(prime&&!sameImage(latest.base64,before)){prime(latest);prime=null}
+   if(prev&&sameImage(prev.base64,latest.base64)&&(!sameImage(latest.base64,before)||ms>=340))return latest
    prev=latest
  }
  if(!latest)throw Error('未能读取窗口。')

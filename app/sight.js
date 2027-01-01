@@ -30,7 +30,7 @@ function showSight(direct=false,returnMini=false){
    <div class="sightInfo"><b>${H(attached.app)} · ${H(attached.name)}</b><span id="sightReceiver">AI-HIVE　/　GPT-6.3</span></div>
    <textarea id="sightPrompt" maxlength="2000" rows="2" aria-label="实况任务" placeholder="${view==='ask'?'例如，哪一步开始出现报错？':view==='guide'?'例如，帮我找到刚出现的导出按钮':'例如，切换到预览页'}">${H(task.value)}</textarea>
    <div class="sightOptions" id="sightOptions">
-   ${view==='ask'?'<button id="sightDuplex" aria-pressed="false">'+icon('mic')+' 实时对话</button>':''}
+   ${view==='ask'?'<button id="sightDuplex" aria-pressed="false">'+icon('mic')+' 实时对话</button><button id="sightDrive" hidden aria-pressed="false">边聊边做</button>':''}
    <button id="sightMic" aria-pressed="false">${icon('mic')} 加入语音</button>
    ${view==='ask'?'<button id="sightTalk" aria-pressed="false">'+icon('mic')+' 连续追问</button><button id="sightLoop" aria-pressed="false">'+icon('scan')+' 变化时自动分析</button>':''}</div>
    <p id="sightPrivacy"></p><div id="sightLine" role="status"></div>
@@ -43,9 +43,24 @@ function showSight(direct=false,returnMini=false){
   duo.setAttribute('aria-pressed','true');duo.disabled=true
   for(const x of [mic,talk,loop])x.hidden=true
  }
+ const drive=$('sightDrive'),driveOn=()=>duplexOn()&&drive?.getAttribute('aria-pressed')==='true'
+ if(drive)drive.onclick=()=>{drive.setAttribute('aria-pressed',String(!driveOn()));describe()}
  const micOn=()=>duplexOn()||talkOn()||mic.getAttribute('aria-pressed')==='true'
  const loopOn=()=>loop?.getAttribute('aria-pressed')==='true'
  function describe(){
+  if(drive){
+   drive.hidden=!duplexOn()
+   if(drive.hidden)drive.setAttribute('aria-pressed','false')
+  }
+  input.hidden=!!driveOn()
+  if(driveOn()){
+   $('sightReceiver').textContent='AI-HIVE　/　千问 Omni + GPT-6.3'
+   $('sightPrivacy').textContent='仅限所选窗口。本机持续看窗口。麦克风音频和说话时约每秒一帧的画面发往 AI-HIVE，复杂指令另发近期画面，按账号计费，最长 3 分钟。轻点会在本机识别声音，自动滚动、点击点名的导航按钮。其他点击和输入先确认。请避开旁人说话。'
+   go.textContent='允许操作并开始'
+   line.textContent='试说「点击数据，然后点击筛选」。随时插话可中断，按 Esc 结束。'
+   return
+  }
+  line.textContent=''
   $('sightReceiver').textContent=duplexOn()?'AI-HIVE　/　千问 Omni':'AI-HIVE　/　GPT-6.3'
   input.placeholder=duplexOn()?'可选，告诉轻点你希望关注什么。开始后直接说话。':input.dataset.original
   if(duplexOn()){
@@ -79,20 +94,21 @@ function showSight(direct=false,returnMini=false){
  go.onclick=async()=>{
   if(activeSight)return
   if(duplexOn()&&!profile.realtime){return duplexSettings()}
-  const text=input.value.trim()
+  const text=driveOn()?'':input.value.trim()
   if(!text&&!micOn()){line.textContent='先写下任务，也可以选择加入语音。';input.focus();return}
   if(!attached||attached.frameId!==frameId||!direct&&mode!==view){modal.close();return notify('窗口已变化，请重新开始。')}
-  const r=activeSight={ticket:crypto.randomUUID(),frameId,view,text,mic:micOn(),loop:loopOn(),dialogue:talkOn(),duplex:duplexOn(),frames:[],ready:false,busy:false,started:performance.now(),sent:0}
+  const r=activeSight={ticket:crypto.randomUUID(),frameId,view,text,mic:micOn(),loop:loopOn(),dialogue:talkOn(),duplex:duplexOn(),drive:!!driveOn(),frames:[],ready:false,busy:false,started:performance.now(),sent:0}
   if(r.duplex){
    $('sightBox').classList.add('liveWindow')
-   modal.querySelector('.bar h3').textContent='实时对话 · 窗口共享'
+   modal.querySelector('.bar h3').textContent=r.drive?'边聊边做':'实时对话 · 窗口共享'
+   if(r.drive)installDrive(r)
    installLiveDock()
-   if(returnMini)call('compact',true).catch(()=>{})
+   if(returnMini||r.drive)call('compact',true).catch(()=>{})
   }
   const current=()=>activeSight===r&&modal.open&&!!$('sightBox')&&attached?.frameId===r.frameId
   const fail=msg=>{if(activeSight===r)stopSight(msg)}
   go.disabled=true;input.readOnly=true;$('sightOptions').hidden=true
-  $('sightCancel').textContent='停止'
+  $('sightCancel').textContent=r.drive?'结束通话':'停止'
   $('sightState').textContent='正在核对窗口'
   const reconnect=$('sightReconnect')
   reconnect.onclick=()=>{
@@ -181,7 +197,7 @@ function showSight(direct=false,returnMini=false){
   }
   go.onclick=r.duplex?null:analyze
   try{
-   const id=await call('armSight',{frameId,mode:view,mic:r.mic,continuous:r.loop,dialogue:r.dialogue,duplex:r.duplex,ticket:r.ticket})
+   const id=await call('armSight',{frameId,mode:view,mic:r.mic,continuous:r.loop,dialogue:r.dialogue,duplex:r.duplex,drive:r.drive,ticket:r.ticket})
    if(!current()){call('endSight',id).catch(()=>{});return}
    r.id=id
    $('sightEdit').hidden=r.duplex
@@ -232,6 +248,7 @@ function showSight(direct=false,returnMini=false){
       if(o.flush)r.frames.length=0
       if(r.paused){r.paused=false;$('sightBox').classList.remove('sightPaused')}
       g.drawImage(f,0,0,canvas.width,canvas.height)
+      r.driveFrame?.(f)
       r.stable=o.confirmed;r.changed=o.changed
       if(o.sample&&!r.duplex){
        r.frames.push({at:Math.floor(at),jpeg:canvas.toDataURL('image/jpeg',.76)})

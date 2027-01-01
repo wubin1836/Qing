@@ -219,8 +219,22 @@ static void apply(NSDictionary *req, NSDictionary *row,NSRunningApplication *app
         if([current isKindOfClass:NSString.class]&&[current length]>0)fail(@"输入框已有内容，已停止。请先清空或自行粘贴。");
         if(![@[@"AXTextField",@"AXTextArea",@"AXComboBox",@"AXSearchField"] containsObject:attr(el,kAXRoleAttribute)]||!text.length||text.length>400||[text rangeOfCharacterFromSet:NSCharacterSet.controlCharacterSet].location!=NSNotFound)fail(@"仅支持普通输入框，请改用复制");
         mouse(kCGEventLeftMouseDown,p);mouse(kCGEventLeftMouseUp,p);
-        [NSThread sleepForTimeInterval:.1];
-        if(!app.active||![attr(el,kAXFocusedAttribute) boolValue])fail(@"输入框焦点已变化，未写入文字");
+        // Chrome may publish the focused AX node asynchronously under load.
+        // Observe only the original field. Never click again or follow focus.
+        BOOL focused=NO;
+        for(int attempt=0;attempt<10;attempt++){
+            [NSThread sleepForTimeInterval:.05];
+            NSDictionary *top=visible().firstObject;
+            if(!app.active||![top[@"id"] isEqual:req[@"id"]]||![top[@"pid"] isEqual:req[@"pid"]]||
+               ![top[@"w"] isEqual:row[@"w"]]||![top[@"h"] isEqual:row[@"h"]]||
+               ![top[@"name"] isEqual:row[@"name"]])break;
+            if([attr(el,kAXFocusedAttribute) boolValue]){
+                id activeField=attr(sys,kAXFocusedUIElementAttribute);
+                focused=activeField&&CFEqual((__bridge CFTypeRef)activeField,el)&&![attr(el,kAXSubroleAttribute) isEqual:@"AXSecureTextField"];
+                if(focused)break;
+            }
+        }
+        if(!focused||!app.active||![attr(el,kAXFocusedAttribute) boolValue])fail(@"输入框焦点已变化，未写入文字");
         NSString *before=attr(el,kAXValueAttribute);
         if(![before isKindOfClass:NSString.class]||before.length)fail(@"无法确认输入框为空，请自行粘贴");
         Boolean editable=false;
