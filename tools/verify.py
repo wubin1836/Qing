@@ -4,15 +4,15 @@ from hashlib import sha256
 import sys,os,tempfile,subprocess,re,concurrent.futures,json,plistlib
 os.chdir(Path(__file__).resolve().parents[1])
 secrets=[b'sk-api-',b'sk-mcp-',b'sk-ws-']
-stage=Path(os.environ.get('QING_STAGE','dist-101'))
+stage=Path(os.environ.get('QING_STAGE','dist-110'))
 version=json.loads(Path('app/package.json').read_text())['version']
-assert version=='1.0.1'
+assert version=='1.1.0'
 for key in ['AI_HIVE_API_KEY','AI_HIVE_MCP_KEY']:
     if len(os.getenv(key,''))>7:secrets.append(os.environ[key].encode())
 def one(platform):
     mac=platform.startswith('darwin')
     folder='轻点-Intel.app' if platform=='darwin-x64' else ('轻点-Apple芯片.app' if mac else 'Qing-Windows-x64')
-    archive=stage/('Qing-1.0.1-'+platform+'.zip')
+    archive=stage/('Qing-1.1.0-'+platform+'.zip')
     root=folder+('/Contents/Resources/' if mac else '/resources/')
     with ZipFile(archive) as z:
         names=z.namelist()
@@ -27,7 +27,8 @@ def one(platform):
                 assert z.read(n)==f.read_bytes(),n
         if mac:
             info=plistlib.loads(z.read(folder+'/Contents/Info.plist'))
-            assert info['CFBundleShortVersionString']==version and info['CFBundleVersion']=='1001'
+            assert info['CFBundleShortVersionString']==version and info['CFBundleVersion']=='1100'
+            assert z.read(folder+"/Contents/Resources/electron.icns")==Path("build/light.icns").read_bytes()
             unpack=tempfile.TemporaryDirectory()
             subprocess.run(['ditto','-xk',str(archive),unpack.name],check=True)
             subprocess.run(['codesign','--verify','--deep',unpack.name+'/'+folder],check=True)
@@ -43,6 +44,7 @@ def one(platform):
             exe=z.read('Qing-Windows-x64/Qing.exe')
             offset=int.from_bytes(exe[60:64],'little')
             assert exe[offset:offset+6]==b'PE\x00\x00\x64\x86'
+            assert Path("build/light.iconset/icon_256x256.png").read_bytes() in exe
         assert not [n for n in names if Path(n).name in ('.env','profile.json','zh.wav','probe.png') or '/tests/' in n]
         model=root+'engine/speech/model.int8.onnx'
         assert z.getinfo(model).file_size==239233841

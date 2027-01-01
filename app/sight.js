@@ -16,7 +16,7 @@ function stopSight(reason=''){
  $('sightBox')?.remove()
  if(reason)notify(reason)
 }
-function showSight(direct=false){
+function showSight(direct=false,returnMini=false){
  if(phase||plan||liveRoute||activeSight||recording)return notify('请先结束当前任务。')
  const hive=profile.provider==='api'&&profile.connected.api
  if(!hive)return dialog('连接实况服务','<p>请绑定自己的 AI-HIVE API 密钥，再开始实时语音或窗口共享。</p>'+btn('settings','偏好设置','key-round','primary'))
@@ -83,6 +83,12 @@ function showSight(direct=false){
   if(!text&&!micOn()){line.textContent='先写下任务，也可以选择加入语音。';input.focus();return}
   if(!attached||attached.frameId!==frameId||!direct&&mode!==view){modal.close();return notify('窗口已变化，请重新开始。')}
   const r=activeSight={ticket:crypto.randomUUID(),frameId,view,text,mic:micOn(),loop:loopOn(),dialogue:talkOn(),duplex:duplexOn(),frames:[],ready:false,busy:false,started:performance.now(),sent:0}
+  if(r.duplex){
+   $('sightBox').classList.add('liveWindow')
+   modal.querySelector('.bar h3').textContent='实时对话 · 窗口共享'
+   installLiveDock()
+   if(returnMini)call('compact',true).catch(()=>{})
+  }
   const current=()=>activeSight===r&&modal.open&&!!$('sightBox')&&attached?.frameId===r.frameId
   const fail=msg=>{if(activeSight===r)stopSight(msg)}
   go.disabled=true;input.readOnly=true;$('sightOptions').hidden=true
@@ -94,7 +100,8 @@ function showSight(direct=false){
    const text=input.value
    stopSight()
    if(!attached||attached.frameId!==frameId||!direct&&mode!==view)return
-   task.value=text;showSight(direct)
+   if(isCompact)call('compact',false).catch(()=>{})
+   task.value=text;showSight(direct,returnMini)
    if(!$('sightPrompt'))return
    // Reacquire only this window and only a manual, silent preview. Never replay
    // an upload, voice authorization, continuous mode or a previous action.
@@ -116,7 +123,7 @@ function showSight(direct=false){
    if(!current())return fail('')
    const elapsed=performance.now()-r.started
    const remain=(r.duplex?180:60)-Math.floor(elapsed/1000)
-   $('sightClock').textContent=remain+' s'
+   if($('sightClock').textContent!==remain+' s')$('sightClock').textContent=remain+' s'
    if(remain<=0)return fail('本次实况已结束。')
    if(rhythm.expired(elapsed))pause('视频暂停 · 等待新画面')
    if(r.reader&&!r.busy&&!r.ready&&elapsed-(r.lastGood||r.waitSince||0)>=2600){
@@ -126,7 +133,11 @@ function showSight(direct=false){
   },250)
   const update=()=>{
    if(!current()||r.busy)return
-   if(r.duplex){go.disabled=true;go.textContent=r.paused?'等待画面':r.voiceState||'连接 AI-HIVE…';return}
+   if(r.duplex){
+    const label=r.paused?'等待画面':r.voiceState||'连接 AI-HIVE…'
+    if(go.textContent!==label)go.textContent=label
+    return
+   }
    go.disabled=!r.ready||r.mic&&!r.pcm||r.loop||r.dialogue
    go.textContent=r.paused?'等待新画面':r.dialogue?'正在听 · '+r.sent+' / 3':r.loop?'等待画面变化':r.mic&&!r.pcm?'请说一句话':'发送并分析'
   }
@@ -228,7 +239,8 @@ function showSight(direct=false){
       }
       r.ready=r.duplex||r.dialogue||!!r.frames.length
       if(r.ready){r.lastGood=at;reconnect.hidden=true}
-      $('sightState').textContent=({'scroll-up':'向上滚动','scroll-down':'向下滚动',settled:'画面已停稳',matched:'低帧率 · 已核对两帧'})[o.state]||'正在跟随'
+      const state=({'scroll-up':'向上滚动','scroll-down':'向下滚动',settled:'画面已停稳',matched:'低帧率 · 已核对两帧'})[o.state]||'正在跟随'
+      if($('sightState').textContent!==state)$('sightState').textContent=state
       update()
       if(r.loop&&r.ready&&r.stable&&!r.busy&&r.changed)void analyze()
       if(r.dialogue&&r.pcm&&!r.busy)void analyze()

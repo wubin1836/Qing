@@ -180,7 +180,7 @@ async function handle(name,id,el){
  case 'windows':return windows()
  case 'duplex':return showDuplex()
  case 'duplexWindows':return windows('duplex')
- case 'chooseDuplex':return choose(id,'duplex')
+ case 'chooseDuplex':return choose(id,'duplex',el.dataset.returnMini==='1')
  case 'sight':return showSight()
  case 'chooseSight':return choose(id,true)
  case 'choose':return choose(id)
@@ -237,10 +237,12 @@ window.light.on((name,data)=>{
  if(name==='stop')stopped()
  if(name==='reset'){flushConversation();if(modal.open)modal.close();resetLocal();nav('home')}
  if(name==='silence'){freezeObserve();voiceEnd?.();if(mainSpeech){cancelVoice();sync()}speechSynthesis.cancel()}
- if(name==='focus')task.focus()
+ if(name==='focus'&&!modal.open)task.focus()
  if(name==='compact'){
   closePop();isCompact=data;document.body.classList.toggle('compact',data);fitTask()
-  if(data){if(page==='settings')discardCheck();if(modal.open)modal.close();task.focus()}
+  const keep=modal.open&&($('liveVoice')||$('duplexLink')||activeSight?.duplex&&$('sightBox'))
+  if(keep)syncLiveDock()
+  if(data){if(page==='settings')discardCheck();if(!keep){if(modal.open)modal.close();task.focus()}}
   else if(page!=='home'){page='home';$('sub').hidden=true;$('desk').hidden=false;chrome()}
  }
 })

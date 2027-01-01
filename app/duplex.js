@@ -14,23 +14,38 @@ function renderDuplexPrefs(){
   button.disabled=true;status.textContent='正在验证实时模型…'
   try{
    await call('checkRealtime')
-   status.textContent='连接正常，可以在工作台开始实时对话。'
+   status.textContent='连接正常，可以在工作台或悬浮窗开始实时对话。'
   }catch(e){status.textContent=e.message}
   finally{button.disabled=false}
  }
 }
-function duplexSettings(){
+async function duplexSettings(){
+ if(isCompact)await call('compact',false)
  if(modal.open)modal.close()
  document.querySelector('[data-do="settings"]')?.click()
  if(settingsProvider!=='api'){settingsProvider='api';settings()}
  requestAnimationFrame(()=>$('secret')?.focus())
+}
+// A compact call is a layout change, never a second capture or socket.
+function syncLiveDock(){
+ const b=$('liveDock')
+ if(!b)return
+ b.textContent=isCompact?'展开工作台':'悬浮通话'
+ b.title=isCompact?'展开并继续对话':'缩到悬浮窗，保持当前通话'
+}
+function installLiveDock(){
+ const bar=modal.querySelector('.bar')
+ bar.insertAdjacentHTML('afterbegin','<img class="liveAvatar" src="brand.webp" alt="">')
+ bar.querySelector('button').setAttribute('aria-label','关闭实时对话')
+ bar.querySelector('h3').insertAdjacentHTML('afterend','<button id="liveDock" data-do="compact"></button>')
+ syncLiveDock()
 }
 function showDuplex(){
  if(phase||plan||liveRoute||activeSight||recording)return notify('请先结束当前任务。')
  freezeObserve()
  if(!profile.realtime){
   dialog('实时对话','<p>可以直接说话、随时打断，也可以一起看一个窗口。请先绑定自己的 AI-HIVE API 密钥，模型权限和蜂蜜用量归你的账号。</p><button class="primary" id="duplexLink">连接 AI-HIVE</button>')
-  $('duplexLink').onclick=duplexSettings;return
+  installLiveDock();$('duplexLink').onclick=duplexSettings;return
  }
  dialog('实时对话',`<section id="sightBox" class="duplexBox">
   <div class="liveScene"><span id="sightClock"></span>
@@ -45,12 +60,15 @@ function showDuplex(){
    <button class="secondary" id="liveMute" hidden>静音</button>
    <button class="primary" id="liveEnd" hidden>结束对话</button>
   </div></section>`)
+ installLiveDock()
  $('liveShare').onclick=()=>windows('duplex')
  $('liveEnd').onclick=()=>stopSight('实时对话已结束。')
  $('liveVoice').onclick=async()=>{
   if(activeSight)return
   $('liveVoice').hidden=$('liveShare').hidden=true
   $('liveEnd').hidden=false
+  $('sightBox').classList.add('onCall')
+  $('liveTip').textContent='仅语音 · 可以随时插话'
   const r=activeSight={ticket:crypto.randomUUID(),duplex:true,audioOnly:true,frames:[],text:'',ready:true,started:performance.now()}
   const current=()=>activeSight===r&&modal.open&&!!$('liveEnd')
   const fail=msg=>{if(activeSight===r)stopSight(msg)}
@@ -60,7 +78,8 @@ function showDuplex(){
    if(!current())return fail('')
    const remaining=180-Math.floor((performance.now()-r.started)/1000)
    if(remaining<=0)return fail('本次对话已结束。')
-   $('sightClock').textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')
+   const time=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')
+   if($('sightClock').textContent!==time)$('sightClock').textContent=time
   },250)
   try{
    const id=await call('armSight',{ticket:r.ticket,mode:'ask',duplex:true,mic:true,audioOnly:true})
@@ -73,7 +92,7 @@ function showDuplex(){
 
 // Playback is explicitly scheduled, so an interruption can cancel even sound
 // that arrived earlier than the speakers could play it.
-function duplexPlayer(ctx,onDrain){
+function duplexPlayer(ctx,onDrain,destination=ctx.destination){
  const nodes=new Set()
  let next=0
  function flush(){
@@ -90,7 +109,7 @@ function duplexPlayer(ctx,onDrain){
    samples[i]=(v<<16>>16)/32768
   }
   const n=ctx.createBufferSource()
-  n.buffer=buf;n.connect(ctx.destination)
+  n.buffer=buf;n.connect(destination)
   n.onended=()=>{n.disconnect();nodes.delete(n);if(!nodes.size)onDrain()}
   nodes.add(n)
   next=Math.max(ctx.currentTime+.015,next)
@@ -107,16 +126,49 @@ function duplexPicture(){
  throw Error('窗口画面过大，请缩小窗口。')
 }
 
+// Coalesce transcript bursts. Audio, stop and barge-in bypass the display queue.
+function liveCaptions(line,current){
+ let frame=0,pending=''
+ function paint(){
+  frame=0
+  if(!current()||line.textContent===pending)return
+  line.textContent=pending
+  line.scrollTop=line.scrollHeight
+ }
+ function cancel(){if(frame)cancelAnimationFrame(frame);frame=0}
+ return {
+  write(value,now=false){
+   pending=value
+   if(now){cancel();paint()}
+   else if(!frame)frame=requestAnimationFrame(paint)
+  },cancel
+ }
+}
 async function startDuplexVoice(r,current,update,fail){
  if(!await call('mic'))throw Error('请在系统设置中允许轻点使用麦克风。')
  if(!current())return
  const stream=await navigator.mediaDevices.getUserMedia({video:false,audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})
- let input,output,source,node,player,streaming=false,speaking=false,answering=false,muted=false,caption='',last=-Infinity,inflight=0
+ let input,output,source,node,player,streaming=false,speaking=false,answering=false,muted=false,caption='',discard=false
  const track=stream.getAudioTracks()[0],line=$('sightLine'),mute=$('liveMute')
+ const {write,cancel}=liveCaptions(line,current)
+ const outbox=audioOutbox(chunk=>call('sendDuplex',{id:r.id,...chunk}),fail)
+ const shot=r.audioOnly?null:onsetFrame(duplexPicture)
+ const cut=document.createElement('button')
+ cut.type='button';cut.className='secondary';cut.id='liveCut'
+ cut.textContent='打断';cut.title='立即停止这次播报，继续听你说话';cut.hidden=true
+ mute.before(cut)
+ cut.onclick=()=>{
+  if(!current())return
+  discard=true;answering=false;player.flush()
+  state('正在听');write('已停止播报，可以继续说。',true)
+ }
+ let released=false,duck
  const release=r.stopVoice=()=>{
+  if(released)return
+  released=true;cancel();shot?.clear();outbox.stop()
   streaming=false;r.receiveDuplex=null
   stream.getTracks().forEach(t=>t.stop())
-  player?.flush()
+  player?.flush();duck?.reset()
   if(node){node.port.onmessage=null;node.port.close();node.disconnect()}
   source?.disconnect()
   for(const ctx of [input,output])ctx?.close().catch(()=>{})
@@ -126,19 +178,26 @@ async function startDuplexVoice(r,current,update,fail){
  track.onended=()=>fail('麦克风已断开，实时对话已停止。')
  const state=value=>{
   if(!current())return
-  r.voiceState=muted?'已静音':value
-  $('duplexWave')?.classList.toggle('active',!muted&&(speaking||player?.playing))
+  if(!player?.playing||muted)duck?.reset()
+  const hideCut=!player?.playing&&!answering
+  if(cut.hidden!==hideCut)cut.hidden=hideCut
+  const label=muted?'麦克风已静音':value
+  const active=!muted&&!!(speaking||player?.playing)
+  if(label===r.voiceState&&active===r.waveActive)return
+  r.voiceState=label;r.waveActive=active
+  $('duplexWave')?.classList.toggle('active',active)
   update()
  }
- const write=value=>{
-  line.textContent=value
-  line.scrollTop=line.scrollHeight
- }
- r.pauseDuplex=()=>{speaking=false;player?.flush()}
+ r.pauseDuplex=()=>{speaking=answering=false;discard=true;outbox.clear();shot?.clear();player?.flush();duck?.reset();cut.hidden=true;state('正在听')}
  state('正在连接 AI-HIVE…')
  input=new AudioContext({sampleRate:16000,latencyHint:'interactive'})
  output=new AudioContext({latencyHint:'interactive'})
- player=duplexPlayer(output,()=>{if(!answering)state('正在听')})
+ const volume=output.createGain()
+ volume.connect(output.destination)
+ duck=localDucking(low=>{
+  volume.gain.setTargetAtTime(low ? .10:1,output.currentTime,low ? .008:.05)
+ })
+ player=duplexPlayer(output,()=>state(answering?'正在回答':'正在听'),volume)
  await Promise.all([input.audioWorklet.addModule('./duplex-mic.js'),input.resume(),output.resume(),call('startDuplex',{id:r.id,task:r.text})])
  if(!current())return
  if(input.sampleRate!==16000||input.state!=='running'||output.state!=='running')throw Error('音频设备未就绪，请检查麦克风和扬声器。')
@@ -147,40 +206,41 @@ async function startDuplexVoice(r,current,update,fail){
  r.receiveDuplex=e=>{
   if(!current()||!streaming||r.paused)return
   try{
+   if(discard&&e.kind!=='listening'&&e.kind!=='reply')return
    switch(e.kind){
     case 'listening':
-     speaking=true;answering=false;player.flush();caption=''
-     state('正在听');write('听到了，请继续…');break
-    case 'thinking':speaking=false;state('正在想');break
+     discard=false;speaking=true;answering=false;player.flush();caption=''
+     state('正在听');write('听到了，请继续…',true);break
+    case 'thinking':speaking=false;shot?.clear();state('正在想');break
     case 'interrupted':player.flush();answering=false;state('正在听');break
-    case 'reply':caption='';answering=true;state('正在回答');break
+    case 'reply':discard=false;caption='';answering=true;state('正在回答');break
     case 'audio':player.play(e.pcm);state('正在回答 · 可打断');break
     case 'text':caption=(caption+e.text).slice(-12000);write(caption);break
-    case 'transcript':caption=e.text;write(caption);break
+    case 'transcript':caption=e.text;write(caption,true);break
     case 'done':answering=false;if(!player.playing)state('正在听');break
    }
   }catch{fail('音频播放异常，实时对话已停止。')}
  }
  if(mute){
-  mute.hidden=false
+  mute.hidden=false;mute.setAttribute('aria-pressed','false')
   mute.onclick=()=>{
-   muted=!muted;track.enabled=!muted
+   muted=!muted;track.enabled=!muted;shot?.clear();outbox.clear()
+   mute.setAttribute('aria-pressed',String(muted))
    mute.textContent=muted?'打开麦克风':'静音'
    state(player.playing?'正在回答':'正在听')
   }
  }
  node.port.onmessage=({data})=>{
   if(!streaming||!current()||!r.ready||r.paused)return
-  if(!r.audioOnly&&(r.track.muted||r.track.readyState!=='live'||performance.now()-r.started-r.lastGood>1500))return
-  if(inflight>=10)return fail('连接积压，已停止共享。')
+  if(!r.audioOnly&&(r.track.muted||r.track.readyState!=='live'||performance.now()-r.started-r.lastGood>1500)){shot.clear();outbox.clear();return}
+
   try{
    const now=performance.now()
-   let jpeg
-   if(speaking&&!muted&&!r.audioOnly&&now-last>=1060){jpeg=duplexPicture();last=now}
+   if(!muted&&player.playing)duck.feed(data)
+   const jpeg=muted?undefined:shot?.sample(now,data,speaking)
    // Muting also suppresses audio blocks already queued in Chromium.
    if(muted)data.fill(0)
-   inflight++
-   call('sendDuplex',{id:r.id,pcm:data,jpeg}).catch(e=>fail(e.message)).finally(()=>inflight--)
+   outbox.push(data,jpeg)
   }catch(e){fail(e.message)}
  }
  source.connect(node);node.connect(input.destination)

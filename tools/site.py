@@ -15,7 +15,7 @@ def link(x):return ('/en' if english else '')+x
 def icon(name):
  d={'arrow':'M5 19 19 5M5 5h14v14','down':'M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5','next':'M3 12h18m-7-7 7 7-7 7','play':'M6 4v16l14-8z','menu':'M4 8h16M4 16h16','retry':'M4 5v6h6M4 11a8 8 0 1 1 2 7','globe':'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18M12 3q-8 9 0 18 8-9 0-18','check':'M4 12l5 5L20 6','plus':'M4 12h16M12 4v16','cli':'M4 6l6 6-6 6m9 0h7','mcp':'M4 15l9-9q5-5 8 1M2 10l7-7q4-3 7 1M8 17l10-10q3-3 4 1t-9 11l2 3','cursor':'M4 3l6 17 3-7 7-3L4 3ZM14 14l6 6'}[name]
  return f'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="{d}"/></svg>'
-def brand():return f'<a class="brand" href="{link("/")}"><img src="/assets/brand.webp" width="32" height="32" alt="">轻点 <b>Qing</b></a>'
+def brand():return f'<a class="brand" href="{link("/")}"><img src="{asset("brand.webp")}" width="32" height="32" alt="">轻点 <b>Qing</b></a>'
 def asset(name):
  return '/assets/'+name+'?v='+sha256((out/'assets'/name).read_bytes()).hexdigest()[:12]
 def page(path,title,desc,content,home=False):
@@ -25,7 +25,7 @@ def page(path,title,desc,content,home=False):
  data={'@context':'https://schema.org','@type':'SoftwareApplication' if home else 'WebPage','name':'轻点 Qing' if home else title,'url':url,'description':desc,'inLanguage':lang}
  if path==paper.ROUTE:
   data.update({'@type':'TechArticle','headline':title,'version':paper.VERSION,'author':{'@type':'Organization','name':'Qing','url':site+'/'},'image':site+'/assets/architecture-'+t('zh','en')+'.svg'})
- if home:data.update(operatingSystem='macOS 14+, Windows x64',applicationCategory='ProductivityApplication',softwareVersion=ver,offers={'@type':'Offer','price':0,'priceCurrency':'CNY'},downloadUrl=gh+'/releases/tag/v'+ver,sameAs=gh,license=gh+'/blob/main/LICENSE')
+ if home:data.update(image=site+'/assets/qing.png',featureList=['Full-duplex voice','Floating window','Selected-window sharing','Computer Use','MCP','CLI'],operatingSystem='macOS 14+, Windows x64',applicationCategory='ProductivityApplication',softwareVersion=ver,offers={'@type':'Offer','price':0,'priceCurrency':'CNY'},downloadUrl=gh+'/releases/tag/v'+ver,sameAs=gh,license=gh+'/blob/main/LICENSE')
  slug=path.rstrip('/').split('/')[-1]
  guide=path!='/guides/' and not home
  art=site+'/assets/'+discover.picture(slug)
@@ -55,9 +55,9 @@ def page(path,title,desc,content,home=False):
 <link rel="alternate" hreflang="zh-CN" href="{site+path}"><link rel="alternate" hreflang="en" href="{site+'/en'+path}"><link rel="alternate" hreflang="x-default" href="{site+path}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta property="og:site_name" content="轻点 Qing"><meta property="og:locale" content="{t('zh_CN','en_US')}"><meta property="og:type" content="{'article' if guide else 'website'}"><meta property="og:title" content="{escape(title)}"><meta property="og:url" content="{url}"><meta property="og:description" content="{escape(desc)}"><meta property="og:image" content="{art}">
-<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/brand.webp"><link rel="stylesheet" href="{asset("qing.css")}">
+<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{asset("brand.webp")}"><link rel="stylesheet" href="{asset("qing.css")}">
 <script type="application/ld+json">{json.dumps(data,ensure_ascii=False)}</script><script defer src="{asset("qing.js")}"></script>{extra}</head>
-<body><header><nav>{brand()}<div id="links"><a href="{link('/')}#demo">{t('使用案例','Use cases')}</a><a href="{link('/')}#system">{t('工作原理','How it works')}</a><a href="{link(paper.ROUTE)}">{t('技术报告','Technical report')}</a><a href="{link('/guides/')}">{t('使用指南','Guides')}</a></div>
+<body><header><nav>{brand()}<div id="links"><a href="{link('/')}#realtime">{t("悬浮对话","Live voice")}</a><a href="{link('/')}#demo">{t('使用案例','Use cases')}</a><a href="{link('/')}#system">{t('工作原理','How it works')}</a><a href="{link(paper.ROUTE)}">{t('技术报告','Technical report')}</a><a href="{link('/guides/')}">{t('使用指南','Guides')}</a></div>
 <div class="end"><a class="lang" href="{other}">{icon('globe')}{t('EN','中文')}</a><a href="{gh}">GitHub {icon('arrow')}</a><a class="dark" href="{link('/')}#download">{t('下载','Download')}</a><button id="menu" aria-controls="links" aria-expanded="false" aria-label="{t('菜单','Menu')}">{icon('menu')}</button></div></nav></header>
 <main>{content}</main><footer><div>{brand()}<a href="{gh}">GitHub {icon('arrow')}</a><a href="{gh}/releases">Releases</a><a href="{link('/guides/')}">{t('教程与免费工具','Guides and tools')}</a><a href="{link('/guides/privacy/')}">{t('隐私说明','Privacy')}</a><a href="{gh}/issues">{t('反馈','Issues')}</a></div>
 <p>{t('轻点由国内团队独立开发，与 OpenAI、Meta、Google、《三角洲行动》无隶属或合作关系。提及的商标归各自权利人所有。','Qing is independently developed in China and unaffiliated with OpenAI, Meta, Google or Delta Force. Trademarks belong to their owners.')}</p><p class="record"><a href="https://infimind.com/" target="_blank" rel="noopener noreferrer">北京极睿科技有限责任公司</a><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备17058102号-7</a></p></footer></body></html>'''
@@ -84,7 +84,7 @@ def originals(group,output=None):
  views=[]
  buttons=[]
  for i,(src,title,dest) in enumerate(frames):
-  eager='fetchpriority="high"' if group=='shop' and i==0 else 'loading="eager"' if i==0 else 'loading="lazy"'
+  eager='loading="lazy" decoding="async" fetchpriority="low"'
   preview=src.replace('.1920x1080.','.600x338.')
   views.append(f'''<figure class="actual" data-view="{i}" {'' if not i else 'hidden'}><button class="expand" aria-label="{t("放大","Enlarge")} {title}">
 <img alt="{title} · {source}" src="{src}" referrerpolicy="no-referrer" {eager}><span>{icon("arrow")}</span></button>
@@ -119,7 +119,7 @@ def cases():
 {line(0,'支付金额','Paid sales')}{line(1,'支付订单','Orders',False)}
 <tr class="source"><th colspan="4">{t("巨量千川　·　广告投放","Qianchuan · Ads")}</th></tr>
 {line(3,'投放消耗','Spend')}{line(4,'投放成交','Ad sales')}{line(5,'投产比','ROAS',False)}</tbody></table>
-<div class="finding"><img width="21" height="21" src="/assets/brand.webp" alt=""><p>{t("千川多花了 400 元，投放成交多了 800 元。投产比从 5.0 降到 4.5，先看哪些计划花得更多、回报更低。","Spend grew by ¥400 and attributed sales by ¥800. ROAS fell from 5.0 to 4.5. Review campaigns where costs outpaced returns.")}</p></div></div>'''
+<div class="finding"><img width="21" height="21" src="{asset("brand.webp")}" alt=""><p>{t("千川多花了 400 元，投放成交多了 800 元。投产比从 5.0 降到 4.5，先看哪些计划花得更多、回报更低。","Spend grew by ¥400 and attributed sales by ¥800. ROAS fell from 5.0 to 4.5. Review campaigns where costs outpaced returns.")}</p></div></div>'''
  shop=f'''<article class="scenario business" id="shop">
 <div class="case-text"><div class="eyebrow">{t("AI 开店　/　经营日报","SHOP REPORT　/　DAILY")}</div>
 <h2>{t("昨天多花的 400 元，<br>带来了多少成交？","What did an extra<br> ¥400 in ads bring in?")}</h2>
@@ -168,29 +168,33 @@ def cases():
 <dialog class="zoom"><button class="close" aria-label="{t("关闭","Close")}">×</button><img alt=""><div class="full-report"></div></dialog></section>'''
 
 def home(feature):
- archs=[('darwin-arm64',t('Apple 芯片','Apple silicon'),'296 MiB'),('darwin-x64','Intel','305 MiB'),('win32-x64','x64','331 MiB')]
+ archs=[('darwin-arm64',t('Apple 芯片','Apple silicon'),'297 MiB'),('darwin-x64','Intel','307 MiB'),('win32-x64','x64','331 MiB')]
  def download(a):return '/downloads/Qing-'+ver+'-'+a+'.zip'
  hero=f'''<div class="hero">
-<a class="qingMascot" href="{link('/guides/personal-agent/')}"><img src="{asset('qing.png')}" width="150" height="150" fetchpriority="high" alt="{t('抱着纸飞机的轻点蓝兔 · 了解个人助手','Qing and a paper plane · Meet your personal agent')}"></a>
+<a class="qingMascot" href="{link('/guides/personal-agent/')}"><img src="{asset('qing.webp')}" width="150" height="150" fetchpriority="high" alt="{t('抱着纸飞机的轻点蓝兔 · 了解个人助手','Qing and a paper plane · Meet your personal agent')}"></a>
 <a class="pill" href="{gh}/releases/tag/v{ver}"><i></i> {t("国产 Skydive　·　开源永久免费","Open source　·　Free forever")}　·　v{ver} {icon("next")}</a>
 <h1>{t('轻轻一点，<br class="mobilebreak">让工作生活<span>轻松一点。</span>','One little click.<wbr> <span>A little more ease.</span>')}</h1>
-<p>{t('想找','Looking for a Chinese alternative to ')}<a href="{link('/guides/skydive/')}">{t('国产 Skydive','Skydive')}</a>{t(' 或 ',' or ')}<a href="{link('/guides/muse/')}">{t('国产 Muse','Muse')}</a>{t('？','? ')}<br class="mobilebreak">{t('轻点是能用中文操作电脑的开源 ','Try Qing, an open-source ')}<a href="{link('/guides/personal-agent/')}">Personal Agent</a>{t('。',' for Mac and Windows.')}</p>
+<p>{t('按下快捷键，轻点就浮在手边。','Bring Qing up over any app.')}<br class="mobilebreak">{t('边看窗口边聊，随时插话。','Talk over a window and interrupt mid-answer.')}</p>
 <div class="actions"><a class="primary" href="#download">{icon("down")}{t("免费下载轻点","Download Qing")}</a><a class="outline" href="{gh}">GitHub {t("源码","source")} {icon("arrow")}</a></div>
 <div class="platforms">{''.join(f'<a href="{download(a)}" download>{"Windows" if "win32" in a else "Mac"} · {l}</a>' for a,l,_ in archs)}</div></div>'''
  methods=[('mcp','MCP',t('接通工具','Connect tools'),t('在「软件与工具」中查看服务提供的能力。接入后，按工具定义传递参数，拿回结构化结果。','Discover what a connected server can do, pass structured arguments and read its output.')),
  ('cli','CLI',t('直接执行命令','Use a command'),t('遇到格式化代码这类有标准做法的任务，可以调用已接入的 Prettier。换一个文件，也能沿用同一套规则。','Format code with a supported tool like Prettier. Apply the same rules to the next file without navigating editor menus.')),
  ('cursor','Computer Use',t('在窗口里操作','Work on screen'),t('软件里只有按钮可点？选定窗口，让轻点标出位置，或授权它点击、输入和滚动。画面变了，先重新核对。','Select a window for guidance or authorize clicks, typing and scrolling. The target is checked again if the view changes.'))]
  live=f"""<section class="duplexFeature" id="realtime">
- <div><div class="kicker">QING　/　{ver}　·　AI-HIVE</div>
- <h2>{t('听到一半，随时插话。','Change course mid-sentence.')}</h2>
- <p>{t('用自己的 AI-HIVE 账号，边看窗口边问。轻点讲到一半，你可以直接改口。只想聊聊，就选「开始语音」，屏幕留给自己。','Connect your AI-HIVE account. Ask about one window and interrupt mid-answer. For voice alone, keep your screen private.')}</p>
- <a href="{link('/guides/realtime/')}">{t('开启全双工语音','Set up full-duplex voice')} {icon('next')}</a></div>
- <div class="voiceStory" aria-label="{t('示例对话','Example conversation')}">
- <span>{t('你　·　帮我说说这一周的销量。','You　·　Walk me through the week.')}</span>
- <span>{t('轻点　·　周一开始，销量逐渐…','Qing　·　Starting on Monday, sales…')}</span>
- <span>{t('你　·　等一下，只看周五。','You　·　Wait, just Friday.')}</span>
- <span>{t('轻点　·　周五卖了 86 件，比周四多 12 件。','Qing　·　86 units on Friday, up 12 from Thursday.')}</span>
- <small>{t('示例数据　·　说话时约每秒取一帧　·　只回答，不操作','Example data · About 1 frame/s during speech · Read-only')}</small>
+ <div class="dock-copy">
+ <div class="kicker">{t('悬浮对话　/　全双工语音','FLOATING VOICE　/　FULL DUPLEX')}</div>
+ <h2>{t('窗口缩小，<br>对话继续。','Less window.<br>Same conversation.')}</h2>
+ <p>{t('正在看报表？选中那个窗口，直接问轻点。听到一半改口，或点「打断」停下播报。回到工作台，对话还在。','Select one report window. Ask a question, interrupt, then return to the workspace on the same call.')}</p>
+ <a href="{link('/guides/realtime/')}">{t('如何启用悬浮通话','Set up floating voice')} {icon('next')}</a></div>
+ <div class="dock-stage">
+ <div class="dock-face" data-state="0">
+ <div class="dock-title"><img width="31" height="31" src="{asset("brand.webp")}" alt=""> <strong>{t('轻点','Qing')}</strong><span>{t('交互演示','Interactive demo')}</span></div>
+ <div class="dock-state"><div class="tone-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+ <div><strong id="dock-label">{t('正在回答','Speaking')}</strong><small>{t('已选窗口 · 本周销量','Selected window · Sales')}</small></div></div>
+ <div role="status" class="dock-caption">{t('这周的销量从周一开始回升。周二…','Sales began to rise on Monday. On Tuesday…')}</div>
+ <div class="dock-choice"><span>{t('试着打断轻点','Try interrupting')}</span><button id="interrupt-demo">{t('打断，问周五','Ask about Friday')}</button></div>
+ </div>
+ <div class="dock-foot">{t('模拟数据 · 网页不使用麦克风，也不读取屏幕','Sample data · No microphone or screen access')}</div>
  </div></section>"""
  account=f'''<section class="account101" id="my-hive"><div class="kicker">AI-HIVE　/　{t('我的账号','YOUR ACCOUNT')}</div>
 <h2>{t('一个账号，从提问到创作。','One account, from question to creation.')}</h2>
@@ -207,7 +211,7 @@ def home(feature):
  examples=[('plus',t('理解资料','Read files'),t('把两份报价的差异，整理成一张表。','Compare two quotes in a table.'),t('在「＋」里添加 PDF、表格或网页，先预览将要发送的内容。让轻点标出价格、交付时间和漏项。','Add a PDF, spreadsheet or URL. Preview what will be sent and ask Qing to flag differences in price, timing and missing terms.')),
  ('tools',t('跨软件协作','Work across apps'),t('算完预算，顺手做好看板和汇报。','Turn a calculation into a dashboard.'),t('试着输入「计算 128 × 36 → WPS 表格 → Chrome 看板 → 飞书草稿」。检查步骤，再授权执行。草稿由你决定何时发送。','Try “计算 128 × 36 → WPS 表格 → Chrome 看板 → 飞书草稿”. Review the plan, then create the spreadsheet, dashboard and draft. You decide when to send.')),
  ('media-compose',t('创作图片与视频','Create media'),t('写下一句话，做成一段镜头。','From a line of text to a video shot.'),t('在对话中切换 AI-HIVE 图片或视频模型。选画幅、时长或参考素材，确认预计蜂蜜消耗后再生成。','Choose an AI-HIVE image or video model. Review the format, reference inputs and estimated credits before generation.'))]
- examplesHTML=f'''<section class="block examples"><div class="kicker">02　/　{t("桌面实景","DESKTOP PREVIEW")}</div><h2>{t("从一个「＋」开始。","Start with the plus button.")}</h2><div class="gallery"><div>{''.join(f'<button data-panel="{i}" aria-pressed="{str(i==0).lower()}"><strong>{k}</strong><span>{h}</span><small>{p}</small></button>' for i,(_,k,h,p) in enumerate(examples))}</div><div class="shots">{''.join(f'<a href="/assets/{f}.png" {"" if i==0 else "hidden"}><img width="2632" height="1898" loading="lazy" alt="Qing · {k}" src="/assets/{f}.png"></a>' for i,(f,k,h,p) in enumerate(examples))}</div></div></section>'''
+ examplesHTML=f'''<section class="block examples"><div class="kicker">02　/　{t("桌面实景","DESKTOP PREVIEW")}</div><h2>{t("从一个「＋」开始。","Start with the plus button.")}</h2><div class="gallery"><div>{''.join(f'<button data-panel="{i}" aria-pressed="{str(i==0).lower()}"><strong>{k}</strong><span>{h}</span><small>{p}</small></button>' for i,(_,k,h,p) in enumerate(examples))}</div><div class="shots">{''.join(f'<a href="/assets/{f}.png" {"" if i==0 else "hidden"}><img width="2632" height="1898" loading="lazy" alt="Qing · {k}" src="/assets/{f}.webp" decoding="async"></a>' for i,(f,k,h,p) in enumerate(examples))}</div></div></section>'''
  rows=[(t("起点","Start"),t("录制操作或配置流程节点","Record steps or configure a workflow"),t("从一句话、一份文件或一个窗口开始","Start with a prompt, file or window")),
  (t("遇到变化","Changes"),t("固定选择器失效时需维护流程","Maintain selectors when a UI changes"),t("重选窗口、核对当前画面，再决定下一步","Recheck the window and decide what comes next")),
  (t("适合谁","Best for"),t("规则稳定、每天大量重复执行的团队","Predictable, high-volume, repetitive tasks"),t("需求经常变，今天就想把事情做完的人","People tackling new and changing tasks"))]
@@ -216,7 +220,7 @@ def home(feature):
 <p>{t('客户端永久免费。用自己的 AI-HIVE 账号连接对话、实时语音、图片和视频，模型权限和蜂蜜用量随账号走。','The app is free. Connect your AI-HIVE account for chat, live voice, images and video. Access and charges follow your account.')}</p>
 <div class="builds">{''.join(f'<a href="{download(a)}" download><strong>{"Windows" if "win32" in a else "macOS 14+"} · {l}</strong><small>ZIP　{size}</small>{icon("down")}</a>' for a,l,size in archs)}</div>
 <div class="more"><a href="{link('/guides/hive-account/')}">{t('绑定我的 AI-HIVE','Connect AI-HIVE')}</a><a href="/downloads/SHA256SUMS.txt">SHA-256</a><a href="{link('/guides/install/')}">{t("安装帮助","Install guide")}</a><a href="{gh}/releases/tag/v{ver}">GitHub Releases ↗</a></div></section>'''
- page('/',t("轻点 Qing｜国产 Skydive、国产 Muse 的开源选择 · Personal Agent","Qing | Open-source personal agent for Mac and Windows"),t("寻找 Skydive 或 Muse 的国产替代方案？轻点 Qing 是独立开发的开源 Personal Agent，支持 Mac 和 Windows。用中文语音提问，使用自己的 AI-HIVE 账号，结合 MCP、CLI 和电脑操作整理资料、分析报表。客户端永久免费，云端模型另计费。","Explore Qing, a Chinese alternative to Skydive and Muse. Combine voice, MCP, CLI and desktop control on Mac and Windows. Free client, separate model fees."),hero+cases()+live+account+system+examplesHTML+rpa+discover.teasers(english,link,icon)+downloads,True)
+ page('/',t("轻点 Qing｜国产 Skydive、国产 Muse · 全双工悬浮语音助手","Qing | Open-source personal agent for Mac and Windows"),t("寻找 Skydive 或 Muse 的国产替代方案？轻点 Qing 是独立开发的开源 Personal Agent，支持 Mac 和 Windows。在悬浮窗里全双工对话、共享选定窗口。使用自己的 AI-HIVE 账号，结合 MCP、CLI 和电脑操作整理资料、分析报表。客户端永久免费，云端模型另计费。","Explore Qing, a Chinese alternative to Skydive and Muse. Use floating full-duplex voice, MCP, CLI and desktop control on Mac and Windows. Free client, separate model fees."),hero+live+cases()+account+system+examplesHTML+rpa+discover.teasers(english,link,icon)+downloads,True)
 if __name__=='__main__':
  samples=discover.build_data()
  import subprocess

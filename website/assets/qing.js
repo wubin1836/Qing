@@ -221,3 +221,16 @@ if($('.manuscript')){
  addEventListener('resize',currentChapter)
  currentChapter()
 }
+
+const demo=$('#interrupt-demo')
+if(demo){
+ const dock=demo.closest('.dock-face')
+ demo.onclick=()=>{
+  const cut=dock.dataset.state==='0'
+  dock.dataset.state=cut?'1':'0'
+  $('#dock-label').textContent=cut?t('已切换到周五','Friday only'):t('正在回答','Speaking')
+  $('.dock-caption').textContent=cut?t('周五卖了 86 件，比周四多 12 件。','86 units on Friday, up 12 from Thursday.'):t('这周的销量从周一开始回升。周二…','Sales began to rise on Monday. On Tuesday…')
+  $('.dock-choice span').textContent=cut?t('你说「只看周五」','You said “Just Friday”'):t('试着打断轻点','Try interrupting')
+  demo.textContent=cut?t('再试一次','Replay'):t('打断，问周五','Ask about Friday')
+ }
+}

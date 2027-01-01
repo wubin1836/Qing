@@ -109,10 +109,13 @@ function compact(enabled){
   if(mac)win.setWindowButtonVisibility(!mini)
   emit('compact',mini)
 }
+let duplexId=null
 let inSetup=false,statusPanel,accessRequested=false
 let repairSetup=mac&&app.isPackaged&&process.argv.includes('--repair-permissions')
 function toggleQuick(){
   if(inSetup){show();return}
+  // Esc stops a call. The quick shortcut moves the same call between surfaces.
+  if(duplexId&&duplexId===sightId){compact(!mini);show();return}
   if(globalShortcut.isRegistered('Escape')){stop();show();emit('stop');return}
   if(win.isVisible()&&mini&&win.isFocused()){win.hide();return}
   compact(true);show();emit('focus')
@@ -144,7 +147,7 @@ function endSight(id){
 function releaseSight(id){
   if(id!==sightId)return
   if(!test&&globalShortcut.isRegistered('Escape'))globalShortcut.unregister('Escape')
-  sightId=null
+  sightId=null;duplexId=null
 }
 async function armSight(q){
   if(q?.duplex){
@@ -153,7 +156,7 @@ async function armSight(q){
   }
   if(sightId||!test&&globalShortcut.isRegistered('Escape'))throw Error('请先停止当前任务。')
   const id=await sight.arm(q)
-  sightId=id
+  sightId=id;duplexId=q?.duplex?id:null
   try{
     if(!test&&!globalShortcut.register('Escape',()=>{endSight(id);emit('sightEnded',{id,reason:'已停止实况。'})}))
       throw Error('Esc 被占用，无法安全开始。')
@@ -440,7 +443,10 @@ async function main(){
   win.webContents.on('render-process-gone',()=>{connectionAPI.cancelBinding();stop(true)})
   win.on('close',e=>{if(!quitting){e.preventDefault();connectionAPI.cancelBinding();stop(true);if(!inSetup)emit('reset');win.hide()}})
   win.on('hide',()=>{endSight();emit('silence')})
-  win.once('ready-to-show',()=>{if(!test)setTimeout(()=>{show();},270)})
+  win.on('minimize',()=>{if(sightId){endSight();emit('silence')}})
+  require('electron').powerMonitor.on('suspend',()=>{endSight();emit('silence')})
+  require('electron').powerMonitor.on('lock-screen',()=>{endSight();emit('silence')})
+  win.once('ready-to-show',()=>{if(!test)show()})
   statusPanel=require('./status.cjs').progressPanel({show,pause:pauseRoute,cancel:()=>{stop();emit('stop')}})
   agent=session({native,folder:test?path.resolve(__dirname,'../build/qa/work'):path.join(app.getPath('home'),'轻点文档'),openPath:file=>shell.openPath(file),external:url=>shell.openExternal(url),getConfig:config,bitmap:u=>nativeImage.createFromDataURL(u).resize({width:96,height:96}).toBitmap(),foreground:()=>{win.hide();if(mac)app.hide()},restore:show,highlight,progress:d=>{if(d.pointer){
     const p=mac?d.pointer:screen.screenToDipPoint(d.pointer)
@@ -478,10 +484,10 @@ async function main(){
   if(test){shortcut=settings.accelerator;require('../tests/electron.cjs')({win,app,api,run,config,transport,dir});return}
   if(!setHotkey(settings.accelerator)&&!setHotkey('CommandOrControl+Shift+Space')&&!setHotkey('CommandOrControl+Shift+J'))setHotkey('CommandOrControl+Shift+K')
   if(mac)app.dock.setIcon(icon)
-  const img=nativeImage.createFromPath(mac?path.join(__dirname,'tray.png'):icon).resize({width:18,height:18})
-  img.setTemplateImage(mac)
-  tray=new Tray(img);tray.setToolTip('轻点 Qing 1.0.1 · 电脑操作')
-  const trayMenu=Menu.buildFromTemplate([{label:'打开轻点 Qing 1.0.1',click:()=>{compact(false);show()}},{label:'快速提问',click:toggleQuick},{label:'停止当前任务',click:()=>{stop();emit('stop');show()}},{type:'separator'},{label:'退出轻点',click:()=>app.quit()}])
+  const img=nativeImage.createFromPath(icon).resize({width:mac?22:32,height:mac?22:32,quality:'best'})
+  img.setTemplateImage(false)
+  tray=new Tray(img);tray.setToolTip('轻点 Qing 1.1.0 · 电脑操作')
+  const trayMenu=Menu.buildFromTemplate([{label:'打开轻点 Qing 1.1.0',click:()=>{compact(false);show()}},{label:'快速提问',click:toggleQuick},{label:'停止当前任务',click:()=>{stop();emit('stop');show()}},{type:'separator'},{label:'退出轻点',click:()=>app.quit()}])
   tray.setContextMenu(trayMenu)
   if(!mac)tray.on('double-click',show)
   Menu.setApplicationMenu(mac?Menu.buildFromTemplate([{label:'轻点',submenu:[{role:'about',label:'关于轻点'},{role:'hide',label:'隐藏轻点'},{role:'quit',label:'退出轻点'}]},{label:'编辑',submenu:['undo','redo','cut','copy','paste','selectAll'].map(role=>({role}))},{role:'windowMenu',label:'窗口'}]):null)

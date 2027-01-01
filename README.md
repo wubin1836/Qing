@@ -20,7 +20,13 @@
 
 [![轻点 0.9 的对话、附件与工具菜单，内容为演示数据](website/assets/plus.png)](https://dive.infimind.com/?utm_source=github#demo)
 
-## 1.0.1 · 只绑定自己的 AI-HIVE 账号
+## 1.1.0 · 窗口缩小，对话继续
+
+按 **⌘ ⇧ 空格** 或 **Ctrl + Shift + 空格** 打开悬浮窗，点「实时对话」。边看一张报表边提问，想改口就直接说。点「打断」可以立即停止当前播报，再按快捷键展开工作台，继续同一通电话。
+
+[体验悬浮窗演示](https://dive.infimind.com/#realtime) · [快捷键、测试与限制](docs/realtime-110.md)
+
+## 绑定自己的 AI-HIVE 账号
 
 [创建 API 密钥](https://ai-hive.cn/platform/keys) · [连接指南](https://dive.infimind.com/guides/hive-account/) · [查看源码](app/connections.cjs)
 
@@ -40,17 +46,17 @@
 2. 在输入框旁点「实时对话 → 开始语音」。纯语音不读取窗口或草稿。也可以选「一起看窗口」，核对问题与预览后确认。按 Esc 随时结束。
 3. 每次最长 3 分钟。全双工语音通过 AI-HIVE 调用 `qwen3.8-omni-flash-realtime`。共享时，说话期间约每秒发送一张所选窗口画面，快速变化的细节可能遗漏。只回答，不执行操作。模型消耗记入当前 AI-HIVE 账号。
 
-[操作指南](https://dive.infimind.com/guides/realtime/) · [验收记录和限制](docs/realtime-101.md)
+[操作指南](https://dive.infimind.com/guides/realtime/) · [验收记录和限制](docs/realtime-110.md)
 
-## 直接下载 1.0.1
+## 直接下载 1.1.0
 
 | 你的电脑 | 安装包 | 获取方式 |
 | --- | --- | --- |
-| Mac · Apple 芯片 M 系列 | 296 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v1.0.1/Qing-1.0.1-darwin-arm64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-1.0.1-darwin-arm64.zip) |
-| Mac · Intel | 305 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v1.0.1/Qing-1.0.1-darwin-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-1.0.1-darwin-x64.zip) |
-| Windows · x64 | 331 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v1.0.1/Qing-1.0.1-win32-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-1.0.1-win32-x64.zip) |
+| Mac · Apple 芯片 M 系列 | 297 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v1.1.0/Qing-1.1.0-darwin-arm64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-1.1.0-darwin-arm64.zip) |
+| Mac · Intel | 307 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v1.1.0/Qing-1.1.0-darwin-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-1.1.0-darwin-x64.zip) |
+| Windows · x64 | 331 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v1.1.0/Qing-1.1.0-win32-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-1.1.0-win32-x64.zip) |
 
-解压前比对 [SHA-256](https://github.com/wubin1836/Qing/releases/download/v1.0.1/SHA256SUMS.txt)。试用构建，Mac 尚未公证，Windows 尚未签名。Mac 请将应用移入「应用程序」，Windows 请完整解压后运行 Qing.exe。遇到系统拦截先核实来源，保留系统安全防护。[安装帮助](https://dive.infimind.com/guides/install/)
+解压前比对 [SHA-256](https://github.com/wubin1836/Qing/releases/download/v1.1.0/SHA256SUMS.txt)。试用构建，Mac 尚未公证，Windows 尚未签名。Mac 请将应用移入「应用程序」，Windows 请完整解压后运行 Qing.exe。遇到系统拦截先核实来源，保留系统安全防护。[安装帮助](https://dive.infimind.com/guides/install/)
 
 ## 教程与免费工具
 
@@ -83,7 +89,7 @@
 
 [![图 1　轻点从授权到结果验证的执行流程](website/assets/architecture-zh.svg)](docs/architecture.md)
 
-**验证范围**　1.0.1 通过了 318 项本地自动测试。Apple 芯片 Mac 和 Windows x64 的安装包分别通过 22 项与 24 项检查。下面的故障注入实验来自 0.9.0。3,200 次模拟请求中注入了 64 次故障，冷却期重复请求被拦截 64 次。[实验方法与限制](https://dive.infimind.com/guides/architecture/#sec-08)说明了模拟测试、平台发布检查和实际使用反馈的区别。
+**验证范围**　1.1.0 通过了 327 项本地自动测试。Apple 芯片 Mac 和 Windows x64 的安装包分别通过 22 项与 24 项检查。下面的故障注入实验来自 0.9.0。3,200 次模拟请求中注入了 64 次故障，冷却期重复请求被拦截 64 次。[实验方法与限制](https://dive.infimind.com/guides/architecture/#sec-08)说明了模拟测试、平台发布检查和实际使用反馈的区别。
 
 ## 一条任务，怎么做？
 
@@ -118,6 +124,7 @@ git clone https://github.com/wubin1836/Qing.git
 cd Qing
 node --test --test-concurrency=3 tests/*.test.cjs
 python3 -m unittest discover -s analytics
+npm ci --prefix tools --ignore-scripts
 python3 tools/vendor.py
 bash tools/native.sh
 node tools/start.cjs
@@ -130,7 +137,7 @@ python3 tools/package.py --zip darwin-x64 darwin-arm64 win32-x64
 python3 tools/verify.py
 ```
 
-输出在 `dist-101/`。构建脚本下载并校验 Electron、离线语音和 npm 依赖。Mac 使用本地临时签名。可查看[读取器构建源码](build/readers/fresh/)与[目录生成逻辑](tools/catalog070.py)，后者用于维护目录，依赖另行采集的上游快照，日常构建不需运行。
+输出在 `dist-110/`。构建脚本下载并校验 Electron、离线语音和 npm 依赖。Mac 使用本地临时签名。可查看[读取器构建源码](build/readers/fresh/)与[目录生成逻辑](tools/catalog070.py)，后者用于维护目录，依赖另行采集的上游快照，日常构建不需运行。
 
 [官网源码](website/)可用 `python3 tools/site.py` 生成，下载文件单独提供。[统计后台](analytics/)只分析官网日志和公开的 GitHub 下载数，部署须单独保护。桌面端不需要连接此后台。
 

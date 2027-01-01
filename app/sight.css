@@ -36,7 +36,7 @@ dialog:has(#sightBox){width:min(740px,90vw);max-height:94vh;border-radius:23px}
 
 #desk .tools #liveStart{display:inline-flex;align-items:center;gap:6px;border:0;color:#2154b8;background:#edf4ff;border-radius:20px;padding:0 10px;height:30px;white-space:nowrap;font-size:13px;font-weight:520}
 #desk .tools #liveStart:hover{background:#dfeaff}
-#desk .inArt .tools #liveStart,body.compact #desk .tools #liveStart{display:none}
+#desk .inArt .tools #liveStart{display:none}
 @media(max-width:1040px){#liveStart span{display:none}#desk .tools #liveStart{padding:0 7px}}
 #duplexPrefs .field{margin:14px 0 8px}
 #duplexStatus{margin:10px 0 0}

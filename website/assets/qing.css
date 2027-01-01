@@ -226,3 +226,34 @@ br.mobilebreak{display:none}@media(max-width:710px){br.mobilebreak{display:block
 .voiceStory span:nth-child(odd){align-self:flex-end;color:white;background:#224fc5;border-radius:18px 18px 4px}
 .voiceStory small{font-size:12px;line-height:1.65;color:#54647c;margin-top:6px;align-self:center}
 @media(max-width:820px){.duplexFeature{grid-template-columns:1fr;gap:28px;margin-top:48px}.voiceStory span{font-size:13px;padding:9px 12px}.duplexFeature p{font-size:15px}}
+
+/* Live conversation preview. The page never requests a media device. */
+.hero .qingMascot{width:126px;height:126px;margin-bottom:0}
+header .brand img{width:37px;height:37px;object-fit:contain;box-shadow:none}
+#realtime{margin:7px auto 60px;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);align-items:center;gap:6%;padding:clamp(26px,3.4vw,48px);position:relative;isolation:isolate;border:1px solid #dbe7fc;border-radius:32px;background:radial-gradient(ellipse at 80% 0%,#d0e4ff,transparent 60%),linear-gradient(120deg,#f6faff,#eaf2ff 58%,#e6e6ff);overflow:hidden}
+#realtime:before,#realtime:after{content:'';pointer-events:none;position:absolute;z-index:-1;width:100%;height:125%;border:1px solid #fff9;transform:rotate(-28deg);border-radius:50%;right:-27%;bottom:-63%;box-shadow:0 0 60px #fff7}
+#realtime:after{bottom:-69%;right:-29%;box-shadow:0 0 75px #cad9ff88}
+#realtime .kicker{text-align:left;letter-spacing:.09em;font-size:12px;color:#215eda}
+#realtime h2{margin:13px 0;text-align:left;font-size:clamp(30px,3vw,44px);font-weight:650;line-height:1.22;color:#112950}
+#realtime p{font-size:15px;line-height:1.72;margin-bottom:14px;text-align:left;text-wrap:pretty}
+.dock-face{background:linear-gradient(135deg,#f7faff,#fff 65%,#f6f9ff);border-radius:21px;padding:14px 19px 17px;color:#112444;box-shadow:0 16px 36px #20448416,0 3px 6px #192f6508;border:1px solid #fffd;text-align:left}
+.dock-title,.dock-state,.dock-choice{display:flex;align-items:center;gap:9px}
+.dock-title strong{font-size:15px}.dock-title span{margin-left:auto;font-size:12px;background:#e6f0ff;border-radius:20px;color:#2653a8;padding:5px 10px}
+.dock-state{margin:11px 0 13px;gap:13px}.dock-state small{display:block;color:#586882;margin-top:3px;font-size:12px}
+.tone-bars{display:flex;align-items:center;justify-content:center;gap:3px;background:linear-gradient(145deg,#539cfe,#164cce);width:46px;height:46px;border-radius:50%;box-shadow:0 5px 14px #2354bd25;flex-shrink:0}
+.tone-bars i{border-radius:4px;height:11px;width:2.4px;background:white}
+.tone-bars i:nth-child(even){height:19px;animation-delay:-.4s}.tone-bars i:nth-child(3){height:27px;animation-delay:-.2s}
+.dock-caption{background:#edf4ff;color:#15315e;padding:11px 13px;border-radius:12px;font-size:15px;line-height:1.62;min-height:70px;text-wrap:pretty}
+.dock-choice{justify-content:space-between;margin-top:13px;font-size:13px;color:#647491}
+.dock-choice button{font:inherit;font-weight:570;color:white;background:#155ae3;padding:10px 16px;border:0;border-radius:24px;cursor:pointer;white-space:nowrap}
+.dock-choice button:hover{background:#0e43b3}
+.dock-foot{font-size:12px;color:#425980;text-align:center;margin:14px auto 0}
+[data-state="1"] .tone-bars{background:#177862}
+[data-state="1"] .dock-choice button{color:#1857c6;background:#eaf1ff}
+@media(prefers-reduced-motion:no-preference){
+ .tone-bars i{animation:voicePulse .53s alternate infinite ease-in-out}
+ @keyframes voicePulse{0%{transform:scaleY(.5)}100%{transform:scaleY(1.17)}}
+ [data-state="1"] .tone-bars i{animation:none}
+}
+@media(max-width:870px){#realtime{grid-template-columns:1fr;gap:20px;padding:26px;max-width:615px;margin-bottom:36px}#realtime h2 br{display:none}#realtime h2{font-size:28px}html[lang=en] #realtime h2 br{display:block}}
+@media(max-width:540px){.hero .qingMascot{width:109px;height:109px}#realtime{padding:22px 16px;border-radius:24px}.dock-copy{padding:0 3px}#realtime h2{font-size:25px}#realtime p{font-size:14px}.dock-face{padding:12px 14px}.dock-choice{font-size:12px;flex-wrap:wrap}.dock-choice button{padding:9px 12px}.dock-caption{font-size:14px}.dock-foot{font-size:11px}}

@@ -175,12 +175,12 @@ function settings(){
  <p id="bindTip" role="status" class="muted">测试不会切换工作台的连接。点击「绑定并连接」后，密钥将由系统加密保存。</p></div>
  <div class="box" id="duplexPrefs"></div>
  <div class="box"><div class="between"><h3>我的记忆</h3>${btn('memory','管理记忆','history','secondary')}</div><small>本机按账户保存称呼、工作、个人偏好和操作摘要。可查看、修改、压缩或清空。</small></div><div class="box"><h3>通用</h3>
- <div class="setting between"><div>悬浮窗快捷键<small>在其他应用里也能呼出输入框</small></div><select id="hotkey">${['CommandOrControl+Shift+Space','CommandOrControl+Shift+J','CommandOrControl+Shift+K','Alt+Space'].map(k=>`<option value="${k}" ${k===profile.accelerator?'selected':''}>${short(k)}</option>`).join('')}</select></div>
+ <div class="setting between"><div>悬浮窗快捷键<small>通话中切换悬浮窗和工作台，按 Esc 结束通话</small></div><select id="hotkey">${['CommandOrControl+Shift+Space','CommandOrControl+Shift+J','CommandOrControl+Shift+K','Alt+Space'].map(k=>`<option value="${k}" ${k===profile.accelerator?'selected':''}>${short(k)}</option>`).join('')}</select></div>
  <label class="setting between"><div>保存对话历史<small>打开后在本机加密存储，关闭会清除磁盘中的历史</small></div><input type="checkbox" id="remember" ${profile.remember?'checked':''}></label>
  <label class="setting between"><div>朗读回答<small>只使用设备上的中文语音，按 Esc 停止</small></div><input id="voiceReply" type="checkbox" ${profile.voiceReply?'checked':''}></label></div>
  <div class="box"><div class="between"><h3>隐私与权限</h3>${btn('welcome','权限向导','shield-check','secondary')}</div><p class="muted" style="margin:9px 0">轻点仅在你主动选择、刷新或确认操作后读取指定窗口。普通语音输入在本机转写。实时对话和实况语音经你确认后发给 AI-HIVE。</p>
  ${profile.mac?['screen','access','mic'].map((k,i)=>`<div class="setting between"><div>${['屏幕录制','辅助功能','麦克风'][i]}<small>${['选择窗口时使用','确认点击、滚动或输入时使用','点麦克风后开始录音'][i]}</small></div>${btn('open','系统设置','external-link','secondary',k)}</div>`).join(''):'<div class="notice">支持普通权限的主窗口。部分受保护应用或管理员窗口无法读取。</div>'}
- </div><div class="box"><h3>近 30 天的运行情况</h3><p id="operationStats" class="muted">正在读取本机统计…</p><small>统计这台电脑的对话、操作、转写、读网页、创作核价与提交请求。失败含网络、余额和输入错误。取消不计入成功率。仅在本机保存每日计数。</small></div><div class="between muted">轻点 Qing · 1.0.1 ${btn('help','查看使用指南','circle-help','link')}</div>`
+ </div><div class="box"><h3>近 30 天的运行情况</h3><p id="operationStats" class="muted">正在读取本机统计…</p><small>统计这台电脑的对话、操作、转写、读网页、创作核价与提交请求。失败含网络、余额和输入错误。取消不计入成功率。仅在本机保存每日计数。</small></div><div class="between muted">轻点 Qing · 1.1.0 ${btn('help','查看使用指南','circle-help','link')}</div>`
  renderDuplexPrefs()
  const stats=$('operationStats')
  call('operationStats').then(v=>{
@@ -246,6 +246,7 @@ function frame(s,target,zoom=false){
  return `<div class="frame ${zoom?'zoom':''}"><img src="${s.screen.url}" alt="本机窗口预览">${target?(target.marks||[target]).map((p,i)=>`<mark style="left:${p.x*100}%;top:${p.y*100}%">${target.marks?i+1:''}</mark>`).join(''):''}</div>`
 }
 async function windows(forSight=false){
+ const returnMini=forSight==='duplex'&&isCompact
  if(isCompact)await call('compact',false)
  if(phase)return
  dialog(forSight?'选择实况窗口':'选择一个窗口','<p>正在本机读取窗口列表…</p>')
@@ -254,9 +255,10 @@ async function windows(forSight=false){
   const list=await call('list')
   if(!modal.open||request!==modal.firstElementChild)return
   dialog('选择一个窗口',`<p>仅预览选定窗口。${forSight?'开始前可核对语音和画面的接收方。':'云端请求会发送'+(profile.provider==='api'?'窗口截图':'提取的文字')+'。'}</p><input id="windowSearch" class="searchApps" placeholder="搜索应用或窗口标题" aria-label="搜索应用或窗口标题">${list.map(w=>`<button data-do="${forSight==='duplex'?'chooseDuplex':forSight?'chooseSight':'choose'}" data-id="${H(w.id)}" class="window"><i class="badge">${icon('app-window')}</i><span class="clamp">${H(w.name)}<small>${H(w.app)}</small></span>${icon('chevron-right')}</button>`).join('')||'<div class="notice">没找到可用窗口。请先打开目标应用，取消最小化并检查录屏权限。</div>'}${btn(forSight==='duplex'?'duplexWindows':forSight?'sight':'windows','刷新列表','refresh-cw','link')}`)
+  if(returnMini)for(const b of modal.querySelectorAll('[data-do="chooseDuplex"]'))b.dataset.returnMini='1'
  }catch(e){if(!modal.open||request!==modal.firstElementChild)return;dialog('暂时无法选择窗口',`<p>${H(e.message)}</p>${btn('welcome','权限向导','shield-check','primary')}`)}
 }
-async function choose(id,forSight=false){
+async function choose(id,forSight=false,returnMini=false){
  if(phase)return
  endObserve();closeRoute()
  const seq=++sequence, prior=attached?.frameId
@@ -266,7 +268,7 @@ async function choose(id,forSight=false){
  try{
   const a=await call(id?'choose':'refresh',id||prior)
   if(seq!==sequence)return
-  attached=a;sync();if(forSight){phase='';showSight(forSight==='duplex')}else preview()
+  attached=a;sync();if(forSight){phase='';showSight(forSight==='duplex',returnMini)}else preview()
  }catch(e){
   if(seq!==sequence)return
   call('reset').catch(()=>{})
