@@ -1,6 +1,7 @@
 https://dive.infimind.com/guides/architecture/
 https://dive.infimind.com/
 https://dive.infimind.com/guides/install/
+https://dive.infimind.com/guides/hive-account/
 https://dive.infimind.com/guides/mac-permissions/
 https://dive.infimind.com/guides/windows-desktop/
 https://dive.infimind.com/guides/workbench/
@@ -46,6 +47,7 @@ https://dive.infimind.com/guides/
 https://dive.infimind.com/en/guides/architecture/
 https://dive.infimind.com/en/
 https://dive.infimind.com/en/guides/install/
+https://dive.infimind.com/en/guides/hive-account/
 https://dive.infimind.com/en/guides/mac-permissions/
 https://dive.infimind.com/en/guides/windows-desktop/
 https://dive.infimind.com/en/guides/workbench/

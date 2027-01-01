@@ -255,13 +255,13 @@ Cloud personalization is off by default. Avoid saving secrets. Clearing memory d
 guide('mcp-server',"""
 MCP Server 如何接入、发现工具并排查授权？
 打开「软件与工具」时看到服务名称，怎样判断它能否调用？检查本机安装、账户授权、工具发现与参数定义四个环节。
-先确认发布方和本机运行要求。轻点 0.9 的工具桥通过本机标准输入输出建立 MCP 会话。仅有远程网址时，先核实能否在当前客户端接入。
+先确认发布方和本机运行要求。轻点的工具桥通过本机标准输入输出建立 MCP 会话。仅有远程网址时，先核实能否在当前客户端接入。
 在目录检查状态。若显示「待授权」，完成所需绑定再读取列表。发现工具后查看描述和必填参数，先选一个只读查询，用测试数据预览返回字段。
 服务更新后若工具定义变化，重新选择工具并确认参数。发现工具只代表拿到定义。实际请求是否成功，以返回值或明确错误为准。
 ""","""
 Connect an MCP server and diagnose missing tools
 Check installation, authorization, discovery and parameter definitions before relying on a service entry.
-Verify the publisher and runtime. Qing 0.9 uses local standard input and output for MCP sessions. Check compatibility before relying on a remote URL.
+Verify the publisher and runtime. Qing uses local standard input and output for MCP sessions. Check compatibility before relying on a remote URL.
 Complete any required account binding and refresh discovery. Inspect required fields and use a read-only sample query first.
 Reselect a tool if its definition changes after a service update. Discovery establishes the schema. The returned receipt establishes whether an invocation ran.
 """)
@@ -277,7 +277,7 @@ Formatting JSON and inspecting media have explicit inputs and outputs. A support
 Search for Prettier in Software and Tools and check its local status. Try a small JSON example without secrets and review the identified command.
 Compare indentation, quotes and field values. Formatting should preserve the values. Check version and installation if no adapter matches.
 Catalog entries identify possible integrations. Qing calls supported command arguments. Choose a separate window for visual inspection when needed.
-""",'格式化 JSON {"product":"Qing","version":"0.9.0"}','act')
+""",'格式化 JSON {"product":"Qing","version":"1.0.1"}','act')
 guide('chatgpt-desktop',"""
 ChatGPT 能操作电脑吗？如何试用开源桌面助手
 如果你想让 AI 看懂当前窗口、找到按钮并操作软件，先分清文字问答、屏幕指引和获准执行。这里用独立开源的轻点演示这三个步骤。
@@ -363,15 +363,15 @@ DeepSeek documents image understanding. Test audio, video and file formats on th
 ""","按先后顺序查看我提供的两张界面图，只说最后一张里暂存草稿的位置。如果看不清就说不确定，不操作电脑。")
 
 guide('realtime',"""
-轻点 0.99 实时对话怎么用？全双工语音、插话和共享窗口
+轻点 1.0.1 怎样用 AI-HIVE 开启全双工语音和窗口共享？
 在电脑上讨论一张图时，你可以在轻点说话时改口。比如「先讲销量趋势」，听到一半打断它说「等一下，只看周五」。下面用一个小实验体验类似 Skydive 的语音交互。
-打开「偏好设置 → 实时对话」，填入阿里云百炼北京区业务空间的 API Host 和自己的 API Key，点「验证并绑定」。Mac 首次保存或升级后可能需要本人确认钥匙串访问。模型为 qwen3.8-omni-flash-realtime。确认业务空间有模型调用权限，费用按百炼规则计算。其他功能继续使用 AI-HIVE。
+在偏好设置选择 API，绑定自己在 AI-HIVE 创建的密钥，再点「测试实时连接」。已有 API 连接可以直接测试。轻点单独验证千问实时模型，测试期间不打开麦克风或窗口。使用实时语音会消耗当前账号的蜂蜜。
 在输入框旁点「实时对话 → 开始语音」，让轻点从一数到一百。它开口后说「停，只说 2947」。确认原来的声音停下、新回答接上。纯语音不需要录屏权限。建议戴耳机，避免扬声器回声触发误打断。
-需要看图时选择「一起看窗口」，选一个窗口并核对预览和问题。百炼接收麦克风语音，检测到开口后每秒约接收一张所选窗口画面。快速动画可能漏帧。实时对话只回答，不执行任务，每次最长 3 分钟。按 Esc 结束。
+需要看图时选择「一起看窗口」，选一个窗口并核对预览和问题。AI-HIVE 接收麦克风语音，检测到开口后每秒约接收一张所选窗口画面。快速动画可能漏帧。实时对话只回答，不执行任务，每次最长 3 分钟。按 Esc 结束。
 ""","""
-How to use full-duplex voice and share a window in Qing 0.99
+How to use full-duplex voice and share a window in Qing 1.0.1 with AI-HIVE
 Ask about a chart. While Qing describes the whole week, interrupt with “Just Friday, please.” Try the following test for a Skydive-style conversation on your desktop.
-In Preferences (偏好设置) open Realtime (实时对话). Enter the API Host and your API Key for a Beijing workspace in Alibaba Cloud Model Studio. On Mac, confirm Keychain access when prompted. Verify access to qwen3.8-omni-flash-realtime. Provider fees apply. Other cloud requests still use AI-HIVE.
+Bind your own AI-HIVE API key in Preferences (偏好设置). Choose 测试实时连接 to verify this account’s realtime model without opening your microphone or a window. Voice sessions use your account’s credits.
 Choose 开始语音 and ask Qing to count to 100. Interrupt with “Stop, just say 2947.” Check that playback stops and the answer changes. Voice alone requires no screen access. Headphones help reduce echo.
 For visual questions choose 一起看窗口, select one window and review the preview and prompt. The service receives microphone audio and about one frame per second during speech. Fast changes can be missed. Sessions are read-only and last up to three minutes. Press Esc to end.
 ""","从一数到一百，每个数字慢慢读。")

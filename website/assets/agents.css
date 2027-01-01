@@ -16,3 +16,14 @@
 .hero p a{font-weight:550;color:#30476e;white-space:nowrap}
 .hero p a:hover,.agentLinks a:hover{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:680px){.agentLinks a{font-size:14px}.agentLinks{gap:7px}}
+.account101{width:min(91%,1100px);margin:88px auto 110px;padding:clamp(22px,4vw,50px);border:1px solid #dce6f7;border-radius:32px;background:linear-gradient(140deg,#f3f8ff,#fafcff 65%,#eef4ff);text-align:left}
+.account101 h2{font-size:clamp(28px,3.3vw,42px);letter-spacing:-.04em;line-height:1.24;margin:14px 0 12px;text-wrap:balance}
+.account101>p,.hiveModes span{color:#536581;font-size:16px;line-height:1.75}
+.hiveModes{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:36px 0 28px}
+.hiveModes article{border-top:1px solid #d7e0ef;padding-top:20px}
+.hiveModes b{font:600 13px ui-monospace,monospace;color:#2a5bd9}
+.hiveModes h3{font-size:19px;line-height:1.5;margin:8px 0 0}
+.hiveModes p{font-size:14px;color:#244a95;margin:3px 0 10px;font-weight:550}
+.hiveLinks{display:flex;flex-wrap:wrap;gap:12px 26px;color:#2151ce;font-size:15px;font-weight:600}
+.hiveLinks a:hover{text-decoration:underline}
+@media(max-width:760px){.account101{margin:44px auto 65px;border-radius:24px}.hiveModes{grid-template-columns:1fr;gap:18px;margin:22px 0}.hiveModes article{padding-top:14px}.hiveModes b{float:right}.hiveModes h3{margin-top:0}.account101>p,.hiveModes span{font-size:15px}}

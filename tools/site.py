@@ -181,9 +181,9 @@ def home(feature):
  ('cli','CLI',t('直接执行命令','Use a command'),t('遇到格式化代码这类有标准做法的任务，可以调用已接入的 Prettier。换一个文件，也能沿用同一套规则。','Format code with a supported tool like Prettier. Apply the same rules to the next file without navigating editor menus.')),
  ('cursor','Computer Use',t('在窗口里操作','Work on screen'),t('软件里只有按钮可点？选定窗口，让轻点标出位置，或授权它点击、输入和滚动。画面变了，先重新核对。','Select a window for guidance or authorize clicks, typing and scrolling. The target is checked again if the view changes.'))]
  live=f"""<section class="duplexFeature" id="realtime">
- <div><div class="kicker">QING　/　0.99</div>
+ <div><div class="kicker">QING　/　{ver}　·　AI-HIVE</div>
  <h2>{t('听到一半，随时插话。','Change course mid-sentence.')}</h2>
- <p>{t('点「实时对话」，可以只聊语音，也可以一起看一个窗口。你一开口，轻点就会停下，听你说完再回答。','Choose voice alone or share one window. Interrupt Qing while it speaks and it will listen for your next question.')}</p>
+ <p>{t('用自己的 AI-HIVE 账号，边看窗口边问。轻点讲到一半，你可以直接改口。只想聊聊，就选「开始语音」，屏幕留给自己。','Connect your AI-HIVE account. Ask about one window and interrupt mid-answer. For voice alone, keep your screen private.')}</p>
  <a href="{link('/guides/realtime/')}">{t('开启全双工语音','Set up full-duplex voice')} {icon('next')}</a></div>
  <div class="voiceStory" aria-label="{t('示例对话','Example conversation')}">
  <span>{t('你　·　帮我说说这一周的销量。','You　·　Walk me through the week.')}</span>
@@ -192,6 +192,14 @@ def home(feature):
  <span>{t('轻点　·　周五卖了 86 件，比周四多 12 件。','Qing　·　86 units on Friday, up 12 from Thursday.')}</span>
  <small>{t('示例数据　·　说话时约每秒取一帧　·　只回答，不操作','Example data · About 1 frame/s during speech · Read-only')}</small>
  </div></section>"""
+ account=f'''<section class="account101" id="my-hive"><div class="kicker">AI-HIVE　/　{t('我的账号','YOUR ACCOUNT')}</div>
+<h2>{t('一个账号，从提问到创作。','One account, from question to creation.')}</h2>
+<p>{t('绑定自己的 AI-HIVE API 密钥，轻点按你的模型权限工作。','Use your own AI-HIVE API key. Qing follows your account permissions.')}</p>
+<div class="hiveModes">
+<article><b>01</b><h3>{t('问资料，操作电脑','Ask and act')}</h3><p>GPT-6.3 Astra</p><span>{t('读附件、看选定窗口，经授权再操作。','Read files and act on a selected window with your permission.')}</span></article>
+<article><b>02</b><h3>{t('开口问，随时打断','Talk and interrupt')}</h3><p>Qwen Omni Realtime</p><span>{t('全双工语音，可选共享窗口。只回答，不执行操作。','Full-duplex voice with optional window sharing. Read-only.')}</span></article>
+<article><b>03</b><h3>{t('做图片，生成视频','Create images and video')}</h3><p>{t('按账号选择模型','Choose an available model')}</p><span>{t('选尺寸与时长，预览预计蜂蜜用量，再决定是否生成。','Choose size and duration. Review the estimated credits before generating.')}</span></article>
+</div><div class="hiveLinks"><a href="{link('/guides/hive-account/')}">{t('查看绑定步骤','Setup guide')} →</a><a href="https://ai-hive.cn/platform/keys">{t('获取我的 API 密钥','Get an API key')} ↗</a></div></section>'''
  system=f'''<section class="block" id="system"><div class="kicker">01　/　{t("工作原理","HOW IT WORKS")}</div><h2>{t("一件事，三种做法。","Three ways to get one job done.")}</h2>
 <p class="intro">{t('接得上服务，就用 MCP。能用命令做，就走 CLI。剩下需要看界面的步骤，交给软件控制。','Use MCP for services, CLI for repeatable commands and screen control for visual steps.')}</p>
 <div class="methods">{''.join(f'<article><div>{icon(i)} {k}</div><h3>{h}</h3><p>{p}</p></article>' for i,k,h,p in methods)}</div>
@@ -205,10 +213,10 @@ def home(feature):
  (t("适合谁","Best for"),t("规则稳定、每天大量重复执行的团队","Predictable, high-volume, repetitive tasks"),t("需求经常变，今天就想把事情做完的人","People tackling new and changing tasks"))]
  rpa=f'''<section class="block" id="rpa"><div class="kicker">03　/　QING × RPA</div><h2>{t("临时任务，也值得自动化。","Automation for the unexpected.")}</h2><p class="intro">{t("如果只是今天要把一份报价拆成表格，再写一段汇报，你不必先学会搭一条自动化流程。","For a one-off comparison and a first draft, you can skip building a workflow.")}</p><table><thead><tr><th>{t('对比','')}</th><th>{t("传统流程型 RPA","Rule-based RPA")}</th><th>轻点 Qing</th></tr></thead><tbody>{''.join(f'<tr><th>{a}</th><td>{b}</td><td>{c}</td></tr>' for a,b,c in rows)}</tbody></table></section>'''
  downloads=f'''<section class="block get" id="download"><div class="kicker">QING　/　v{ver}</div><h2>{t('在你的电脑上，试试轻点。','Get Qing for your desktop.')}</h2>
-<p>{t('客户端永久免费，源代码持续更新。实时对话需自备百炼密钥，其他云端功能使用 AI-HIVE。模型费用由对应服务商另计。','Free desktop app, open source and actively maintained. Bring your own Model Studio key for realtime voice. Other cloud features use AI-HIVE. Provider fees apply.')}</p>
+<p>{t('客户端永久免费。用自己的 AI-HIVE 账号连接对话、实时语音、图片和视频，模型权限和蜂蜜用量随账号走。','The app is free. Connect your AI-HIVE account for chat, live voice, images and video. Access and charges follow your account.')}</p>
 <div class="builds">{''.join(f'<a href="{download(a)}" download><strong>{"Windows" if "win32" in a else "macOS 14+"} · {l}</strong><small>ZIP　{size}</small>{icon("down")}</a>' for a,l,size in archs)}</div>
-<div class="more"><a href="/downloads/SHA256SUMS.txt">SHA-256</a><a href="{link('/guides/install/')}">{t("安装帮助","Install guide")}</a><a href="{gh}/releases/tag/v{ver}">GitHub Releases ↗</a></div></section>'''
- page('/',t("轻点 Qing｜国产 Skydive、国产 Muse 的开源选择 · Personal Agent","Qing | Open-source personal agent for Mac and Windows"),t("寻找 Skydive 或 Muse 的国产替代方案？轻点 Qing 是独立开发的开源 Personal Agent，支持 Mac 和 Windows。用中文语音提问，结合 MCP、CLI 和电脑操作整理资料、分析报表。客户端永久免费，云端模型另计费。","Explore Qing, a Chinese alternative to Skydive and Muse. Combine voice, MCP, CLI and desktop control on Mac and Windows. Free client, separate model fees."),hero+cases()+live+system+examplesHTML+rpa+discover.teasers(english,link,icon)+downloads,True)
+<div class="more"><a href="{link('/guides/hive-account/')}">{t('绑定我的 AI-HIVE','Connect AI-HIVE')}</a><a href="/downloads/SHA256SUMS.txt">SHA-256</a><a href="{link('/guides/install/')}">{t("安装帮助","Install guide")}</a><a href="{gh}/releases/tag/v{ver}">GitHub Releases ↗</a></div></section>'''
+ page('/',t("轻点 Qing｜国产 Skydive、国产 Muse 的开源选择 · Personal Agent","Qing | Open-source personal agent for Mac and Windows"),t("寻找 Skydive 或 Muse 的国产替代方案？轻点 Qing 是独立开发的开源 Personal Agent，支持 Mac 和 Windows。用中文语音提问，使用自己的 AI-HIVE 账号，结合 MCP、CLI 和电脑操作整理资料、分析报表。客户端永久免费，云端模型另计费。","Explore Qing, a Chinese alternative to Skydive and Muse. Combine voice, MCP, CLI and desktop control on Mac and Windows. Free client, separate model fees."),hero+cases()+live+account+system+examplesHTML+rpa+discover.teasers(english,link,icon)+downloads,True)
 if __name__=='__main__':
  samples=discover.build_data()
  import subprocess
@@ -228,6 +236,7 @@ if __name__=='__main__':
   alternates=''.join(f'<xhtml:link rel="alternate" hreflang="{lang}" href="{href}"/>' for lang,href in [('zh-CN',site+path),('en',site+'/en'+path),('x-default',site+path)])
   revised='2026-12-31' if path in ['/','/guides/','/guides/realtime/','/guides/voice-control/','/guides/privacy/'] else '2026-12-30'
   if path in {discover.route(slug) for slug in agents.PAGES}:revised=agents.REVISED
+  if path in ('/','/guides/',paper.ROUTE) or path in {discover.route(k) for k in ('realtime','hive-account','privacy','skydive','mcp-server','cli-tools','mcp-cli')}:revised='2027-01-01'
   entries.append(f'<url><loc>{url}</loc><lastmod>{revised}</lastmod>{alternates}</url>')
  (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+'\n'.join(entries)+'\n</urlset>\n')
  (out/'urls.txt').write_text('\n'.join(urls)+'\n')

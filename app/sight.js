@@ -19,7 +19,7 @@ function stopSight(reason=''){
 function showSight(direct=false){
  if(phase||plan||liveRoute||activeSight||recording)return notify('请先结束当前任务。')
  const hive=profile.provider==='api'&&profile.connected.api
- if(!hive&&!((direct||mode==='ask')&&profile.realtime))return dialog('连接实况服务','<p>问一问的实时对话可单独连接阿里云百炼。其他实况功能使用 AI-HIVE API。</p>'+btn('settings','偏好设置','key-round','primary'))
+ if(!hive)return dialog('连接实况服务','<p>请绑定自己的 AI-HIVE API 密钥，再开始实时语音或窗口共享。</p>'+btn('settings','偏好设置','key-round','primary'))
  if(!attached)return windows(true)
  if(task.value.length>2000)return notify('实况任务请控制在 2000 字以内。')
  freezeObserve()
@@ -46,11 +46,11 @@ function showSight(direct=false){
  const micOn=()=>duplexOn()||talkOn()||mic.getAttribute('aria-pressed')==='true'
  const loopOn=()=>loop?.getAttribute('aria-pressed')==='true'
  function describe(){
-  $('sightReceiver').textContent=duplexOn()?'阿里云百炼　/　千问 Omni':'AI-HIVE　/　GPT-6.3'
+  $('sightReceiver').textContent=duplexOn()?'AI-HIVE　/　千问 Omni':'AI-HIVE　/　GPT-6.3'
   input.placeholder=duplexOn()?'可选，告诉轻点你希望关注什么。开始后直接说话。':input.dataset.original
   if(duplexOn()){
-   $('sightPrivacy').textContent=profile.realtime?'最长 3 分钟。麦克风原声和上面的问题直连百炼，说话时每秒约发送一张所选窗口画面。可以随时插话，按百炼用量计费。只回答，不操作。':'请先在偏好设置绑定阿里云百炼，其他功能继续使用 AI-HIVE。'
-   go.textContent=profile.realtime?'同意并开始对话':'连接百炼'
+   $('sightPrivacy').textContent='麦克风原声和问题将发往 AI-HIVE，说话时每秒约发送一张所选窗口画面。按你的账号计费，最长 3 分钟。可随时插话，只回答，不操作。'
+   go.textContent='同意并开始对话'
    return
   }
   $('sightPrivacy').textContent=talkOn()?'60 秒内持续听取。每次停顿后自动发送该句原声、选定窗口画面和上轮答复摘要给 AI-HIVE，最多 3 次。再开口会打断回答，已发送的请求仍可能计费。只回答，不操作。':loopOn()?'开启后按变化发送选定窗口的关键画面、问题和上轮答复摘要，最多 3 次，按次计费。只回答，不动电脑。':
@@ -126,7 +126,7 @@ function showSight(direct=false){
   },250)
   const update=()=>{
    if(!current()||r.busy)return
-   if(r.duplex){go.disabled=true;go.textContent=r.paused?'等待画面':r.voiceState||'连接百炼…';return}
+   if(r.duplex){go.disabled=true;go.textContent=r.paused?'等待画面':r.voiceState||'连接 AI-HIVE…';return}
    go.disabled=!r.ready||r.mic&&!r.pcm||r.loop||r.dialogue
    go.textContent=r.paused?'等待新画面':r.dialogue?'正在听 · '+r.sent+' / 3':r.loop?'等待画面变化':r.mic&&!r.pcm?'请说一句话':'发送并分析'
   }

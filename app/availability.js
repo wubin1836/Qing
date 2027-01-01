@@ -57,7 +57,6 @@
  window.updateStatus=render
  window.light.on((name,data)=>{
    if(name==='availability'){revision++;service=data;render()}
-   if(name==='bindWarning')notify('系统加密不可用，本次密钥仅在当前进程有效。')
  })
  window.light.invoke('availability').then(v=>{if(!revision){service=v;render()}}).catch(()=>{})
  bar.addEventListener('click',async e=>{

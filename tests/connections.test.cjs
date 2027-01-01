@@ -154,3 +154,14 @@ test('Cancelling a preview requires a new check even when pasting the same value
  assert.deepEqual(s.requests.map(r=>r.op),['models','balance','models','balance'])
  assert.equal(s.stops(),1)
 })
+test('A restricted text catalog does not prevent voice and media account binding',async()=>{
+ const s=make({intercept:({op})=>op==='models'?Response.json({data:[]}):null})
+ const r=await s.bind('fixture-voice',true)
+ assert.match(r.warning,/GPT-6.3/)
+ assert.equal((await s.c.config(true)).key,'fixture-voice')
+})
+test('Do not transmit a legacy realtime key to the account verification endpoint',async()=>{
+ const s=make()
+ await assert.rejects(s.bind('sk-'+'ws-not-a-hive-key',true),/AI-HIVE/)
+ assert.deepEqual(s.requests,[]);assert.deepEqual(s.disk,[])
+})

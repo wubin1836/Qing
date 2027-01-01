@@ -2,10 +2,16 @@
 // The renderer can send samples for an approved sight session only. Credentials,
 // destination selection, wire format and server events stay in this process.
 const MODEL='qwen3.8-omni-flash-realtime'
-function endpoint(host){
- if(typeof host!=='string'||!/^((?:llm|ws)-[a-z0-9][a-z0-9-]{2,55}[a-z0-9])\.cn-beijing\.maas\.aliyuncs\.com$/.test(host))
-  throw Error('请填写百炼北京区业务空间的 API Host，不含协议和路径。')
- return 'wss://'+host+'/api-ws/v1/realtime?model='+MODEL
+// The realtime service is separate from the text model catalog. Only a
+// successful session.updated confirms availability for this account.
+const endpoint=()=> 'wss://ai-hive.cn/api/openapi/native/v1/realtime?model='+MODEL
+function failure(e){
+ const code=String(e?.code||e?.type||'').toLowerCase()
+ if(/balance|quota|credit|payment|402/.test(code))return '当前 AI-HIVE 账号蜂蜜不足，请充值后再试。'
+ if(/rate_limit|too_many|429/.test(code))return 'AI-HIVE 实时请求频繁，请稍后再试。'
+ if(/auth|invalid_api_key|401/.test(code))return 'AI-HIVE 密钥已失效，请重新绑定自己的 API 密钥。'
+ if(/permission|access|forbidden|model|403/.test(code))return '当前 AI-HIVE 账号无法使用千问实时模型，请检查模型授权。'
+ return 'AI-HIVE 无法继续本次对话，请检查模型权限、蜂蜜和网络。'
 }
 function configure(task){
  return {type:'session.update',session:{
@@ -15,9 +21,9 @@ function configure(task){
          output:{format:{type:'pcm',sample_rate:24000},voice:'longanlingxin'}}
  }}
 }
-function connect({host,key,task='',signal,onEvent=()=>{},onFail=()=>{},Socket=globalThis.WebSocket,clock=Date.now,timeout=12000}){
- const url=endpoint(host)
- if(typeof key!=='string'||!/^sk-[A-Za-z0-9._-]{10,500}$/.test(key))throw Error('请检查百炼 API Key。')
+function connect({key,task='',signal,onEvent=()=>{},onFail=()=>{},Socket=globalThis.WebSocket,clock=Date.now,timeout=12000}){
+ const url=endpoint()
+ if(typeof key!=='string'||!/^sk[-]api-[A-Za-z0-9._-]{10,500}$/.test(key))throw Error('请检查AI-HIVE API Key。')
  if(typeof task!=='string'||task.length>2000)throw Error('实时对话的问题请控制在 2000 字以内。')
  signal?.throwIfAborted()
  return new Promise((resolve,reject)=>{
@@ -30,7 +36,7 @@ function connect({host,key,task='',signal,onEvent=()=>{},onFail=()=>{},Socket=gl
    if(!ready)reject(Error(reason||'已停止实时对话。'))
    else if(reason)onFail(reason)
   }
-  const lost=()=>close(ready?'百炼实时连接中断，已停止共享。':'百炼连接失败，请核对北京区地址、密钥、模型权限和网络。')
+  const lost=()=>close(ready?'AI-HIVE 实时连接中断，已停止共享。':'AI-HIVE 连接失败，请核对账号、模型权限和网络。')
   let lastIn=clock(),watchdog
   function push({pcm,jpeg}){
    if(ended||!ready||signal?.aborted)throw Error('实时对话已结束。')
@@ -48,15 +54,15 @@ function connect({host,key,task='',signal,onEvent=()=>{},onFail=()=>{},Socket=gl
   function receive(e){
    lastIn=clock()
    if(ended)return
-   if(e.type==='error'||e.type==='session.finished')return close('百炼无法继续本次对话，请检查模型权限、额度和网络。')
+   if(e.type==='error'||e.type==='session.finished')return close(failure(e.error))
    if(e.type==='session.created'&&!configured){
-    if(e.session?.model&&e.session.model!==MODEL)return close('实时模型不匹配，已停止。')
+    if(e.session?.model!==MODEL)return close('实时模型不匹配，已停止。')
     configured=true
     ws.send(JSON.stringify(configure(task)))
     return
    }
    if(e.type==='session.updated'&&configured&&!ready){
-    if(e.session?.model&&e.session.model!==MODEL||e.session?.turn_detection?.type!=='server_vad')return close('百炼未启用实时语音检测。')
+    if(e.session?.model&&e.session.model!==MODEL||e.session?.turn_detection?.type!=='server_vad'||e.session.turn_detection.interrupt_response===false)return close('AI-HIVE 未启用实时语音检测。')
     ready=true;clearTimeout(timer)
     watchdog=setInterval(()=>{
      if(waiting&&clock()-lastIn>18000)close('等待回答超时，已停止实时对话。')
@@ -77,18 +83,21 @@ function connect({host,key,task='',signal,onEvent=()=>{},onFail=()=>{},Socket=gl
    }
    if(!reply||id&&reply!==id)return
    switch(e.type){
+    case 'response.output_audio.delta':
     case 'response.audio.delta':
      if(typeof e.delta!=='string'||e.delta.length>1048576||!/^[a-zA-Z0-9+/]+=*$/.test(e.delta))return lost()
      onEvent({kind:'audio',pcm:e.delta});break
+    case 'response.output_audio_transcript.delta':
     case 'response.audio_transcript.delta':
      if(typeof e.delta==='string')onEvent({kind:'text',text:e.delta.slice(0,4000)});break
+    case 'response.output_audio_transcript.done':
     case 'response.audio_transcript.done':
      if(e.transcript)onEvent({kind:'transcript',text:String(e.transcript).slice(0,12000)});break
     case 'response.done':
      waiting=false;reply=''
      if(e.response?.status==='cancelled')onEvent({kind:'interrupted'})
      else if(e.response?.status==='completed')onEvent({kind:'done'})
-     else close('百炼没有完成回答，已停止共享。')
+     else close('AI-HIVE 没有完成回答，已停止共享。')
    }
   }
   try{
@@ -101,50 +110,40 @@ function connect({host,key,task='',signal,onEvent=()=>{},onFail=()=>{},Socket=gl
    }
    ws.onerror=ws.onclose=lost
    signal?.addEventListener('abort',abort,{once:true})
-   timer=setTimeout(()=>close('百炼连接超时，请检查网络。'),timeout)
+   timer=setTimeout(()=>close('AI-HIVE 连接超时，请检查网络。'),timeout)
   }catch{lost()}
  })
 }
 
-// Keep this device's separate Bailian credential scoped to the active Qing
-// account. Never pass an AI-HIVE credential, memory hint or chat history.
-function binding({settings,vault,write,dial=connect}){
- let pending=false
- const owner=()=>settings.memoryId||'local'
- const current=()=>settings.realtime?.owner===owner()?settings.realtime:null
- function host(){return current()?.host||''}
- async function save(q){
-  if(pending)throw Error('正在测试百炼，请稍候。')
-  const account=owner(),saved=current()
-  pending=true
+// Look up the active API connection for every call. A saved API key from
+// another provider slot is never a fallback, even for a readiness check.
+function binding({config,dial=connect}){
+ let checking
+ async function open({signal,task,onEvent,onFail}){
+  if(config().provider!=='api')throw Error('请先切换到自己的 AI-HIVE API 连接。')
+  const {key,provider}=await config(true)
+  if(signal.aborted)throw Error('实时连接已改变。')
+  if(provider!=='api'||!key)throw Error('请先绑定自己的 AI-HIVE API 密钥。')
+  return dial({key,signal,task,onEvent,onFail})
+ }
+ function cancel(){checking?.abort()}
+ async function check(){
+  if(checking)throw Error('正在验证当前连接，请稍候。')
+  const c=checking=new AbortController()
   try{
-   let next
-   if(!q?.remove){
-    const address=String(q?.host||'').trim()
-    endpoint(address)
-    const supplied=typeof q?.key==='string'?q.key.trim():''
-    if(!supplied&&saved?.host!==address)throw Error('更换业务空间需要重新填写密钥。')
-    const key=supplied||await vault.reveal(saved?.encrypted)
-    const probe=await dial({host:address,key})
-    probe.close()
-    if(!supplied&&account===owner())return host()
-    next={owner:account,host:address,encrypted:await vault.seal(key)}
-   }
-   if(account!==owner())throw Error('账户已切换，未保存更改。')
-   if(!q?.remove||saved){
-    write({...settings,realtime:next})
-    settings.realtime=next
-   }
-   return host()
-  }finally{pending=false}
+   const link=await open({signal:c.signal})
+   link.close()
+   if(c.signal.aborted)throw Error('连接已改变，请重新测试。')
+   return true
+  }finally{checking=null}
  }
- async function open(opts){
-  const saved=current()
-  if(!saved)throw Error('请在偏好设置中连接阿里云百炼。')
-  const key=await vault.reveal(saved.encrypted)
-  if(current()!==saved||opts.signal.aborted)throw Error('实时连接已改变。')
-  return dial({...opts,host:saved.host,key})
- }
- return {host,save,open}
+ return {open,check,cancel}
 }
-module.exports={MODEL,connect,endpoint,binding}
+// 0.99 stored an encrypted provider-specific key and host. Never decrypt,
+// re-encrypt or forward them. Preserve all unrelated settings.
+function migrate(settings,write){
+ if(!Object.hasOwn(settings,'realtime'))return
+ delete settings.realtime
+ write(settings)
+}
+module.exports={MODEL,connect,endpoint,binding,migrate}

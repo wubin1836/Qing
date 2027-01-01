@@ -4,7 +4,7 @@ const path=require('node:path'), fs=require('node:fs')
 const {session,makeNative}=require('./session.cjs')
 const {run,MODEL,PUBLIC_ID}=require('./core.cjs')
 const mac=process.platform==='darwin', test=process.argv.includes('--self-test')&&!app.isPackaged
-const env={api:process.env.AI_HIVE_API_KEY||'',mcp:process.env.AI_HIVE_MCP_KEY||''}
+const env=test?{api:process.env.AI_HIVE_API_KEY||'',mcp:process.env.AI_HIVE_MCP_KEY||''}:{api:'',mcp:''}
 delete process.env.AI_HIVE_API_KEY;delete process.env.AI_HIVE_MCP_KEY
 app.setName('轻点')
 if(!test)app.setPath('userData',path.join(app.getPath('appData'),'LingDrop-Desktop'))
@@ -29,7 +29,7 @@ if(migrated){
    if(!fs.existsSync(old))continue
    try{
      const data=JSON.parse(fs.readFileSync(old,'utf8'))
-     for(const field of ['provider','models','keys','accelerator','remember','voiceReply','recent']){
+     for(const field of ['provider','models','accelerator','remember','voiceReply']){
        if(Object.hasOwn(data,field))settings[field]=data[field]
      }
    }catch{}
@@ -43,9 +43,17 @@ const write=(snapshot=settings)=>{
   fs.writeFileSync(filename+'.tmp',JSON.stringify(snapshot),{mode:0o600})
   fs.renameSync(filename+'.tmp',filename)
 }
-if(migrated){try{write()}catch{}}
+const duplex=require('./duplex.cjs')
+try{
+  duplex.migrate(settings,write)
+  // An interrupted save may leave a stale credential in the temporary file.
+  fs.rmSync(filename+'.tmp',{force:true})
+  if(migrated)write()
+}catch{
+  require('electron').dialog.showErrorBox('轻点无法更新配置','无法清理旧连接，请检查应用数据目录写入权限后重启。')
+  app.quit();return
+}
 const vault=require('./vault.cjs').credentials(safeStorage,settings,env)
-const realtime=require('./duplex.cjs').binding({settings,vault,write})
 let historyRevision=0,accountVersion=0,hub
 const journal=require('./memory.cjs').memory(path.join(app.getPath('userData'),'memory'))
 function identity(provider,key,owner){
@@ -83,7 +91,8 @@ const {config,transport,...connectionAPI}=require('./connections.cjs').connectio
  settings,env,vault,emit,profile,write,stop,identity,switched,
  net:(url,opts)=>net.fetch(url,{...opts,credentials:'omit',useSessionCookies:false})
 })
-function profile(){return {qa:test,realtime:realtime.host(),hasHistory:!!settings.recent&&!!settings.remember,setupDone:(!repairSetup&&!!settings.setupDone)||(test&&!process.argv.includes('--onboard-test')),provider:settings.provider,models:settings.models,accelerator:shortcut,remember:settings.remember,voiceReply:settings.voiceReply,mac,mini,connected:{api:vault.status('api')!=='empty',mcp:vault.status('mcp')!=='empty'},saved:{api:vault.status('api')==='saved',mcp:vault.status('mcp')==='saved'},speech:fs.existsSync(path.join(dir,'speech/model.int8.onnx'))}}
+const realtime=duplex.binding({config})
+function profile(){return {qa:test,realtime:settings.provider==='api'&&vault.status('api')!=='empty',hasHistory:!!settings.recent&&!!settings.remember,setupDone:(!repairSetup&&!!settings.setupDone)||(test&&!process.argv.includes('--onboard-test')),provider:settings.provider,models:settings.models,accelerator:shortcut,remember:settings.remember,voiceReply:settings.voiceReply,mac,mini,connected:{api:vault.status('api')!=='empty',mcp:vault.status('mcp')!=='empty'},saved:{api:vault.status('api')==='saved',mcp:vault.status('mcp')==='saved'},speech:fs.existsSync(path.join(dir,'speech/model.int8.onnx'))}}
 function emit(name,data){if(win&&!win.isDestroyed())win.webContents.send('event',name,data)}
 function show(){if(mac&&app.isHidden())app.show();if(win.isMinimized())win.restore();win.show();win.focus()}
 function compact(enabled){
@@ -119,6 +128,7 @@ const speech=require('./speech-session.cjs').speechSession({dir,
  spawn:()=>utilityProcess.fork(path.join(__dirname,'speech.cjs'),[],{serviceName:'轻点离线语音'})})
 let starterJob
 function stop(reset=false){
+  realtime.cancel()
   starterJob?.abort()
   hub?.stop()
   job++
@@ -137,6 +147,10 @@ function releaseSight(id){
   sightId=null
 }
 async function armSight(q){
+  if(q?.duplex){
+    if(!profile().realtime)throw Error('请先连接自己的 AI-HIVE API。')
+    realtime.cancel()
+  }
   if(sightId||!test&&globalShortcut.isRegistered('Escape'))throw Error('请先停止当前任务。')
   const id=await sight.arm(q)
   sightId=id
@@ -285,9 +299,9 @@ const api={
   armSight,
   startDuplex:q=>sight.startDuplex(q),
   sendDuplex:q=>sight.sendDuplex(q),
-  saveRealtime:q=>{
+  checkRealtime:()=>{
    if(sightId)throw Error('请先停止实况。')
-   return realtime.save(q)
+   return realtime.check()
   },
   checkSightRaster:id=>sight.checkRaster(id),
   interruptSight:q=>sight.interrupt(q),
@@ -400,19 +414,6 @@ const api={
   close:()=>win.close(),minimize:()=>win.minimize(),maximize:()=>win.isMaximized()?win.unmaximize():win.maximize()
 }
 async function main(){
-  // Local bootstrap over a private pipe. Never use a command argument or a
-  // URL for the secret. Replacing a binding requires the preferences panel.
-  if(!test&&process.argv.includes('--bind-qwen-stdin')){
-    if(process.stdin.isTTY||settings.realtime)return app.exit(2)
-    const limit=setTimeout(()=>app.exit(3),55000)
-    try{
-      let input=''
-      for await(const chunk of process.stdin){input+=chunk;if(input.length>2048)throw Error()}
-      const {key,host}=JSON.parse(input)
-      await realtime.save({key,host})
-      clearTimeout(limit);return app.exit(0)
-    }catch{return app.exit(1)}
-  }
   const disabled=test||process.env.QING_NO_BOOTSTRAP==='1'
   hub=require('./directory.cjs').createDirectory({root:path.join(app.getPath('userData'),'tools-070'),engine:dir,disabled,vault,account:()=>settings.memoryId,
     resolve:async()=>{
@@ -432,12 +433,6 @@ async function main(){
   })
   if(!disabled)setTimeout(()=>Promise.allSettled([hub.prepare(),hub.vendor()]).then(()=>emit('catalogChanged')),5000).unref()
 
-  let importProblem=false
-  if(!test&&process.argv.includes('--bind-from-env')&&env.api){
-    try{
-     vault.remember('api',await vault.seal(env.api),env.api);settings.provider='api';settings.models.api=MODEL;write()
-    }catch{importProblem=true}
-  }
   const icon=path.join(__dirname,'logo.png')
   win=new BrowserWindow({width:1196,height:826,minWidth:930,minHeight:660,show:false,title:'轻点 Qing · 中文桌面助手',backgroundColor:'#ffffff',icon,titleBarStyle:'hidden',trafficLightPosition:{x:12,y:12},frame:mac,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,preload:path.join(__dirname,'preload.cjs')}})
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
@@ -445,7 +440,7 @@ async function main(){
   win.webContents.on('render-process-gone',()=>{connectionAPI.cancelBinding();stop(true)})
   win.on('close',e=>{if(!quitting){e.preventDefault();connectionAPI.cancelBinding();stop(true);if(!inSetup)emit('reset');win.hide()}})
   win.on('hide',()=>{endSight();emit('silence')})
-  win.once('ready-to-show',()=>{if(!test)setTimeout(()=>{show();if(importProblem)emit('bindWarning')},270)})
+  win.once('ready-to-show',()=>{if(!test)setTimeout(()=>{show();},270)})
   statusPanel=require('./status.cjs').progressPanel({show,pause:pauseRoute,cancel:()=>{stop();emit('stop')}})
   agent=session({native,folder:test?path.resolve(__dirname,'../build/qa/work'):path.join(app.getPath('home'),'轻点文档'),openPath:file=>shell.openPath(file),external:url=>shell.openExternal(url),getConfig:config,bitmap:u=>nativeImage.createFromDataURL(u).resize({width:96,height:96}).toBitmap(),foreground:()=>{win.hide();if(mac)app.hide()},restore:show,highlight,progress:d=>{if(d.pointer){
     const p=mac?d.pointer:screen.screenToDipPoint(d.pointer)
@@ -470,7 +465,7 @@ async function main(){
    closed:releaseSight,expired:(id,reason)=>emit('sightEnded',{id,reason})})
   browserSession.defaultSession.setDisplayMediaRequestHandler((req,cb)=>sight.grant(req,cb))
   ipcMain.handle('app',async(event,name,arg)=>{
-    if(event.sender!==win.webContents||event.senderFrame!==win.webContents.mainFrame||!Object.hasOwn(api,name))return {error:'请求无效'}
+    if(!win||win.isDestroyed()||event.sender.isDestroyed()||event.sender!==win.webContents||event.senderFrame!==win.webContents.mainFrame||!Object.hasOwn(api,name))return {error:'请求无效'}
     try{return {value:await metrics.measure(name,()=>api[name](arg))}}catch(e){return {error:String(e.message||e).slice(0,240)}}
   })
   // Chromium checks display-capture separately. The media request handler
@@ -485,8 +480,8 @@ async function main(){
   if(mac)app.dock.setIcon(icon)
   const img=nativeImage.createFromPath(mac?path.join(__dirname,'tray.png'):icon).resize({width:18,height:18})
   img.setTemplateImage(mac)
-  tray=new Tray(img);tray.setToolTip('轻点 Qing 0.99.0 · 电脑操作')
-  const trayMenu=Menu.buildFromTemplate([{label:'打开轻点 Qing 0.99.0',click:()=>{compact(false);show()}},{label:'快速提问',click:toggleQuick},{label:'停止当前任务',click:()=>{stop();emit('stop');show()}},{type:'separator'},{label:'退出轻点',click:()=>app.quit()}])
+  tray=new Tray(img);tray.setToolTip('轻点 Qing 1.0.1 · 电脑操作')
+  const trayMenu=Menu.buildFromTemplate([{label:'打开轻点 Qing 1.0.1',click:()=>{compact(false);show()}},{label:'快速提问',click:toggleQuick},{label:'停止当前任务',click:()=>{stop();emit('stop');show()}},{type:'separator'},{label:'退出轻点',click:()=>app.quit()}])
   tray.setContextMenu(trayMenu)
   if(!mac)tray.on('double-click',show)
   Menu.setApplicationMenu(mac?Menu.buildFromTemplate([{label:'轻点',submenu:[{role:'about',label:'关于轻点'},{role:'hide',label:'隐藏轻点'},{role:'quit',label:'退出轻点'}]},{label:'编辑',submenu:['undo','redo','cut','copy','paste','selectAll'].map(role=>({role}))},{role:'windowMenu',label:'窗口'}]):null)

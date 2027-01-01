@@ -7,7 +7,7 @@ from pathlib import Path
 import json, subprocess
 ROOT=Path(__file__).resolve().parents[1]
 categories=[
- ('start','下载与上手','Getting started','install mac-permissions windows-desktop workbench voice-control screen-ocr'),
+ ('start','下载与上手','Getting started','install hive-account mac-permissions windows-desktop workbench voice-control screen-ocr'),
  ('choose','选择电脑助手','Choosing a desktop agent','desktop-agents skydive chatgpt-desktop computer-use codex rpa miniskydive opensky'),
  ('agents','个人智能体与实时交互','Personal agents and live interaction','muse personal-agent antigravity gemini deepseek-flash realtime'),
  ('office','办公自动化','Office workflows','wps meeting-notes wechat-tasks compare-quotes folder-organizer web-summary'),
@@ -31,7 +31,8 @@ external={
  'antigravity':('Google · Antigravity IDE','https://antigravity.google/product/antigravity-ide/'),
  'gemini':('Google · Gemini','https://gemini.google/us/overview/productivity/'),
  'deepseek-flash':('DeepSeek · Computer Use','https://api-docs.deepseek.com/zh-cn/guides/computer_use/'),
- 'realtime':('Qwen Omni Realtime','https://help.aliyun.com/zh/model-studio/omni-realtime-websocket-access'),
+ 'hive-account':('AI-HIVE · API','https://ai-hive.cn/platform/keys'),
+ 'realtime':('AI-HIVE','https://ai-hive.cn/platform/api'),
  'chatgpt-desktop':('OpenAI · Meet Skydive','https://openai.com/index/meet-skydive/'),
  'codex':('OpenAI · Codex','https://openai.com/codex/'),
  'opensky':('Qing · GitHub','https://github.com/wubin1836/Qing'),
@@ -39,8 +40,8 @@ external={
  'delta-force':('Delta Force · Steam','https://store.steampowered.com/app/2507950/Delta_Force/'),
  'gpt':('AI-HIVE','https://ai-hive.cn/'),
  'ai-image-video':('AI-HIVE','https://ai-hive.cn/'),
- 'mcp-server':('MCP · GitHub','https://github.com/wubin1836/Qing/blob/v0.9.0/app/bridge-tools.cjs'),
- 'cli-tools':('CLI · GitHub','https://github.com/wubin1836/Qing/blob/v0.9.0/app/directory.js'),
+ 'mcp-server':('MCP · GitHub','https://github.com/wubin1836/Qing/blob/main/app/bridge-tools.cjs'),
+ 'cli-tools':('CLI · GitHub','https://github.com/wubin1836/Qing/blob/main/app/directory.js'),
  'install':('SHA-256','/downloads/SHA256SUMS.txt')}
 cases={'qianchuan-wps':'shop','bilibili-digest':'tim','delta-force':'game'}
 def picture(slug):
@@ -142,6 +143,8 @@ def library(en,link,icon,page,heading,description,samples):
    more=[slugs[(i+n)%len(slugs)] for n in (1,2)]
    more+=['architecture' if 'architecture' not in more else 'install']
    more=agents.RELATED.get(slug,more)
+   if slug=='hive-account':more=['realtime','ai-image-video','hive-errors']
+   if slug=='realtime':more=['hive-account','privacy','architecture']
    context=agents.context(slug,t,link,en) if slug in agents.PAGES else ''
    note=agents.note(slug,t) if slug in agents.PAGES else ''
    step_title=t('用同一封通知试一试','Test with the same launch memo') if slug==agents.COMPARE else t('操作步骤','Steps')

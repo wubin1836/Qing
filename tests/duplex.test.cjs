@@ -1,8 +1,8 @@
 'use strict'
 const test=require('node:test'),assert=require('node:assert/strict')
-const {connect,binding,endpoint,MODEL}=require('../app/duplex.cjs')
+const {connect,binding,endpoint,MODEL,migrate}=require('../app/duplex.cjs')
 const {bridge}=require('../app/sight.cjs')
-const host='llm-testproject.cn-beijing.maas.aliyuncs.com',key='sk-synthetic_value'
+const key='sk-'+'api-synthetic_value'
 const pcm=new Int16Array(1024),jpeg='/9j/AAAA'
 function wire(extra={}){
  let ws,now=2000
@@ -13,7 +13,7 @@ function wire(extra={}){
   receive(type,extra={}){this.onmessage({data:JSON.stringify({type,...extra})})}
   close(){this.closed=true}
  }
- const pending=connect({host,key,Socket,clock:()=>now,signal:controller.signal,onEvent:e=>out.push(e),onFail:s=>errors.push(s),...extra})
+ const pending=connect({key,Socket,clock:()=>now,signal:controller.signal,onEvent:e=>out.push(e),onFail:s=>errors.push(s),...extra})
  async function ready(){
   ws.receive('session.created',{session:{model:MODEL}})
   ws.receive('session.updated',{session:{model:MODEL,turn_detection:{type:'server_vad'}}})
@@ -21,12 +21,12 @@ function wire(extra={}){
  }
  return {ready,pending,ws,controller,out,messages,errors,advance:t=>now+=t}
 }
-test('Dedicated Bailian host only, no credentials in URL, task or event stream',async()=>{
- for(const invalid of [host+'.invalid',host+'@wrong.test','http://'+host,host+'/',host+':80',host+'?k',host+'\n','llm-user.example.com','localhost'])assert.throws(()=>endpoint(invalid))
+test('Fixed AI-HIVE endpoint keeps credentials out of URLs and events',async()=>{
+ assert.equal(endpoint('untrusted.invalid'),'wss://ai-hive.cn/api/openapi/native/v1/realtime?model='+MODEL)
  const w=wire()
  const link=await w.ready()
  assert.equal(w.ws.opts.headers.Authorization,'Bearer '+key)
- assert.equal(w.ws.url,'wss://'+host+'/api-ws/v1/realtime?model='+MODEL)
+ assert.equal(w.ws.url,endpoint())
  assert.equal(JSON.stringify(w.messages).includes(key),false)
  assert.equal(w.messages[0].session.audio.input.format.sample_rate,16000)
  assert.equal(w.messages[0].session.audio.output.format.sample_rate,24000)
@@ -91,25 +91,60 @@ test('Closed transport, backpressure and unanswered requests terminate streaming
   assert.throws(()=>link.push({pcm}))
  }
 })
-test('Binding uses the vault independently of AI-HIVE and isolates other accounts',async()=>{
- const settings={keys:{api:'untouched'},provider:'api',memoryId:'one'}
- let written,seen
- const b=binding({settings,write:q=>{written=q},vault:{seal:async()=>'<sealed>',reveal:async()=>key},dial:async args=>{seen=args;return {close(){}}}})
- await b.save({host,key})
- assert.equal(b.host(),host);assert.equal(JSON.stringify(written).includes(key),false)
- assert.equal(settings.keys.api,'untouched');assert.equal(settings.provider,'api')
- const signal=new AbortController().signal
- await b.open({signal});assert.equal(seen.key,key)
- await assert.rejects(b.save({host:host.replace('test','other')}))
- settings.memoryId='two';assert.equal(b.host(),'')
- await assert.rejects(b.open({signal}))
- settings.memoryId='one';await b.save({remove:true});assert.equal(b.host(),'')
+test('Upgrade drops only the legacy secret envelope and never re-saves it',()=>{
+ const current={provider:'api',keys:{api:'sealed'},recent:'history',memoryId:'one'}
+ const settings={...current,realtime:{owner:'old',encrypted:'obsolete',host:'old.invalid'}}
+ const writes=[]
+ migrate(settings,record=>writes.push({...record}))
+ migrate(settings,record=>writes.push({...record}))
+ assert.deepEqual(writes,[current]);assert.deepEqual(settings,current)
+ const failed={...current,realtime:{encrypted:'obsolete'}}
+ assert.throws(()=>migrate(failed,()=>{throw Error('disk')}),/disk/)
+ assert.deepEqual(failed,current)
 })
-test('A failed credential write leaves the old connection unchanged',async()=>{
- const settings={memoryId:'one'}
- const b=binding({settings,write(){throw Error('disk')},vault:{seal:async()=>'<sealed>'},dial:async()=>({close(){}})})
- await assert.rejects(b.save({host,key}),/disk/)
- assert.equal(settings.realtime,undefined)
+test('Only the active AI-HIVE API can open a session, with no MCP fallback',async()=>{
+ let provider='api',account='one',closed=0
+ const seen=[]
+ const b=binding({config:withKey=>({provider,key:withKey?account:null}),dial:async opts=>{seen.push(opts);return {close(){closed++}}}})
+ await b.check()
+ assert.equal(closed,1)
+ assert.equal(seen[0].key,'one')
+ provider='mcp'
+ await assert.rejects(b.check(),/AI-HIVE API/)
+ provider='api';account='two'
+ const signal=new AbortController().signal
+ await b.open({signal,task:'demo',key:'other',host:'untrusted',Socket:class{}})
+ assert.equal(seen[1].key,'two');assert.equal(seen[1].task,'demo')
+ assert.ok(!('host' in seen[1])&&!('Socket' in seen[1]))
+ account=''
+ await assert.rejects(b.open({signal}),/绑定/)
+ assert.equal(seen.length,2)
+})
+test('Credential changes cancel the pending realtime probe before a socket is created',async()=>{
+ let complete
+ const b=binding({config:auth=>auth?new Promise(resolve=>{complete=resolve}):{provider:'api'},dial:()=>assert.fail()})
+ const checking=b.check()
+ await assert.rejects(b.check(),/稍候/)
+ b.cancel();complete({provider:'api',key})
+ await assert.rejects(checking,/改变/)
+})
+test('Invalid model, disabled interruption and inactive keys fail closed',async()=>{
+ const w=wire()
+ w.ws.receive('session.created',{session:{model:'wrong'}})
+ await assert.rejects(w.pending,/不匹配/)
+ const x=wire()
+ x.ws.receive('session.created',{session:{model:MODEL}})
+ x.ws.receive('session.updated',{session:{model:MODEL,turn_detection:{type:'server_vad',interrupt_response:false}}})
+ await assert.rejects(x.pending,/检测/)
+ for(const k of ['','sk-'+'ws-synthetic-value','sk-'+'mcp-synthetic-value','bad'])assert.throws(()=>connect({key:k}),/AI-HIVE/)
+})
+test('Account errors are actionable and redact server data',async()=>{
+ for(const [code,message] of [['insufficient_balance','蜂蜜不足'],['invalid_api_key','重新绑定'],['permission_denied','授权'],['rate_limit_exceeded','频繁']]){
+  const w=wire()
+  w.ws.receive('error',{error:{code,message:key}})
+  await assert.rejects(w.pending,e=>e.message.includes(message)&&!e.message.includes(key))
+  assert.ok(w.ws.closed)
+ }
 })
 const opts={mode:'ask',mic:true,duplex:true,audioOnly:true}
 function scene(){
@@ -120,7 +155,7 @@ function scene(){
   openDuplex:async q=>{link=q;return {push(){}}},expired(){},recognize(){throw Error('unexpected AI-HIVE request')}})
  return {service,receiver,link:()=>link,expire:()=>now+=181000}
 }
-test('Audio-only sessions cannot grab a window or fall through to AI-HIVE',async()=>{
+test('Audio-only sessions cannot grab a window or start a second analysis',async()=>{
  const {service:b,receiver,link}=scene()
  const id=await b.arm(opts)
  await b.grant({frame:receiver,videoRequested:true},v=>assert.deepEqual(v,{}))
@@ -148,4 +183,16 @@ test('Duplex sessions never authorize actions, guide overlays or another voice m
  for(const x of [{mode:'act'},{mode:'guide'},{mic:false},{continuous:true},{dialogue:true},{frameId:'7'},{duplex:false}]){
   await assert.rejects(b.arm({...opts,...x}))
  }
+})
+test('AI-HIVE output_audio and transcript events drive playback and captions',async()=>{
+ const w=wire(),link=await w.ready()
+ const recv=(name,data)=>w.ws.receive('response.'+name,{response_id:'live',...data})
+ recv('created',{response:{id:'live'}})
+ recv('output_audio_transcript.delta',{delta:'你好'})
+ recv('output_audio.delta',{delta:'AAEA'})
+ recv('output_audio_transcript.done',{transcript:'你好。'})
+ recv('done',{response:{status:'completed',id:'live'}})
+ recv('output_audio.delta',{delta:'AAEA'})
+ assert.deepEqual(w.out.map(e=>e.kind),['reply','text','audio','transcript','done'])
+ link.close()
 })

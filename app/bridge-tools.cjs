@@ -89,7 +89,7 @@ function mcp(spec,{signal,call,ms=20000}={}){
   return new Promise((resolve,reject)=>{const id=++seq;pending={resolve,reject,id};send({id,method,params})})
  }
  return (async()=>{
-  const init=await ask('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'Qing',version:'0.99.0'}})
+  const init=await ask('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'Qing',version:'1.0.1'}})
   if(!init.capabilities?.tools||!['2024-11-05','2025-03-26','2025-06-18','2025-11-25','2026-07-28'].includes(init.protocolVersion))throw Error('该服务未声明兼容的工具能力。')
   send({method:'notifications/initialized'})
   const tools=[],names=new Set(),cursors=new Set()

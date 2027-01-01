@@ -4,15 +4,15 @@ from hashlib import sha256
 import sys,os,tempfile,subprocess,re,concurrent.futures,json,plistlib
 os.chdir(Path(__file__).resolve().parents[1])
 secrets=[b'sk-api-',b'sk-mcp-',b'sk-ws-']
-stage=Path(os.environ.get('QING_STAGE','dist-099'))
+stage=Path(os.environ.get('QING_STAGE','dist-101'))
 version=json.loads(Path('app/package.json').read_text())['version']
-assert version=='0.99.0'
+assert version=='1.0.1'
 for key in ['AI_HIVE_API_KEY','AI_HIVE_MCP_KEY']:
     if len(os.getenv(key,''))>7:secrets.append(os.environ[key].encode())
 def one(platform):
     mac=platform.startswith('darwin')
     folder='轻点-Intel.app' if platform=='darwin-x64' else ('轻点-Apple芯片.app' if mac else 'Qing-Windows-x64')
-    archive=stage/('Qing-0.99.0-'+platform+'.zip')
+    archive=stage/('Qing-1.0.1-'+platform+'.zip')
     root=folder+('/Contents/Resources/' if mac else '/resources/')
     with ZipFile(archive) as z:
         names=z.namelist()
@@ -27,7 +27,7 @@ def one(platform):
                 assert z.read(n)==f.read_bytes(),n
         if mac:
             info=plistlib.loads(z.read(folder+'/Contents/Info.plist'))
-            assert info['CFBundleShortVersionString']==version and info['CFBundleVersion']=='990'
+            assert info['CFBundleShortVersionString']==version and info['CFBundleVersion']=='1001'
             unpack=tempfile.TemporaryDirectory()
             subprocess.run(['ditto','-xk',str(archive),unpack.name],check=True)
             subprocess.run(['codesign','--verify','--deep',unpack.name+'/'+folder],check=True)

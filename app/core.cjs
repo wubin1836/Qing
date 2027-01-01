@@ -73,8 +73,7 @@ async function probe(provider,key,model,t){
   }
   const r=await request('/openapi/native/v1/models',key,null,null,t)
   const names=(r.data||[]).map(m=>m.id).filter(m=>/^[\w.:/-]{1,120}$/.test(m))
-  if(!names.length)throw Error('该密钥没有可用的文字模型')
-  if(!names.includes(model||MODEL))throw Error('当前账号未开放 GPT-6.3 Astra，请检查 AI-HIVE 授权。')
+  if(!Array.isArray(r.data))throw Error('AI-HIVE 未返回有效模型目录。')
   return names
 }
 async function run({hint='',materials,provider,key,model,task,mode,screen,ocr,history=[],steps=[],signal,onDelta},transport) {

@@ -76,8 +76,8 @@ def context(slug, t, link, en):
         return f'<div class="extras"><a href="#mosedive">{anchor} ↓</a></div>' + chooser(t, link, en)
     if slug == 'skydive':
         question = t('想下载 Skydive 中国版，应该去哪里？', 'Where can I find Skydive or a Chinese alternative?')
-        answer = t('想使用 ChatGPT 里的 Skydive，请从上方 OpenAI 介绍页进入。想用中文操作本机软件，可以下载独立开发的轻点。普通云端任务使用 AI-HIVE，实时语音需要自己的阿里云百炼北京区密钥。客户端免费，模型费用由服务商另计。',
-                   'For Skydive in ChatGPT, follow the OpenAI link above. For desktop control in Chinese, Qing is a separate download. It uses AI-HIVE for regular cloud tasks and your own Beijing Model Studio key for realtime voice. The client is free. Model fees apply.')
+        answer = t('想使用 ChatGPT 里的 Skydive，请从上方 OpenAI 介绍页进入。想用中文操作本机软件，可以下载独立开发的轻点。实时语音和日常任务都通过你自己的 AI-HIVE 账号使用。客户端免费，模型按用量计费。',
+                   'For Skydive in ChatGPT, follow the OpenAI link above. For desktop control in Chinese, Qing is a separate download. Your AI-HIVE account handles both realtime voice and regular cloud tasks. The client is free. Model fees apply.')
     elif slug == 'muse':
         question = t('在找 Muse 中国版，怎么判断轻点适不适合？', 'When would Qing fit your workflow?')
         answer = t('如果需要的是 Meta 的产品，请先查看上方 Muse 介绍。轻点专注于 Mac 和 Windows 上的任务。比如你想跟进一位博主，把更新整理成能逐条核对出处的邮件，先用下面的指令测试，整个过程不必给出收件人。',

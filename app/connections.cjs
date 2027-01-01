@@ -51,6 +51,7 @@ function connections({settings,env,vault,net,emit,profile,write,stop,identity=()
  async function bind({provider,model,key,save}){
    if(!['api','mcp'].includes(provider)||!/^[a-zA-Z0-9_./:-]{1,110}$/.test(model)||model.includes('..'))throw Error('请输入有效的模型 ID')
    const value=String(key||'').trim()
+   if(/^sk[-]ws-/i.test(value))throw Error('这里只接受你自己的 AI-HIVE 密钥，请在 AI-HIVE 创建。')
    const version=++revision
    function guard(){if(version!==revision)throw Error('连接已改变，未保存。')}
    const used=value||await vault.unlock(provider)
@@ -75,6 +76,9 @@ function connections({settings,env,vault,net,emit,profile,write,stop,identity=()
          catch(e){warning=e.hive?e.message:'无法确认可用余额'}
          guard()
        }
+     }
+     if(provider==='api'&&!check.models.includes(model)){
+       warning=[warning,'当前账号目录未列出 GPT-6.3，实时语音和创作模型可分别检查权限。'].filter(Boolean).join(' ')
      }
      if(save===true){
        const sealed=value?await vault.seal(value):''

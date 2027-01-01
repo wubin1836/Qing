@@ -165,10 +165,10 @@ function settings(){
  discardCheck()
  const p=settingsProvider,bound=profile.connected[p],active=profile.provider
  const current=profile.connected[active]?('工作台正在使用 '+active.toUpperCase()+' · '+modelName()):'尚未绑定，仍可使用本机功能'
- $('sub').innerHTML=`<h2>偏好设置</h2><p class="subtitle">本地开软件、识文字不用注册。想让 GPT 看懂窗口，请先绑定 AI-HIVE。</p>
+ $('sub').innerHTML=`<h2>偏好设置</h2><p class="subtitle">用你自己的 AI-HIVE 账号连接模型，权限和蜂蜜用量随账号切换。</p>
  <div class="box" id="connectionCard"><div class="between"><div><h3>连接 AI-HIVE</h3><small id="activeLink">${H(current)}</small></div><div class="segment">${['api','mcp'].map(k=>btn('provider',k.toUpperCase(),'',k===p?'active':'',k)).join('')}</div></div>
- ${profile.saved?.[p]?'<div class="notice">已保存连接。首次使用云端功能时，系统可能需要确认。你可以继续使用本机功能。</div>':''}<div class="join"><b>连接 GPT</b>${btn('open','1　注册 AI-HIVE','external-link','link','join')}${btn('open',p==='api'?'2　创建 API 密钥':'2　获取 MCP 密钥','external-link','link',p)}<span>3　粘贴并绑定</span></div>
- <p class="muted" style="margin-top:10px">${p==='api'?'支持图文提问与窗口定位。发送前请检查预览中的敏感信息。':'使用蜂巢官方 MCP 密钥和网关。Mac 在本机识别文字，Windows 读取窗口控件。仅发送识别文本。'}</p>
+ ${profile.saved?.[p]?'<div class="notice">已保存连接。首次使用云端功能时，系统可能需要确认。你可以继续使用本机功能。</div>':''}<div class="join"><b>我的账号</b>${btn('open','1　注册 AI-HIVE','external-link','link','join')}${btn('open',p==='api'?'2　创建 API 密钥':'2　获取 MCP 密钥','external-link','link',p)}<span>3　粘贴并绑定</span></div>
+ <p class="muted" style="margin-top:10px">${p==='api'?'一把 API 密钥用于对话、窗口分析、实时语音、作图和视频。实际可用模型以账号授权为准。':'使用蜂巢官方 MCP 密钥和网关。Mac 在本机识别文字，Windows 读取窗口控件。仅发送识别文本。'}</p>
  <label class="field"><div class="between">${p.toUpperCase()} 密钥 ${btn('open','获取密钥','external-link','link',p)}</div><input id="secret" type="password" spellcheck="false" autocomplete="off" placeholder="${bound?'已绑定，留空可沿用当前密钥':'请粘贴 AI-HIVE '+p.toUpperCase()+' 密钥'}"></label>
  <p class="muted">日常对话和电脑操作固定使用 GPT-6.3 Astra。图片与视频可在输入框单独选择创作模型。</p>
  <div class="row">${btn('bind','绑定并连接','link-2','primary')}${btn('probe','测试连接')}<div class="spacer"></div>${bound?btn('unbind','解除绑定','','danger'):''}</div>
@@ -178,9 +178,9 @@ function settings(){
  <div class="setting between"><div>悬浮窗快捷键<small>在其他应用里也能呼出输入框</small></div><select id="hotkey">${['CommandOrControl+Shift+Space','CommandOrControl+Shift+J','CommandOrControl+Shift+K','Alt+Space'].map(k=>`<option value="${k}" ${k===profile.accelerator?'selected':''}>${short(k)}</option>`).join('')}</select></div>
  <label class="setting between"><div>保存对话历史<small>打开后在本机加密存储，关闭会清除磁盘中的历史</small></div><input type="checkbox" id="remember" ${profile.remember?'checked':''}></label>
  <label class="setting between"><div>朗读回答<small>只使用设备上的中文语音，按 Esc 停止</small></div><input id="voiceReply" type="checkbox" ${profile.voiceReply?'checked':''}></label></div>
- <div class="box"><div class="between"><h3>隐私与权限</h3>${btn('welcome','权限向导','shield-check','secondary')}</div><p class="muted" style="margin:9px 0">轻点仅在你主动选择、刷新或确认操作后读取指定窗口。普通语音输入在本机转写。实况语音会按授权发给对应的服务。</p>
+ <div class="box"><div class="between"><h3>隐私与权限</h3>${btn('welcome','权限向导','shield-check','secondary')}</div><p class="muted" style="margin:9px 0">轻点仅在你主动选择、刷新或确认操作后读取指定窗口。普通语音输入在本机转写。实时对话和实况语音经你确认后发给 AI-HIVE。</p>
  ${profile.mac?['screen','access','mic'].map((k,i)=>`<div class="setting between"><div>${['屏幕录制','辅助功能','麦克风'][i]}<small>${['选择窗口时使用','确认点击、滚动或输入时使用','点麦克风后开始录音'][i]}</small></div>${btn('open','系统设置','external-link','secondary',k)}</div>`).join(''):'<div class="notice">支持普通权限的主窗口。部分受保护应用或管理员窗口无法读取。</div>'}
- </div><div class="box"><h3>近 30 天的运行情况</h3><p id="operationStats" class="muted">正在读取本机统计…</p><small>统计这台电脑的对话、操作、转写、读网页、创作核价与提交请求。失败含网络、余额和输入错误。取消不计入成功率。仅在本机保存每日计数。</small></div><div class="between muted">轻点 Qing · 0.99.0 ${btn('help','查看使用指南','circle-help','link')}</div>`
+ </div><div class="box"><h3>近 30 天的运行情况</h3><p id="operationStats" class="muted">正在读取本机统计…</p><small>统计这台电脑的对话、操作、转写、读网页、创作核价与提交请求。失败含网络、余额和输入错误。取消不计入成功率。仅在本机保存每日计数。</small></div><div class="between muted">轻点 Qing · 1.0.1 ${btn('help','查看使用指南','circle-help','link')}</div>`
  renderDuplexPrefs()
  const stats=$('operationStats')
  call('operationStats').then(v=>{

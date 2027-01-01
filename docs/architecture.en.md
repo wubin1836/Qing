@@ -1,8 +1,8 @@
 # How Qing executes desktop tasks
 
-A desktop assistant needs to know which tools are available, whether a target is still in the same place and whether an output can be opened again. This report follows those decisions through the open-source Qing 0.9.0 client.
+A desktop assistant needs to know which tools are available, whether a target is still in the same place and whether an output can be opened again. This report follows those decisions through the open-source Qing 1.0.1 client.
 
-[Website](https://dive.infimind.com/en/) · [Web edition](https://dive.infimind.com/en/guides/architecture/) · [中文](architecture.md) · [Release v0.9.0](https://github.com/wubin1836/Qing/releases/tag/v0.9.0)
+[Website](https://dive.infimind.com/en/) · [Web edition](https://dive.infimind.com/en/guides/architecture/) · [中文](architecture.md) · [Release v1.0.1](https://github.com/wubin1836/Qing/releases/tag/v1.0.1)
 
 ## Abstract
 
@@ -35,13 +35,17 @@ CLI adapters start a process with an argument array and `shell: false`. Supporte
 
 [02] [Matching](../app/directory.js) · [Catalog](../app/directory.cjs) · [Process bridge](../app/bridge-tools.cjs) · [Updates](../app/directory-sync.cjs)
 
-## 03 Screen, voice and streaming
+## 03 Voice, windows and account isolation
 
 A preview binds to a process and window. Local OCR can match an explicit button label. Duplicate labels may require user selection. When the task requires interpretation, the configured model can analyze the selected input.
 
 A live request can include up to three prior frames in time order, one current frame and a voice segment. Earlier frames supply context. Coordinates refer to the latest frame. Local dictation also supports SenseVoice. The two input paths transmit different data.
 
-Answers can stream incrementally. Actions require a completed, valid response before becoming candidates. Current live understanding uses sampled frames and segmented audio. Continuous two-way video remains outside this implementation.
+Realtime voice opens an encrypted WebSocket with AI-HIVE. Microphone input continues during playback. Qing sends 16 kHz mono PCM in 64 ms blocks and schedules 24 kHz output with captions. On a new speech event the player clears queued audio and the session filters events by response ID. Window sharing adds at most one sampled image per second during speech, so rapid changes can be missed.
+
+Qing checks the active API connection at session start. Voice access is verified separately from the text catalog. Switching accounts ends the old session. Realtime conversations answer questions only. Desktop input follows a separate approval flow.
+
+[Realtime connection](../app/duplex.cjs) · [Playback](../app/duplex.js) · [Account changes](../app/connections.cjs) · [1.0.1 results](../docs/realtime-101.md)
 
 [03] [Live requests](../app/sight.cjs) · [Speech](../app/speech.cjs) · [Streaming](../app/stream.cjs) · [Local matching](../app/local.cjs)
 
@@ -93,7 +97,9 @@ The gateway tracks pending requests, balance checks, the latest error and cooldo
 
 ## 08 Evaluation and reproduction
 
-The first experiment runs the public Node.js tests. The second runs real session and gateway logic against a synthetic clock and injected HTTP responses. Requests 50 and 75 of every hundred receive 429 and 502 respectively. Each fault is followed by a duplicate attempt and another request after simulated time advances.
+The 1.0.1 suite covers 318 automated tests. With synthetic media and a real AI-HIVE account, we interrupted a spoken response with a request for 2947, then checked that the assistant distinguished 5 and 9 on screen from 7386 spoken aloud. See the [test record](../docs/realtime-101.md) for scope and failed attempts.
+
+The following historical baseline uses v0.9.0. The first experiment runs the public Node.js tests. The second runs real session and gateway logic against a synthetic clock and injected HTTP responses. Requests 50 and 75 of every hundred receive 429 and 502 respectively. Each fault is followed by a duplicate attempt and another request after simulated time advances.
 
 | Check | Result | Interpretation |
 | --- | --- | --- |

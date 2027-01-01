@@ -1,43 +1,35 @@
 'use strict'
-function renderDuplexPrefs(status=''){
+function renderDuplexPrefs(){
  const box=$('duplexPrefs')
- box.innerHTML=`<div class="between"><h3>实时对话</h3><small>${profile.realtime?'已绑定 · 北京':'未绑定'}</small></div>
- <small>千问 3.8 Omni Flash Realtime · 阿里云百炼。仅用于实时对话，日常任务仍使用 AI-HIVE。</small>
- <label class="field">业务空间 API Host<input id="duplexHost" spellcheck="false" autocomplete="off" placeholder="llm-….cn-beijing.maas.aliyuncs.com"></label>
- <label class="field">百炼 API Key<input id="duplexKey" type="password" autocomplete="off" spellcheck="false" placeholder="${profile.realtime?'已加密保存，留空可测试当前连接':'填写北京区业务空间的密钥'}"></label>
- <div class="row"><button id="duplexSave" class="primary">${profile.realtime?'测试连接':'验证并绑定'}</button><div class="spacer"></div>${profile.realtime?'<button class="danger" id="duplexRemove">解除绑定</button>':''}</div>
- <p class="muted" role="status" id="duplexStatus"></p>`
- const host=$('duplexHost'),key=$('duplexKey'),save=$('duplexSave'),remove=$('duplexRemove'),note=$('duplexStatus')
- host.value=profile.realtime||''
- note.textContent=status||'验证只建立实时连接，不打开麦克风或共享窗口。'
- key.oninput=host.oninput=()=>{save.textContent=key.value||!profile.realtime?'验证并绑定':'测试连接'}
- async function change(removeBinding){
-  const data=removeBinding?{remove:true}:{host:host.value.trim(),key:key.value.trim()}
-  key.value=''
-  for(const el of [host,key,save,remove])if(el)el.disabled=true
-  note.textContent=removeBinding?'正在解除绑定…':'正在检查专属地址和模型权限…'
-  const before=profile
+ const api=profile.realtime
+ box.innerHTML=`<div class="between"><h3>实时对话</h3><small>${api?'使用当前 AI-HIVE 账号':'需连接 AI-HIVE API'}</small></div>
+ <p class="muted" style="margin:8px 0">千问 3.8 Omni Flash Realtime · ${api?'按当前账号的模型权限和蜂蜜余额使用。':'请在上方绑定自己的 API 密钥。MCP 连接不支持实时语音。'}</p>
+ ${api?'<div class="row"><button class="secondary" id="checkVoice">测试实时连接</button><small id="duplexStatus" role="status">仅验证已绑定的账号，不打开麦克风或窗口。</small></div>':''}`
+ if(!api)return
+ const button=$('checkVoice'),status=$('duplexStatus')
+ button.onclick=async()=>{
+  if($('secret')?.value.trim()||settingsProvider!=='api'){
+   status.textContent='请先绑定要使用的 API 账号。';return
+  }
+  button.disabled=true;status.textContent='正在验证实时模型…'
   try{
-   const result=await call('saveRealtime',data)
-   if(profile!==before)profile=await call('profile')
-   else profile.realtime=result
-   if(note.isConnected)renderDuplexPrefs(result?'连接正常，点击输入框旁的「实时对话」即可开始。':'已解除百炼绑定。')
-  }catch(e){note.textContent=e.message}
-  finally{for(const el of [host,key,save,remove])if(el)el.disabled=false;key.oninput()}
+   await call('checkRealtime')
+   status.textContent='连接正常，可以在工作台开始实时对话。'
+  }catch(e){status.textContent=e.message}
+  finally{button.disabled=false}
  }
- save.onclick=()=>change(false)
- if(remove)remove.onclick=()=>change(true)
 }
 function duplexSettings(){
  if(modal.open)modal.close()
  document.querySelector('[data-do="settings"]')?.click()
- requestAnimationFrame(()=>$('duplexHost')?.focus())
+ if(settingsProvider!=='api'){settingsProvider='api';settings()}
+ requestAnimationFrame(()=>$('secret')?.focus())
 }
 function showDuplex(){
  if(phase||plan||liveRoute||activeSight||recording)return notify('请先结束当前任务。')
  freezeObserve()
  if(!profile.realtime){
-  dialog('实时对话','<p>可以直接说话、随时打断，也可以一起看一个窗口。请先连接阿里云百炼。其他功能仍使用 AI-HIVE。</p><button class="primary" id="duplexLink">连接百炼</button>')
+  dialog('实时对话','<p>可以直接说话、随时打断，也可以一起看一个窗口。请先绑定自己的 AI-HIVE API 密钥，模型权限和蜂蜜用量归你的账号。</p><button class="primary" id="duplexLink">连接 AI-HIVE</button>')
   $('duplexLink').onclick=duplexSettings;return
  }
  dialog('实时对话',`<section id="sightBox" class="duplexBox">
@@ -46,7 +38,7 @@ function showDuplex(){
    <b id="liveLabel">想聊点什么？</b><span id="liveTip">轻点回答时，你可以直接插话</span>
   </div>
   <div id="sightLine" role="status"></div>
-  <p id="sightPrivacy">语音直连阿里云百炼，按用量计费。仅语音时不读取屏幕或输入框。每次最长 3 分钟，只回答，不操作。</p>
+  <p id="sightPrivacy">语音发往 AI-HIVE，使用你账号的蜂蜜。仅语音时不读取屏幕或输入框。每次最长 3 分钟，只回答，不操作。</p>
   <div class="sightActions"><span>Esc 随时停止</span>
    <button class="secondary" id="liveShare">${icon('scan')} 一起看窗口</button>
    <button class="primary" id="liveVoice">${icon('mic')} 开始语音</button>
@@ -62,7 +54,7 @@ function showDuplex(){
   const r=activeSight={ticket:crypto.randomUUID(),duplex:true,audioOnly:true,frames:[],text:'',ready:true,started:performance.now()}
   const current=()=>activeSight===r&&modal.open&&!!$('liveEnd')
   const fail=msg=>{if(activeSight===r)stopSight(msg)}
-  const update=()=>{if(current())$('liveLabel').textContent=r.voiceState||'正在连接百炼…'}
+  const update=()=>{if(current())$('liveLabel').textContent=r.voiceState||'正在连接 AI-HIVE…'}
   update()
   r.timer=setInterval(()=>{
    if(!current())return fail('')
@@ -143,7 +135,7 @@ async function startDuplexVoice(r,current,update,fail){
   line.scrollTop=line.scrollHeight
  }
  r.pauseDuplex=()=>{speaking=false;player?.flush()}
- state('正在连接百炼…')
+ state('正在连接 AI-HIVE…')
  input=new AudioContext({sampleRate:16000,latencyHint:'interactive'})
  output=new AudioContext({latencyHint:'interactive'})
  player=duplexPlayer(output,()=>{if(!answering)state('正在听')})

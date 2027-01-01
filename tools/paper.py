@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.9.0'
+VERSION = '1.0.1'
 ROUTE = '/guides/architecture/'
 
 
@@ -128,8 +128,8 @@ def render(english, github, asset):
 <a class="backcase" href="{prefix}/#demo">{t('返回三组案例','Explore the three cases')} →</a></div></div></article>'''
     feature = f'''<a class="paperlink" href="{prefix}{ROUTE}">
 <div><div class="eyeline">TECHNICAL REPORT　/　v{VERSION}</div>
-<h3>{t('为什么点击前要再看一眼？','Why look again before a click?')}</h3>
-<p>{t('按钮移了位置、窗口被遮挡，原来的坐标就可能失效。跟随一条指令，看看轻点怎样选择工具、复核目标，再验证结果。','A moving button can invalidate a perfectly good plan. Trace one request from tool selection through window checks to a verified result.')}</p>
+<h3>{t('从一句语音，到一次可靠的点击。','From voice to a verified click')}</h3>
+<p>{t('看轻点怎样把语音和操作分开授权，用当前账号调用模型，在动作前复核目标，完成后再检查结果。','See how Qing separates voice and action permissions, routes model requests through your account and verifies results.')}</p>
 <strong>{t('阅读技术报告','Read the technical report')}　→</strong></div>
 <img loading="lazy" src="{diagram}" width="1200" height="454" alt="{t('轻点任务执行架构图','Qing execution diagram')}"></a>'''
     return title, description, paper, feature
