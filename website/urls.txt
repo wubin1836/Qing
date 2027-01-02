@@ -17,6 +17,7 @@ https://dive.infimind.com/guides/mac-permissions/
 https://dive.infimind.com/guides/windows-desktop/
 https://dive.infimind.com/guides/workbench/
 https://dive.infimind.com/guides/voice-control/
+https://dive.infimind.com/guides/voice-commands/
 https://dive.infimind.com/guides/screen-ocr/
 https://dive.infimind.com/guides/desktop-agents/
 https://dive.infimind.com/guides/skydive/
@@ -74,6 +75,7 @@ https://dive.infimind.com/en/guides/mac-permissions/
 https://dive.infimind.com/en/guides/windows-desktop/
 https://dive.infimind.com/en/guides/workbench/
 https://dive.infimind.com/en/guides/voice-control/
+https://dive.infimind.com/en/guides/voice-commands/
 https://dive.infimind.com/en/guides/screen-ocr/
 https://dive.infimind.com/en/guides/desktop-agents/
 https://dive.infimind.com/en/guides/skydive/

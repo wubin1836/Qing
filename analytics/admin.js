@@ -24,6 +24,50 @@ function rank(id,key){
 }
 function values(d,r){return [d,r.pv,r.uv,r.ips??"—",r.requests,r.downloads,...['darwin-arm64','darwin-x64','win32-x64'].map(k=>r.platform[k]||0),data.github.daily[d]??'—']}
 function select(d){selected=selected===d?'':d;render();by('refs').parentElement.scrollIntoView({block:'center'})}
+let inventory=null,inventoryError=false
+async function loadInventory(){
+ try{
+  const response=await fetch('/urls.txt',{cache:'no-cache',credentials:'omit'})
+  if(!response.ok)throw Error()
+  const origin='https://dive.infimind.com'
+  const urls=(await response.text()).trim().split(/\r?\n/).map(line=>new URL(line))
+  if(!urls.length||urls.some(u=>u.origin!==origin||u.search||u.hash||!/^\/(?:en\/)?(?:(?:guides|help)\/(?:[a-z0-9-]+\/)?|download\/)?$/.test(u.pathname)))throw Error()
+  inventory=[...new Set(urls.map(u=>u.pathname))]
+  inventoryError=false
+ }catch{inventory=null;inventoryError=true}
+ if(data)searchView()
+}
+function coverage(bots,available){
+ const msg=by('coverageInfo'),list=by('unseen'),save=by('exportUnseen')
+ list.replaceChildren();save.disabled=true;save.onclick=null
+ if(!inventory||!available){
+  msg.textContent=inventoryError?'页面清单读取失败，请刷新重试。':!inventory?'正在读取页面清单…':'所选日期暂无抓取统计。'
+  return
+ }
+ const lang=by('coverageLang').value,engine=by('coverageBot').value
+ const target=inventory.filter(path=>lang==='all'||(lang==='en')===path.startsWith('/en/'))
+ const seen=new Set()
+ for(const [key,row] of bots){
+  if(engine==='all'||key===engine)for(const path of row.paths)seen.add(path)
+ }
+ const absent=target.filter(path=>!seen.has(path))
+ msg.textContent='有抓取记录 '+(target.length-absent.length)+' / '+target.length+' 页，未观察到 '+absent.length+' 页'
+ for(const path of absent){
+  const a=node('a',path)
+  a.href=path;a.target='_blank';a.rel='noreferrer';list.append(a)
+ }
+ if(!absent.length)return
+ save.disabled=false
+ save.onclick=()=>{
+  const content=absent.map(path=>'https://dive.infimind.com'+path).join('\n')+'\n'
+  const a=node('a')
+  a.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}))
+  a.download='Qing-'+engine+'-'+lang+'-unseen.txt'
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ }
+}
+for(const id of ['coverageBot','coverageLang'])by(id).onchange=()=>{if(data)searchView()}
+loadInventory();setInterval(loadInventory,900000)
 function searchView(){
  const slice=selected?rows.filter(([date])=>date===selected):rows
  const entries=new Map(),bots=new Map(),unique=new Set()
@@ -45,6 +89,7 @@ function searchView(){
    bots.set(name,b)
   }
  }
+ coverage(bots,available)
  by('searchDates').textContent=selected||'所选时段 · 有统计记录 '+available+' 天'
  const metrics=document.querySelector('.seoMetrics')
  metrics.replaceChildren()

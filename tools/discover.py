@@ -2,13 +2,13 @@
 from html import escape as e
 from recipes import recipes
 import desktop_agents as agents
-import search_pages, handbook
+import search_pages, handbook, voice_guide, case_notes
 from guides import guides
 from pathlib import Path
 import json, subprocess
 ROOT=Path(__file__).resolve().parents[1]
 categories=[
- ('start','下载与上手','Getting started','install hive-account mac-permissions windows-desktop workbench voice-control screen-ocr'),
+ ('start','下载与上手','Getting started','install hive-account mac-permissions windows-desktop workbench voice-control voice-commands screen-ocr'),
  ('choose','选择电脑助手','Choosing a desktop agent','desktop-agents skydive chatgpt-desktop computer-use codex rpa miniskydive opensky'),
  ('agents','个人智能体与实时交互','Personal agents and live interaction','muse personal-agent antigravity gemini deepseek-flash realtime'),
  ('office','办公自动化','Office workflows','wps meeting-notes wechat-tasks compare-quotes folder-organizer web-summary'),
@@ -108,6 +108,7 @@ def library(en,link,icon,page,heading,description,samples,asset):
   title,intro,*rest=t(zh,us)
   if isinstance(prompt,int):prompt=samples[prompt]
   data[slug]=(title,intro,rest,prompt,mode)
+ data[voice_guide.SLUG]=(*voice_guide.summary(t),[],'','ask')
  data[agents.COMPARE]=agents.comparison(t)
  refs={**external,**agents.sources(en)}
  data['architecture']=(heading,description,[],'','')
@@ -132,6 +133,8 @@ def library(en,link,icon,page,heading,description,samples,asset):
    label={'ask':t('问一问','Ask'),'guide':t('指给我','Guide'),'act':t('帮我做','Act'),'creative':t('创作','Create')}[mode]
    task=f'<div class="taskcode"><div><strong>{label}　/　{t("示例指令","Chinese prompt")}</strong><button id="copysample">{t("复制指令","Copy prompt")}</button></div><p id="tasktext">{e(prompt)}</p></div>' if prompt else ''
    actions=''
+   if slug in ('voice-control','computer-use','skydive','realtime','screen-ocr','chatgpt-desktop'):
+    actions+=f'<a href="{link(voice_guide.PATH)}">{t("12 句电脑语音口令","12 Mandarin commands")} →</a>'
    if slug in search_pages.GUIDES:
     actions+=f'<a href="{link(search_pages.DOWNLOAD)}">{t("Mac 与 Windows 下载","Mac and Windows builds")} ↓</a>'
    if slug in cases:
@@ -149,16 +152,22 @@ def library(en,link,icon,page,heading,description,samples,asset):
    more=[slugs[(i+n)%len(slugs)] for n in (1,2)]
    more+=['architecture' if 'architecture' not in more else 'install']
    more=agents.RELATED.get(slug,more)
+   if slug=='delta-force':more=['windows-desktop','screen-ocr','computer-use']
+   if slug=='bilibili-digest':more=['video-analysis','personal-agent','voice-commands']
+   if slug=='qianchuan-wps':more=['wps','live-break-even','compare-quotes']
+   if slug==voice_guide.SLUG:more=['voice-control','realtime','computer-use']
    if slug=='hive-account':more=['realtime','ai-image-video','hive-errors']
    if slug=='realtime':more=['hive-account','privacy','architecture']
    context=agents.context(slug,t,link,en) if slug in agents.PAGES else ''
    note=agents.note(slug,t) if slug in agents.PAGES else ''
    step_title=t('用同一封通知试一试','Test with the same launch memo') if slug==agents.COMPARE else t('操作步骤','Steps')
    evidence=handbook.showcase(en,link,asset) if slug=='computer-use' else search_pages.proof(slug,t,link)
+   if slug in cases:evidence+=case_notes.render(slug,en,link)
+   instructions=f'<h2>{step_title}</h2>\n<ol>'+''.join('<li>'+e(s)+'</li>' for s in steps)+'</ol>'
+   if slug==voice_guide.SLUG:instructions=voice_guide.render(t,link)
    body=f"""<article class="lesson">{crumb}<h1>{e(title)}</h1><p class="lead">{e(intro)}</p>
 <div class="extras">{actions}</div>{tool}
-{context}<h2>{step_title}</h2>
-<ol>{''.join('<li>'+e(s)+'</li>' for s in steps)}</ol>{task}{note}{evidence}
+{context}{instructions}{task}{note}{evidence}
 <div class="nextread"><h2>{t('继续阅读','Related guides')}</h2>
 {''.join(f'<a href="{link(route(k))}">{e(data[k][0])} →</a>' for k in more)}
 </div><div class="extras"><a href="{link("/")}#download">{t('免费下载轻点 Qing','Download Qing')} ↓</a><a href="{hub}">{t('全部指南','All guides')}</a></div></article>"""

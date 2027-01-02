@@ -1,0 +1,19 @@
+.voicebook p{font-size:16px;line-height:1.85;color:#455978}
+.voice-filter{margin:24px 0 10px}
+.voice-filter input{width:100%;border:1px solid #d3dff4;background:#fff;border-radius:13px;padding:12px 15px;font:inherit;font-size:16px}
+.voice-filter div{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 8px}
+.voice-filter button,.voice-list button{font-size:14px;border-radius:18px;color:#37506f;background:#f2f5fb;padding:7px 13px;font-weight:550}
+.voice-filter button[aria-pressed=true]{background:#172847;color:#fff}
+.voice-filter output{font-size:13px;color:#586680}
+.voice-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.voice-list section{background:white;display:flex;flex-direction:column;align-items:flex-start;border:1px solid #dce6f8;border-radius:20px;padding:21px 22px;box-shadow:0 5px 15px #0b214506;scroll-margin-top:16px}
+.voice-list section:target{border-color:#568bff}
+.voice-list section[hidden]{display:none}
+.voice-list section div{display:flex;gap:6px 9px;width:100%;flex-wrap:wrap;justify-content:space-between;font-weight:550;color:#526588;font-size:13px}
+.voice-list a{color:#174ed0}
+.voice-list h3{font-size:20px;line-height:1.5;margin:15px 0 0;letter-spacing:-.015em}
+.voice-list p{font-size:15px;line-height:1.78;margin:8px 0 18px}
+.voice-list button{color:#1d50c9;background:#eef4ff;margin-top:auto}
+.voice-list button:hover,.voice-filter button:not([aria-pressed=true]):hover{background:#ddeaff}
+.voicebook :focus-visible{outline:3px solid #749cf8;outline-offset:2px}
+@media(max-width:670px){.voice-list{grid-template-columns:1fr}.voice-list h3{font-size:19px}.voice-filter button{padding:7px 11px}}

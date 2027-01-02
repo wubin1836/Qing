@@ -26,3 +26,10 @@ small span:nth-child(4){color:#ac5c09}
 .seoRow span:first-child{text-align:left;overflow-wrap:anywhere}
 #botData .seoRow{grid-template-columns:minmax(84px,1fr) repeat(5,minmax(30px,12%))}
 @media(max-width:760px){.seoMetrics{grid-template-columns:repeat(2,1fr)}.seoRow{font-size:12px}}
+#coverage{border-block:1px solid #e6ebf5;padding:5px 0 4px;margin-top:20px}
+#coverage .filterBar{display:flex;gap:8px;flex-wrap:wrap}
+#coverageInfo{font-size:15px;font-weight:600;color:#193768;font-variant-numeric:tabular-nums}
+#coverage summary{cursor:pointer;color:#154bb6;font-size:14px}
+#coverage button:disabled{opacity:.5;cursor:default}
+#unseen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 12px;max-height:200px;overflow:auto;padding:12px 0}
+#unseen a{font:13px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;color:#325ca8}

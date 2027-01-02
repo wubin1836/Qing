@@ -172,6 +172,7 @@ def render(en,link,page,asset):
         return f'<a href="{href}">{text} <span aria-hidden="true">↗</span></a>'
     pdf=action(PDF,t('中文版 PDF 手册','PDF in Chinese'))
     lab=action(link(path('lab')),t('打开浏览器练习表','Practice table'))
+    commands=action(link('/guides/voice-commands/'),t('12 句语音口令','12 Mandarin commands'))
     def nav(current):
         items=[('',t('帮助中心','Help center'))]+[(k,v[en][0]) for k,v in CHAPTERS.items()]
         return '<aside class="h-nav">'+''.join(f'<a href="{link(path(k))}"'+(' aria-current="page"' if k==current else '')+f'>{name}</a>' for k,name in items)+pdf+'</aside>'
@@ -181,7 +182,7 @@ def render(en,link,page,asset):
         return esc(' '.join(' '.join(row) for row in chapter[3]+[chapter[4]]))
     cards=''.join(f'<a data-search="{keywords(v[en])}" href="{link(path(k))}"><small>0{i}　/　{v[en][0]}</small><strong>{v[en][1]}</strong><span>{v[en][2]}</span></a>' for i,(k,v) in enumerate(CHAPTERS.items(),1))
     body=f'''<article class="h-home"><div class="kicker">QING　 /　 1.2.0</div><h1>{heading}</h1><p>{desc}</p>
-    <div class="h-actions">{pdf}{lab}{action(link('/guides/'),t('全部教程与工具','All guides and tools'))}</div>
+    <div class="h-actions">{pdf}{lab}{commands}{action(link('/guides/'),t('全部教程与工具','All guides and tools'))}</div>
     <div class="h-actions">{action(link('/help/chrome-voice-control/'),t('视频 · 连续点击与改口','Video · Click and interrupt'))}{action(link('/help/qwen-screen-input/'),t('视频 · 确认输入与定位','Video · Review and input'))}</div>
     <label class="h-search" hidden><input type="search" placeholder="{t('搜索权限、千问、语音、Chrome…','Search permissions, Qwen, voice…')}" aria-label="{t('搜索帮助文档','Search help')}"></label>
     <div class="h-grid">{cards}</div><p id="nohelp" hidden role="status">{t('没找到对应章节。试试「权限」或「点击」，也可以浏览全部教程。','No matching chapter. Try “click” or “voice”, or browse all guides.')}</p></article>'''
@@ -195,12 +196,14 @@ def render(en,link,page,asset):
             extra=action(link('/guides/mac-permissions/'),'macOS')+action(link('/guides/windows-desktop/'),'Windows')+action(GH+'/issues',t('反馈问题','Report an issue'))
         if key=='engineering':
             extra=action(link('/guides/architecture/'),t('完整技术报告','Full report'))+action(GH+'/blob/v1.2.0/app/live-drive.cjs','live-drive.cjs')+action(GH+'/blob/v1.2.0/app/duplex.cjs','duplex.cjs')
-        if key=='live-drive':
-            extra+=action(link('/help/chrome-voice-control/'),t('逐步看点击','Click timeline'))
         if key=='tests':
             extra=lab+action(GH+'/blob/v1.2.0/tests/live-drive.test.cjs',t('自动化测试源码','Test code'))
         if key in ('control','live-drive'):
             extra=lab+action(link(path('tests')),t('原速实测录像','Recordings'))+action(link('/guides/privacy/'),t('隐私说明','Privacy'))
+        if key in ('live-drive','troubleshooting'):
+            extra+=commands
+        if key=='live-drive':
+            extra+=action(link('/help/chrome-voice-control/'),t('逐步看点击','Click timeline'))
         if key=='setup':
             extra+=action(link('/download/'),t('对照安装包校验值','Compare checksums'))
         content=''

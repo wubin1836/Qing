@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>轻点 Qing · 运营看板</title><link rel="icon" href="/assets/brand.webp"><link rel="stylesheet" href="admin.css?v=3"><script src="admin.js?v=3" defer></script></head>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>轻点 Qing · 运营看板</title><link rel="icon" href="/assets/brand.webp"><link rel="stylesheet" href="admin.css?v=4"><script src="admin.js?v=4" defer></script></head>
 <body><header><div><img alt="" width="30" height="30" src="/assets/brand.webp">轻点 Qing　<span>运营看板</span><a href="/">查看官网 ↗</a></div></header>
 <main><div class="title"><h1>访问与下载</h1><select id="span" aria-label="时间范围"><option value="1">今天</option><option value="yesterday">昨天</option><option selected value="7">近 7 天</option><option value="30">近 30 天</option><option value="90">近 90 天</option></select><button id="export">导出明细</button></div>
 <p id="time" role="status">正在读取统计…</p>
@@ -7,6 +7,15 @@
 <div class="seoMetrics"></div>
 <div class="twocol"><div><h3>搜索与 AI 引荐 <small>来源与着陆页</small></h3><div id="searchIn"></div></div>
 <div><h3>爬虫请求 <small>按客户端自报标识</small></h3><div id="botData"></div></div></div>
+<div id="coverage">
+<h3>抓取覆盖 <small>对照当前官网页面清单</small></h3>
+<div class="filterBar"><select id="coverageBot" aria-label="爬虫标识">
+<option value="baiduspider">百度 Baiduspider</option><option value="bingbot">Bingbot</option><option value="googlebot">Googlebot</option><option value="oai-searchbot">OAI-SearchBot</option><option value="gptbot">GPTBot</option><option value="sogou web spider">Sogou web spider</option><option value="360spider">360Spider</option><option value="all">全部已识别爬虫</option></select>
+<select id="coverageLang" aria-label="页面语言"><option value="zh">中文页面</option><option value="en">英文页面</option><option value="all">所有语言</option></select><button id="exportUnseen" disabled>导出未观察到的网址</button></div>
+<p id="coverageInfo" aria-live="polite"></p>
+<details><summary>查看未观察到抓取的页面</summary><div id="unseen"></div></details>
+<p>只统计所选日期内可用的日志。新页面上线前可能没有记录，已抓取也不代表已收录。导出的网址每行一条，方便核对或提交。</p>
+</div>
 <p>按请求来源域名统计，可包含付费流量。来源缺失时不推测。抓取页数按各爬虫返回 200 或 304 的网页路径去重，不含资源和下载。爬虫标识可能被冒用，抓取不等于收录。</p></section>
 <div class="twocol"><section><h2>访问来源 <small>按 PV 排序</small></h2><div id="refs"></div></section><section><h2>访问页面 <small>按 PV 排序</small></h2><div id="pages"></div></section></div>
 <section><h2>每日明细 <small>点选日期，查看当天的来源和页面</small></h2><div class="table"><table><thead><tr><th>日期</th><th>PV 浏览量</th><th>UV 访客</th><th>独立 IP</th><th>下载请求</th><th>完整下载</th><th>Mac M 系列</th><th>Mac Intel</th><th>Windows</th><th>GitHub 增量</th></tr></thead><tbody id="days"></tbody></table></div></section>

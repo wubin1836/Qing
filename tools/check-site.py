@@ -49,6 +49,9 @@ class Page(HTMLParser):
 pages={url:Page(root/url[len(base)+1:]/'index.html') for url in urls}
 graph={url:set() for url in urls}
 for item,(url,page) in zip(sitemap,pages.items()):
+    for record in page.json:
+        if record.get('dateModified'):
+            assert record['dateModified']==item.findtext('{*}lastmod'),url
     assert page.h1==1 and page.canonical==[url] and page.title and page.desc,url
     assert url.startswith(base+'/') and '/admin' not in url
     assert page.langs=={v.get('hreflang'):v.get('href') for v in item.findall('{*}link')},url
@@ -142,3 +145,18 @@ for prefix in ('/', '/en/'):
     download=(source/'download/index.html').read_text()
     assert all(item['sha256'] in download for item in manifest.values())
 print('Three homepage cases, embedded tutorial, video sitemap and download checksums OK')
+
+for prefix in ('/', '/en/'):
+    home=base+prefix
+    commands=home+'guides/voice-commands/'
+    for path in ('guides/','help/','help/live-drive/','guides/skydive/','guides/voice-control/'):
+        assert commands in graph[home+path],home+path
+    assert home+'help/chrome-voice-control/' in graph[home+'help/live-drive/']
+    for slug in ('qianchuan-wps','bilibili-digest','delta-force'):
+        assert 'worked-example' in pages[home+'guides/'+slug+'/'].ids
+print('Editorial dates, commands, three use cases and video deep links OK')
+
+for n,prefix in enumerate(['','en']):
+    report=(root/prefix/'guides/qianchuan-wps/index.html').read_text()
+    headers=json.loads((root.parent/'tools/store-example.json').read_text())['headers'][n][1:5]
+    assert all(f'<th scope="col">{label}</th>' in report for label in headers)

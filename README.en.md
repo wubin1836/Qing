@@ -24,7 +24,7 @@ Connect your own AI-HIVE API key for GPT-6.3 Astra, Qwen Omni and the available 
 
 ## Talk and act in Qing 1.2.0
 
-Choose 实时对话 → 一起看窗口, select a window and enable 边聊边做. You can interrupt a sequence by speaking or moving the pointer. The live model can suggest a visible label for a locally recognized command. Qing checks the target and requests approval for inferred actions and text entry. Ordinary calls remain read-only. [How it works](docs/live-drive.md) · [Offline test page](tests/live-drive-lab.html)
+Choose 实时对话 → 一起看窗口, select a window and enable 边聊边做. You can interrupt a sequence by speaking or moving the pointer. The live model can suggest a visible label for a locally recognized command. Qing checks the target and requests approval for inferred actions and text entry. Ordinary calls remain read-only. [12 Mandarin commands with examples](https://dive.infimind.com/en/guides/voice-commands/) · [How it works](docs/live-drive.md) · [Offline test page](tests/live-drive-lab.html)
 
 ### From a voice turn to a click
 

@@ -39,7 +39,7 @@
 | 授权 | 输入和模型建议需要单次确认。插话会取消未完成的步骤，迟到的回复不能沿用旧授权。 | [悬浮控制](app/drive-ui.js) |
 | 复核 | 操作前重读窗口，操作后检查变化。用户仍需检查实际结果。 | [窗口采集](app/sight.js) · [测试](tests/live-drive.test.cjs) |
 
-[用 3 条口令复现操作](https://dive.infimind.com/help/live-drive/) · [实测数据、限制与复现方法](docs/realtime-120.md)
+[12 句中文电脑语音口令](https://dive.infimind.com/guides/voice-commands/) · [用 3 条口令复现操作](https://dive.infimind.com/help/live-drive/) · [实测数据、限制与复现方法](docs/realtime-120.md)
 
 ## 窗口缩小，对话继续
 

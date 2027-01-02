@@ -5,6 +5,7 @@ from html import escape
 import json
 import paper, discover, handbook
 import search_pages as search
+import voice_guide
 import desktop_agents as agents
 base=Path(__file__).resolve().parents[1]
 out=base/'website'
@@ -19,6 +20,14 @@ def icon(name):
 def brand():return f'<a class="brand" href="{link("/")}"><img src="{asset("brand.webp")}" width="32" height="32" alt="">轻点 <b>Qing</b></a>'
 def asset(name):
  return '/assets/'+name+'?v='+sha256((out/'assets'/name).read_bytes()).hexdigest()[:12]
+def revision(path):
+ revised='2026-12-31' if path in ['/','/guides/','/guides/realtime/','/guides/voice-control/','/guides/privacy/'] else '2026-12-30'
+ if path in {discover.route(slug) for slug in agents.PAGES}:revised=agents.REVISED
+ if path in ('/','/guides/',paper.ROUTE) or path in {discover.route(k) for k in ('realtime','hive-account','privacy','skydive','mcp-server','cli-tools','mcp-cli')}:revised='2027-01-01'
+ if path.startswith('/help/') or path in ('/','/guides/',paper.ROUTE) or path in {discover.route(k) for k in ('voice-control','privacy','realtime','skydive','cli-tools','mac-permissions','windows-desktop','install','hive-account','computer-use')}:revised=handbook.DATE
+ if path in search.REVISED:revised=search.DATE
+ if path==voice_guide.PATH or path in {discover.route(k) for k in discover.cases}:revised='2027-01-02'
+ return revised
 def page(path,title,desc,content,home=False):
  lang=t('zh-CN','en')
  url=site+link(path)
@@ -30,8 +39,8 @@ def page(path,title,desc,content,home=False):
  help_page=path.startswith('/help/')
  watch=path in search.WATCH
  download_page=path==search.DOWNLOAD
- if path in search.REVISED:data['dateModified']=search.DATE
  guide=path not in ('/guides/','/help/') and not home
+ if path in search.REVISED or path==voice_guide.PATH or slug in discover.cases:data['dateModified']=revision(path)
  if home:
   data.update(image=site+'/assets/qing.png',operatingSystem='macOS 14+, Windows x64',
               applicationCategory='ProductivityApplication',softwareVersion=ver,sameAs=gh,
@@ -43,13 +52,15 @@ def page(path,title,desc,content,home=False):
  if help_page:
   data.update(handbook.metadata(slug if guide else '',english,asset),dateModified=handbook.DATE)
  art=site+'/assets/'+(t('shop.jpg','shop-en.jpg') if home else 'qing-120-01.jpg' if help_page else discover.picture(slug))
+ if slug=='qianchuan-wps':art=site+'/assets/'+t('shop.jpg','shop-en.jpg')
+ if slug=='delta-force':art=site+'/assets/qing.png'
  if watch:art=search.vedition(search.WATCH.index(path)+1,english,asset)['thumbnailUrl']
  org={'@type':'Organization','name':'轻点 Qing','url':site+'/'}
  website={'@type':'WebSite','@id':site+'/#website','name':'轻点 Qing','alternateName':'Qing','url':site+'/','inLanguage':['zh-CN','en'],'publisher':org}
  data.pop('@context')
  data.update(image=data.get('image',art))
  if guide and slug in agents.PAGES:
-  data.update(agents.metadata(slug,english))
+  data.update(agents.metadata(slug,english),dateModified=revision(path))
  graph=[data]
  if home:
   graph.extend([website,{'@type':'WebPage','name':title,'url':url,'isPartOf':{'@id':website['@id']},'inLanguage':lang}])
@@ -72,6 +83,10 @@ def page(path,title,desc,content,home=False):
   extra+=f'<link rel="stylesheet" href="{asset("handbook.css")}">'
  if help_page:
   extra+=f'<script defer src="{asset("handbook.js")}"></script>'
+ if slug in discover.cases:
+  extra+=f'<link rel="stylesheet" href="{asset("case-notes.css")}">'
+ if path==voice_guide.PATH:
+  extra+=f'<link rel="stylesheet" href="{asset("voice-guide.css")}"><script defer src="{asset("voice-guide.js")}"></script>'
  if watch or download_page:
   extra+=f'<link rel="stylesheet" href="{asset("release.css")}"><script defer src="{asset("release.js")}"></script>'
  if home or slug in agents.PAGES:
@@ -269,11 +284,7 @@ if __name__=='__main__':
   stem=url[len(site):].removeprefix('/en/')
   path='/'+stem.lstrip('/')
   alternates=''.join(f'<xhtml:link rel="alternate" hreflang="{lang}" href="{href}"/>' for lang,href in [('zh-CN',site+path),('en',site+'/en'+path),('x-default',site+path)])
-  revised='2026-12-31' if path in ['/','/guides/','/guides/realtime/','/guides/voice-control/','/guides/privacy/'] else '2026-12-30'
-  if path in {discover.route(slug) for slug in agents.PAGES}:revised=agents.REVISED
-  if path in ('/','/guides/',paper.ROUTE) or path in {discover.route(k) for k in ('realtime','hive-account','privacy','skydive','mcp-server','cli-tools','mcp-cli')}:revised='2027-01-01'
-  if path.startswith('/help/') or path in ('/','/guides/',paper.ROUTE) or path in {discover.route(k) for k in ('voice-control','privacy','realtime','skydive','cli-tools','mac-permissions','windows-desktop','install','hive-account','computer-use')}:revised=handbook.DATE
-  if path in search.REVISED:revised=search.DATE
+  revised=revision(path)
   entries.append(f'<url><loc>{url}</loc><lastmod>{revised}</lastmod>{alternates}</url>')
  (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+'\n'.join(entries)+'\n</urlset>\n')
  (out/'urls.txt').write_text('\n'.join(urls)+'\n')

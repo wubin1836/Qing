@@ -11,3 +11,5 @@ This optional dashboard uses only website request logs and public release counts
 Page totals include the homepage, guides and help chapters in both languages. Video, caption and handbook assets do not count as page views or desktop downloads.
 
 The dashboard separates search and AI referrals from crawler requests. Attribution uses the available referrer host and landing path. A missing referrer cannot identify the traffic source. Crawler names come from unverified user-agent strings. Visits to a URL or a sitemap do not establish indexing or ranking. Downloads of the installer remain distinct from visits to the download page.
+
+The protected dashboard compares the selected reporting period with the current public /urls.txt. Its crawler and language filters count only sitemap pages with successful crawler requests. The text export lists canonical URLs with no matching observations in the available logs, including pages that were published later. It is not an index coverage report.
