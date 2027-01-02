@@ -112,3 +112,33 @@ for prefix in ('/', '/en/'):
         for key in ('contentUrl','thumbnailUrl'):
             assert (root/urlsplit(video[key]).path[1:]).is_file()
 print('Release downloads, handbook, help and recording metadata OK')
+
+# Keep use cases on the homepage and the longer walkthrough in the guide.
+assert (root/'urls-zh.txt').read_text().splitlines()==[u for u in urls if not u.startswith(base+'/en/')]
+assert 'Sitemap: '+base+'/video-sitemap.xml' in (root/'robots.txt').read_text().splitlines()
+video_index=ElementTree.parse(root/'video-sitemap.xml').getroot()
+assert len(video_index)==4
+assert {item.findtext('{*}loc') for item in video_index}=={
+    base+prefix+'help/'+slug+'/' for prefix in ['/','/en/'] for slug in ('chrome-voice-control','qwen-screen-input')}
+for item in video_index:
+    dest=item.findtext('{*}loc')
+    video,=[v for v in pages[dest].json if v['@type']=='VideoObject']
+    for element,key in [('content_loc','contentUrl'),('thumbnail_loc','thumbnailUrl')]:
+        asset=item.findtext('{*}video/{*}'+element)
+        assert asset==video[key] and asset.startswith(base+'/assets/'),dest
+        assert (root/urlsplit(asset).path[1:]).is_file(),asset
+manifest=json.loads((root.parent/'tools'/'releases'/(version+'.json')).read_text())
+for prefix in ('/', '/en/'):
+    source=root/prefix[1:]
+    home=(source/'index.html').read_text()
+    assert home.index('id="demo"') < home.index('id="realtime"')
+    assert '<video' not in home and '点击数据，然后点击筛选' not in home
+    assert home.count('data-example=')==3
+    for case in ('shop','tim','game'):
+        assert home.count('data-example="'+case+'"')==home.count('data-case="'+case+'"')==1
+    guide=(source/'guides/computer-use/index.html').read_text()
+    assert 'id="live-drive"' in guide and '<video' in guide
+    assert expected<=set(pages[base+prefix+'download/'].links)
+    download=(source/'download/index.html').read_text()
+    assert all(item['sha256'] in download for item in manifest.values())
+print('Three homepage cases, embedded tutorial, video sitemap and download checksums OK')

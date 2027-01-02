@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Sitemap: https://dive.infimind.com/sitemap.xml
+Sitemap: https://dive.infimind.com/video-sitemap.xml

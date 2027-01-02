@@ -1,0 +1,14 @@
+{
+  "darwin-arm64": {
+    "bytes": 311633053,
+    "sha256": "e8aca38f3d4dda3d272c45a93459a718b58062e2aa4bcea62472a9b41cf02fd2"
+  },
+  "darwin-x64": {
+    "bytes": 321453886,
+    "sha256": "038c985397fbad9b4b19efb90410723a7260fe1d2e3c376a7fa3020e1ffa14b0"
+  },
+  "win32-x64": {
+    "bytes": 347086171,
+    "sha256": "16282c5800e2730eeb064f7500626c2846c7fad57bebf41fe3b98cff2c305b79"
+  }
+}

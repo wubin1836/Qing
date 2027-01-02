@@ -1,5 +1,8 @@
 https://dive.infimind.com/guides/architecture/
 https://dive.infimind.com/
+https://dive.infimind.com/download/
+https://dive.infimind.com/help/chrome-voice-control/
+https://dive.infimind.com/help/qwen-screen-input/
 https://dive.infimind.com/help/
 https://dive.infimind.com/help/setup/
 https://dive.infimind.com/help/live-drive/
@@ -54,6 +57,9 @@ https://dive.infimind.com/guides/privacy/
 https://dive.infimind.com/guides/
 https://dive.infimind.com/en/guides/architecture/
 https://dive.infimind.com/en/
+https://dive.infimind.com/en/download/
+https://dive.infimind.com/en/help/chrome-voice-control/
+https://dive.infimind.com/en/help/qwen-screen-input/
 https://dive.infimind.com/en/help/
 https://dive.infimind.com/en/help/setup/
 https://dive.infimind.com/en/help/live-drive/

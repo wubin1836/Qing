@@ -4,6 +4,7 @@ from hashlib import sha256
 from html import escape
 import json
 import paper, discover, handbook
+import search_pages as search
 import desktop_agents as agents
 base=Path(__file__).resolve().parents[1]
 out=base/'website'
@@ -25,15 +26,24 @@ def page(path,title,desc,content,home=False):
  data={'@context':'https://schema.org','@type':'SoftwareApplication' if home else 'WebPage','name':'轻点 Qing' if home else title,'url':url,'description':desc,'inLanguage':lang}
  if path==paper.ROUTE:
   data.update({'@type':'TechArticle','headline':title,'version':paper.VERSION,'author':{'@type':'Organization','name':'Qing','url':site+'/'},'image':site+'/assets/architecture-'+t('zh','en')+'.svg'})
- if home:data.update(image=site+'/assets/qing.png',featureList=['Full-duplex voice','Floating window','Selected-window sharing','Computer Use','MCP','CLI'],operatingSystem='macOS 14+, Windows x64',applicationCategory='ProductivityApplication',softwareVersion=ver,offers={'@type':'Offer','price':0,'priceCurrency':'CNY'},downloadUrl=gh+'/releases/tag/v'+ver,sameAs=gh,license=gh+'/blob/main/LICENSE')
  slug=path.rstrip('/').split('/')[-1]
  help_page=path.startswith('/help/')
+ watch=path in search.WATCH
+ download_page=path==search.DOWNLOAD
+ if path in search.REVISED:data['dateModified']=search.DATE
  guide=path not in ('/guides/','/help/') and not home
  if home:
-  data.update(downloadUrl=site+link('/')+'#download',softwareHelp={'@type':'WebPage','url':site+link('/help/')},releaseNotes=gh+'/releases/tag/v'+ver,license=gh+'/blob/main/LICENSE',featureList=['Full-duplex voice','Interruptible window actions','OCR','Computer Use','MCP','CLI'])
+  data.update(image=site+'/assets/qing.png',operatingSystem='macOS 14+, Windows x64',
+              applicationCategory='ProductivityApplication',softwareVersion=ver,sameAs=gh,
+              offers={'@type':'Offer','price':0,'priceCurrency':'CNY'},softwareHelp={'@type':'WebPage','url':site+link('/help/')},releaseNotes=gh+'/releases/tag/v'+ver,license=gh+'/blob/main/LICENSE',featureList=['Full-duplex voice','Interruptible window actions','OCR','Computer Use','MCP','CLI'])
+ if download_page:
+  data.update({'@type':'WebPage','about':{'@id':site+'/#qing','@type':'SoftwareApplication','name':'轻点 Qing','url':site+link('/')}})
+ if home:
+  data.update({'@id':site+'/#qing','alternateName':['Qing','轻点'],'url':url,'downloadUrl':site+link(search.DOWNLOAD)})
  if help_page:
   data.update(handbook.metadata(slug if guide else '',english,asset),dateModified=handbook.DATE)
- art=site+'/assets/'+('qing-120-01.jpg' if help_page or home else discover.picture(slug))
+ art=site+'/assets/'+(t('shop.jpg','shop-en.jpg') if home else 'qing-120-01.jpg' if help_page else discover.picture(slug))
+ if watch:art=search.vedition(search.WATCH.index(path)+1,english,asset)['thumbnailUrl']
  org={'@type':'Organization','name':'轻点 Qing','url':site+'/'}
  website={'@type':'WebSite','@id':site+'/#website','name':'轻点 Qing','alternateName':'Qing','url':site+'/','inLanguage':['zh-CN','en'],'publisher':org}
  data.pop('@context')
@@ -45,29 +55,38 @@ def page(path,title,desc,content,home=False):
   graph.extend([website,{'@type':'WebPage','name':title,'url':url,'isPartOf':{'@id':website['@id']},'inLanguage':lang}])
  else:
   data['isPartOf']={'@id':website['@id']}
-  if guide:data.update({'@type':'TechArticle','headline':title.split(' | ')[0],'author':org,'publisher':org})
+  if watch:
+   video=search.vedition(search.WATCH.index(path)+1,english,asset)
+   data.update({'@type':'WebPage','mainEntity':{'@id':video['@id']},'headline':video['name'],'publisher':org})
+   graph.append(video)
+  elif download_page:data['headline']=title.split(' | ')[0]
+  elif guide:data.update({'@type':'TechArticle','headline':title.split(' | ')[0],'author':org,'publisher':org})
   else:data['@type']='CollectionPage'
   parts=[('轻点 Qing',site+link('/')),(t('帮助中心','Help center'),site+link('/help/')) if help_page else (t('使用指南','Guides'),site+link('/guides/'))]
+  if download_page:parts=parts[:1]
   if guide:parts.append((data['headline'],url))
   graph.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':n,'name':name,'item':u} for n,(name,u) in enumerate(parts,1)]})
  data={'@context':'https://schema.org','@graph':graph}
- extra='' if home or help_page or path==paper.ROUTE else f'<script defer src="{asset("guides.js")}"></script>'
- if home or help_page:
+ extra='' if home or help_page or download_page or path==paper.ROUTE else f'<script defer src="{asset("guides.js")}"></script>'
+ if help_page or path=='/guides/computer-use/':
   extra+=f'<link rel="stylesheet" href="{asset("handbook.css")}">'
  if help_page:
   extra+=f'<script defer src="{asset("handbook.js")}"></script>'
+ if watch or download_page:
+  extra+=f'<link rel="stylesheet" href="{asset("release.css")}"><script defer src="{asset("release.js")}"></script>'
  if home or slug in agents.PAGES:
   extra+=f'<link rel="stylesheet" href="{asset("agents.css")}">'
  html=f'''<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title><meta name="description" content="{escape(desc)}"><link rel="canonical" href="{url}">
 <link rel="alternate" hreflang="zh-CN" href="{site+path}"><link rel="alternate" hreflang="en" href="{site+'/en'+path}"><link rel="alternate" hreflang="x-default" href="{site+path}">
-<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
-<meta property="og:site_name" content="轻点 Qing"><meta property="og:locale" content="{t('zh_CN','en_US')}"><meta property="og:type" content="{'article' if guide else 'website'}"><meta property="og:title" content="{escape(title)}"><meta property="og:url" content="{url}"><meta property="og:description" content="{escape(desc)}"><meta property="og:image" content="{art}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-video-preview:-1,max-snippet:-1">
+<meta property="og:site_name" content="轻点 Qing"><meta property="og:locale" content="{t('zh_CN','en_US')}"><meta property="og:type" content="{'video.other' if watch else 'article' if guide and not download_page else 'website'}"><meta property="og:title" content="{escape(title)}"><meta property="og:url" content="{url}"><meta property="og:description" content="{escape(desc)}"><meta property="og:image" content="{art}">
+<meta property="og:image:alt" content="{escape(title)}"><meta name="twitter:title" content="{escape(title)}"><meta name="twitter:description" content="{escape(desc)}"><meta name="twitter:image" content="{art}">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{asset("brand.webp")}"><link rel="stylesheet" href="{asset("qing.css")}">
 <script type="application/ld+json">{json.dumps(data,ensure_ascii=False)}</script><script defer src="{asset("qing.js")}"></script>{extra}</head>
-<body><header><nav>{brand()}<div id="links"><a href="{link('/')}#live-drive">{t("边聊边做","Talk and act")}</a><a href="{link('/')}#demo">{t('使用案例','Use cases')}</a><a href="{link('/')}#system">{t('工作原理','How it works')}</a><a href="{link(paper.ROUTE)}">{t('技术报告','Technical report')}</a><a href="{link('/help/')}">{t('帮助中心','Help')}</a></div>
-<div class="end"><a class="lang" href="{other}">{icon('globe')}{t('EN','中文')}</a><a href="{gh}">GitHub {icon('arrow')}</a><a class="dark" href="{link('/')}#download">{t('下载','Download')}</a><button id="menu" aria-controls="links" aria-expanded="false" aria-label="{t('菜单','Menu')}">{icon('menu')}</button></div></nav></header>
+<body><header><nav>{brand()}<div id="links"><a href="{link('/')}#demo">{t('使用案例','Use cases')}</a><a href="{link('/help/live-drive/')}">{t("边聊边做","Talk and act")}</a><a href="{link('/')}#system">{t('工作原理','How it works')}</a><a href="{link(paper.ROUTE)}">{t('技术报告','Technical report')}</a><a href="{link('/help/')}">{t('帮助中心','Help')}</a></div>
+<div class="end"><a class="lang" href="{other}">{icon('globe')}{t('EN','中文')}</a><a href="{gh}">GitHub {icon('arrow')}</a><a class="dark" href="{link('/download/')}">{t('下载','Download')}</a><button id="menu" aria-controls="links" aria-expanded="false" aria-label="{t('菜单','Menu')}">{icon('menu')}</button></div></nav></header>
 <main>{content}</main><footer><div>{brand()}<a href="{gh}">GitHub {icon('arrow')}</a><a href="{gh}/releases">Releases</a><a href="{link('/guides/')}">{t('教程与免费工具','Guides and tools')}</a><a href="{link('/help/')}">{t('在线帮助','Help center')}</a><a href="{handbook.PDF}">{t('PDF 手册','PDF (中文)')}</a><a href="{link('/guides/privacy/')}">{t('隐私说明','Privacy')}</a><a href="{gh}/issues">{t('反馈','Issues')}</a></div>
 <p>{t('轻点由国内团队独立开发，与 OpenAI、Meta、Google、《三角洲行动》无隶属或合作关系。提及的商标归各自权利人所有。','Qing is independently developed in China and unaffiliated with OpenAI, Meta, Google or Delta Force. Trademarks belong to their owners.')}</p><p class="record"><a href="https://infimind.com/" target="_blank" rel="noopener noreferrer">北京极睿科技有限责任公司</a><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备17058102号-7</a></p></footer></body></html>'''
  f=out/link(path).lstrip('/')/'index.html'
@@ -93,7 +112,7 @@ def originals(group,output=None):
  views=[]
  buttons=[]
  for i,(src,title,dest) in enumerate(frames):
-  eager='loading="lazy" decoding="async" fetchpriority="low"'
+  eager='loading="eager" decoding="async" fetchpriority="high"' if i==0 and group=='shop' else 'loading="lazy" decoding="async" fetchpriority="low"'
   preview=src.replace('.1920x1080.','.600x338.')
   views.append(f'''<figure class="actual" data-view="{i}" {'' if not i else 'hidden'}><button class="expand" aria-label="{t("放大","Enlarge")} {title}">
 <img alt="{title} · {source}" src="{src}" referrerpolicy="no-referrer" {eager}><span>{icon("arrow")}</span></button>
@@ -180,17 +199,17 @@ def home(feature):
  archs=[('darwin-arm64',t('Apple 芯片','Apple silicon'),'297 MiB'),('darwin-x64','Intel','307 MiB'),('win32-x64','x64','331 MiB')]
  def download(a):return '/downloads/Qing-'+ver+'-'+a+'.zip'
  hero=f'''<div class="hero">
-<a class="qingMascot" href="{link('/guides/personal-agent/')}"><img src="{asset('qing.webp')}" width="150" height="150" fetchpriority="high" alt="{t('抱着纸飞机的轻点蓝兔 · 了解个人助手','Qing and a paper plane · Meet your personal agent')}"></a>
+<a class="qingMascot" href="{link('/guides/personal-agent/')}"><img src="{asset('qing.webp')}" width="150" height="150" fetchpriority="high" alt="{t('抱着纸飞机的轻点蓝兔，了解个人助手','Qing’s blue bunny with a paper plane. Meet your personal agent.')}"><span>{t('嗨，我是点点！','Hi, I’m Didi!')}</span></a>
 <a class="pill" href="{gh}/releases/tag/v{ver}"><i></i> {t("国产 Skydive　·　开源永久免费","Open source　·　Free forever")}　·　v{ver} {icon("next")}</a>
 <h1>{t('轻轻一点，<br class="mobilebreak">让工作生活<span>轻松一点。</span>','One little click.<wbr> <span>A little more ease.</span>')}</h1>
-<p>{t('把窗口指给轻点，说出下一步。','Choose a window and say what to do. ')}<br class="mobilebreak">{t('边聊边做，随时改口。','Interrupt whenever you want.')}</p>
-<div class="actions"><a class="primary" href="#download">{icon("down")}{t("免费下载轻点","Download Qing")}</a><a class="outline" href="#live-drive">{icon("play")} {t("看实机操作","Watch it work")}</a></div>
+<p>{t('用中文语音控制电脑，让轻点点击、输入、滚动。','Control a Mac or Windows app by voice. ')}<br class="mobilebreak">{t('边聊边做，随时改口。','Interrupt whenever you want.')}</p>
+<div class="actions"><a class="primary" href="#download">{icon("down")}{t("免费下载轻点","Download Qing")}</a><a class="outline" href="#demo">{t("看看轻点能做什么","Explore use cases")} {icon("next")}</a></div>
 <div class="platforms">{''.join(f'<a href="{download(a)}" download>{"Windows" if "win32" in a else "Mac"} · {l}</a>' for a,l,_ in archs)}</div></div>'''
  methods=[('mcp','MCP',t('接通工具','Connect tools'),t('在「软件与工具」中查看服务提供的能力。接入后，按工具定义传递参数，拿回结构化结果。','Discover what a connected server can do, pass structured arguments and read its output.')),
  ('cli','CLI',t('直接执行命令','Use a command'),t('遇到格式化代码这类有标准做法的任务，可以调用已接入的 Prettier。换一个文件，也能沿用同一套规则。','Format code with a supported tool like Prettier. Apply the same rules to the next file without navigating editor menus.')),
  ('cursor','Computer Use',t('在窗口里操作','Work on screen'),t('软件里只有按钮可点？选定窗口，让轻点标出位置，或授权它点击、输入和滚动。画面变了，先重新核对。','Select a window for guidance or authorize clicks, typing and scrolling. The target is checked again if the view changes.'))]
  live=f"""<section class="duplexFeature" id="realtime">
- <div class="dock-copy">
+ <div class="dock-copy" id="live-drive">
  <div class="kicker">{t('悬浮对话　/　全双工语音','FLOATING VOICE　/　FULL DUPLEX')}</div>
  <h2>{t('窗口缩小，<br>对话继续。','Less window.<br>Same conversation.')}</h2>
  <p>{t('正在看报表？选中那个窗口，直接问轻点。听到一半改口，或点「打断」停下播报。回到工作台，对话还在。','Select one report window. Ask a question, interrupt, then return to the workspace on the same call.')}</p>
@@ -228,8 +247,8 @@ def home(feature):
  downloads=f'''<section class="block get" id="download"><div class="kicker">QING　/　v{ver}</div><h2>{t('在你的电脑上，试试轻点。','Get Qing for your desktop.')}</h2>
 <p>{t('客户端永久免费。用自己的 AI-HIVE 账号连接对话、实时语音、图片和视频，模型权限和蜂蜜用量随账号走。','The app is free. Connect your AI-HIVE account for chat, live voice, images and video. Access and charges follow your account.')}</p>
 <div class="builds">{''.join(f'<a href="{download(a)}" download><strong>{"Windows" if "win32" in a else "macOS 14+"} · {l}</strong><small>ZIP　{size}</small>{icon("down")}</a>' for a,l,size in archs)}</div>
-<div class="more"><a href="{link('/help/')}">{t('帮助中心','Help')}</a><a href="{handbook.PDF}">{t('PDF 使用手册','PDF (中文)')}</a><a href="{link('/guides/hive-account/')}">{t('绑定我的 AI-HIVE','Connect AI-HIVE')}</a><a href="/downloads/SHA256SUMS.txt">SHA-256</a><a href="{link('/guides/install/')}">{t("安装帮助","Install guide")}</a><a href="{gh}/releases/tag/v{ver}">GitHub Releases ↗</a></div></section>'''
- page('/',t("轻点 Qing｜国产 Skydive、Muse 开源替代 · AI 语音控制电脑","Qing | Open-source voice control for Mac and Windows"),t("寻找 Skydive 或 Muse 的国产替代方案？轻点 Qing 是独立开发的开源 Personal Agent，支持 Mac 和 Windows。说一句话让 Chrome 连续点击，滚动途中也能改口。查看全双工语音实测、安装与开源原理。使用自己的 AI-HIVE 账号，结合 MCP、CLI 和电脑操作整理资料、分析报表。客户端永久免费，云端模型另计费。","Explore Qing, a Chinese alternative to Skydive and Muse. Control Chrome by voice and interrupt a sequence. See recordings, MCP and CLI support. Free client, separate model fees."),hero+handbook.showcase(english,link,asset)+live+cases()+account+system+examplesHTML+rpa+discover.teasers(english,link,icon)+downloads,True)
+<div class="more"><a href="{link('/download/')}">{t('下载与文件校验','Downloads and checksums')}</a><a href="{link('/help/')}">{t('帮助中心','Help')}</a><a href="{handbook.PDF}">{t('PDF 使用手册','PDF (中文)')}</a><a href="{link('/guides/hive-account/')}">{t('绑定我的 AI-HIVE','Connect AI-HIVE')}</a><a href="/downloads/SHA256SUMS.txt">SHA-256</a><a href="{link('/guides/install/')}">{t("安装帮助","Install guide")}</a><a href="{gh}/releases/tag/v{ver}">GitHub Releases ↗</a></div></section>'''
+ page('/',t("轻点 Qing 官网｜中文 AI 电脑助手，国产 Skydive 与 Muse 开源替代","Qing | Open-source voice control for Mac and Windows"),t("轻点 Qing 是开源的中文 Personal Agent，支持 Mac 和 Windows。用语音控制电脑，结合 MCP 和 CLI 处理任务。查看千牛与千川经营日报、B 站简报和游戏操作案例，免费下载客户端。云端模型由个人 AI-HIVE 账号计费。","Explore Qing, a Chinese alternative to Skydive and Muse. Explore store reports, Bilibili digests and game control with voice, MCP and CLI support. Free client, separate model fees."),hero+cases()+live+account+system+examplesHTML+rpa+discover.teasers(english,link,icon)+downloads,True)
 if __name__=='__main__':
  samples=discover.build_data()
  import subprocess
@@ -239,8 +258,10 @@ if __name__=='__main__':
   heading,description,article,feature=paper.render(english,gh,asset)
   page(paper.ROUTE,heading+t(' | 轻点技术报告',' | Qing technical report'),description,article)
   home(feature)
+  search.downloads(ver,english,link,page,icon)
+  for n in (1,2):search.watch(n,english,link,page,asset)
   handbook.render(english,link,page,asset)
-  discover.library(english,link,icon,page,heading,description,samples)
+  discover.library(english,link,icon,page,heading,description,samples,asset)
  assert len(set(urls))==len(urls)
  # Record substantive editorial revisions. A rebuild alone must not change dates.
  entries=[]
@@ -252,7 +273,10 @@ if __name__=='__main__':
   if path in {discover.route(slug) for slug in agents.PAGES}:revised=agents.REVISED
   if path in ('/','/guides/',paper.ROUTE) or path in {discover.route(k) for k in ('realtime','hive-account','privacy','skydive','mcp-server','cli-tools','mcp-cli')}:revised='2027-01-01'
   if path.startswith('/help/') or path in ('/','/guides/',paper.ROUTE) or path in {discover.route(k) for k in ('voice-control','privacy','realtime','skydive','cli-tools','mac-permissions','windows-desktop','install','hive-account','computer-use')}:revised=handbook.DATE
+  if path in search.REVISED:revised=search.DATE
   entries.append(f'<url><loc>{url}</loc><lastmod>{revised}</lastmod>{alternates}</url>')
  (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+'\n'.join(entries)+'\n</urlset>\n')
  (out/'urls.txt').write_text('\n'.join(urls)+'\n')
- (out/'robots.txt').write_text('User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: '+site+'/sitemap.xml\n')
+ search.video_map(out,asset)
+ (out/'urls-zh.txt').write_text(''.join(u+'\n' for u in urls if not u.startswith(site+'/en/')))
+ (out/'robots.txt').write_text('User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: '+site+'/sitemap.xml\nSitemap: '+site+'/video-sitemap.xml\n')

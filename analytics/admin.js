@@ -24,6 +24,45 @@ function rank(id,key){
 }
 function values(d,r){return [d,r.pv,r.uv,r.ips??"—",r.requests,r.downloads,...['darwin-arm64','darwin-x64','win32-x64'].map(k=>r.platform[k]||0),data.github.daily[d]??'—']}
 function select(d){selected=selected===d?'':d;render();by('refs').parentElement.scrollIntoView({block:'center'})}
+function searchView(){
+ const slice=selected?rows.filter(([date])=>date===selected):rows
+ const entries=new Map(),bots=new Map(),unique=new Set()
+ let hits=0,available=0
+ for(const [date] of slice){
+  const day=data.search?.[date]
+  if(!day)continue
+  available++
+  for(const [origin,paths] of Object.entries(day.entries)){
+   for(const [path,n] of Object.entries(paths)){
+    const label=origin+'　'+path
+    entries.set(label,(entries.get(label)||0)+n);hits+=n
+   }
+  }
+  for(const [name,record] of Object.entries(day.bots)){
+   const b=bots.get(name)||{paths:new Set(),views:0,maps:0,err:0,robots:0}
+   for(const [url,n] of Object.entries(record.pages)){b.paths.add(url);unique.add(url);b.views+=n}
+   b.err+=record.errors;b.maps+=record.maps;b.robots+=record.robots
+   bots.set(name,b)
+  }
+ }
+ by('searchDates').textContent=selected||'所选时段 · 有统计记录 '+available+' 天'
+ const metrics=document.querySelector('.seoMetrics')
+ metrics.replaceChildren()
+ for(const [name,val] of [['搜索与 AI 引荐 PV',hits],['有引荐的着陆页',new Set([...entries.keys()].map(k=>k.split('　')[1])).size],['爬虫访问的不同页面',unique.size],['站点地图请求',[...bots.values()].reduce((v,row)=>v+row.maps,0)]]){
+  const el=node('div',name);el.append(node('b',available?val:'—'));metrics.append(el)
+ }
+ function table(id,cols,items,noData){
+  const el=by(id);el.replaceChildren()
+  if(!items.length){el.append(node('p',noData));return}
+  for(const row of [cols,...items]){
+   const r=node('div',null,'seoRow')
+   r.append(...row.map(cell=>node('span',cell)))
+   el.append(r)
+  }
+ }
+ table('searchIn',['来源与路径','PV'],[...entries].sort((a,b)=>b[1]-a[1]),'还没有可识别的搜索或 AI 引荐。')
+ table('botData',['标识','页数','请求','地图','规则','错误'],[...bots].sort((a,b)=>b[1].views-a[1].views).map(([key,b])=>[key,b.paths.size,b.views,b.maps,b.robots,b.err]),'暂未观察到相关爬虫。')
+}
 function render(){
  if(!data)return
  const span=by('span').value
@@ -52,7 +91,7 @@ function render(){
   by('chart').prepend(pair)
  }
  by('dates').replaceChildren(node('span',rows.at(-1)[0]),node('span',rows[0][0]))
- rank('refs','sources');rank('pages','pages')
+ searchView();rank('refs','sources');rank('pages','pages')
 }
 by('span').onchange=()=>{selected='';render()}
 by('export').onclick=()=>{

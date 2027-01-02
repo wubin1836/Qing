@@ -2,6 +2,7 @@
 from html import escape as e
 from recipes import recipes
 import desktop_agents as agents
+import search_pages, handbook
 from guides import guides
 from pathlib import Path
 import json, subprocess
@@ -18,7 +19,7 @@ overrides={
  'skydive':('国产 Skydive 怎么选？轻点的语音、看屏与电脑操作','A Chinese Skydive alternative for Mac and Windows'),
  'install':('轻点 Qing 免费下载与安装指南，Mac 和 Windows 怎么选？','Download and install Qing for Mac and Windows'),
  'mcp-cli':('MCP、CLI 与 Computer Use 如何配合控制软件？','MCP, CLI and Computer Use in one desktop assistant'),
- 'computer-use':('Computer Use 教程，让 AI 打开 Chrome 搜索 4399','Computer Use tutorial for Chrome and 4399'),
+ 'computer-use':('Computer Use 中文教程，如何让 AI 操作 Chrome？','Computer Use tutorial for Chrome'),
  'rpa':('AI Agent 和传统 RPA 有什么区别？','Desktop AI agents and RPA compared'),
  'codex':('用习惯了 Codex，怎样用对话控制桌面软件？','From Codex-style chat to desktop automation'),
  'miniskydive':('MiniSkydive 与轻点 Qing 对比，开源电脑助手怎么装？','MiniSkydive vs Qing for open-source desktop control'),
@@ -86,7 +87,7 @@ def calculator(slug,t):
   fields+=f'<label>{label}<input type="number" inputmode="{"numeric" if units else "decimal"}" min="{1 if units else 0.01 if positive else 0}" max="{limit}" step="{1 if units else 0.01}" value="{val}" required></label>'
  return f"""<div class="trial" data-math="{k}" hidden><div><strong>{t("免费试算 · 金额单位为元","Try it · CNY")}</strong><button data-reset>{t("恢复示例","Reset")}</button></div><div class="fields">{fields}</div>
 <output aria-live="polite"></output><small>{t('仅在此浏览器内计算。下方指令会同步更新。','Computed in this browser. The prompt updates with your values.')}</small></div>"""
-def library(en,link,icon,page,heading,description,samples):
+def library(en,link,icon,page,heading,description,samples,asset):
  def t(a,b):return b if en else a
  data={}
  for slug,zh,us,cn,eng in guides:
@@ -117,7 +118,7 @@ def library(en,link,icon,page,heading,description,samples):
  top=f"""<section class="library"><div class="eyeline">QING　/　{t('使用指南','GUIDES')}</div>
 <h1>{t('想让 AI 帮你做什么？','What would you like to do?')}</h1>
 <p>{summary}</p><input hidden id="findguide" type="search" aria-label="{t('搜索教程','Search guides')}" placeholder="{t('搜索教程、软件或问题，例如 WPS、投产比、Skydive','Search by task, app or question')}">
-<div class="topics"><a href="{link('/help/')}">{t('帮助中心与 PDF 手册','Help and handbook')} ↗</a>{''.join(f'<a href="#{k}">{t(a,b)}</a>' for k,a,b,_ in categories)}</div><p role="status" id="found" hidden></p>"""
+<div class="topics"><a href="{link('/download/')}">{t('系统选择与校验','Download and verify')} ↗</a><a href="{link('/help/')}">{t('帮助中心与 PDF 手册','Help and handbook')} ↗</a>{''.join(f'<a href="#{k}">{t(a,b)}</a>' for k,a,b,_ in categories)}</div><p role="status" id="found" hidden></p>"""
  for category,cn,eng,keys in categories:
   group=t(cn,eng)
   slugs=keys.split()
@@ -131,6 +132,8 @@ def library(en,link,icon,page,heading,description,samples):
    label={'ask':t('问一问','Ask'),'guide':t('指给我','Guide'),'act':t('帮我做','Act'),'creative':t('创作','Create')}[mode]
    task=f'<div class="taskcode"><div><strong>{label}　/　{t("示例指令","Chinese prompt")}</strong><button id="copysample">{t("复制指令","Copy prompt")}</button></div><p id="tasktext">{e(prompt)}</p></div>' if prompt else ''
    actions=''
+   if slug in search_pages.GUIDES:
+    actions+=f'<a href="{link(search_pages.DOWNLOAD)}">{t("Mac 与 Windows 下载","Mac and Windows builds")} ↓</a>'
    if slug in cases:
     actions+=f'<a href="{link("/")}#{cases[slug]}">{t("查看图文演示","View example")} →</a>'
    if slug=='qianchuan-wps':
@@ -151,10 +154,11 @@ def library(en,link,icon,page,heading,description,samples):
    context=agents.context(slug,t,link,en) if slug in agents.PAGES else ''
    note=agents.note(slug,t) if slug in agents.PAGES else ''
    step_title=t('用同一封通知试一试','Test with the same launch memo') if slug==agents.COMPARE else t('操作步骤','Steps')
+   evidence=handbook.showcase(en,link,asset) if slug=='computer-use' else search_pages.proof(slug,t,link)
    body=f"""<article class="lesson">{crumb}<h1>{e(title)}</h1><p class="lead">{e(intro)}</p>
 <div class="extras">{actions}</div>{tool}
 {context}<h2>{step_title}</h2>
-<ol>{''.join('<li>'+e(s)+'</li>' for s in steps)}</ol>{task}{note}
+<ol>{''.join('<li>'+e(s)+'</li>' for s in steps)}</ol>{task}{note}{evidence}
 <div class="nextread"><h2>{t('继续阅读','Related guides')}</h2>
 {''.join(f'<a href="{link(route(k))}">{e(data[k][0])} →</a>' for k in more)}
 </div><div class="extras"><a href="{link("/")}#download">{t('免费下载轻点 Qing','Download Qing')} ↓</a><a href="{hub}">{t('全部指南','All guides')}</a></div></article>"""

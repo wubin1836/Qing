@@ -57,4 +57,25 @@ class Test(unittest.TestCase):
  def test_disjoint_days(self):
   r=aggregate([self.file(status=206,range='bytes 0-49/100',bytes=50),self.file(date='2026-12-29T20:45:11+08:00',status=206,range='bytes 50-99/100',bytes=50)],self.size)
   self.assertEqual(sum(day['downloads'] for day in r.values()),0)
+
+class TestSearch(unittest.TestCase):
+ def test_sources(self):
+  seo={}
+  fixture=Test();fixture.setUp();events=[fixture.line(uri=u,ref=r,ua=ua) for u,r,ua in [
+   ('/download/index.html','www.baidu.com','Browser'),('/en/download/','examplegoogle.com','Browser'),
+   ('/help/qwen-screen-input/','www.google.com.hk','Browser'),('/','chatgpt.com','Browser'),
+   ('/assets/app.js','www.baidu.com','Browser'),('/help/','bing.com','bingbot'),
+   ('/','www.baidu.com.evil.invalid','Browser')]]
+  report=aggregate(events,{},seo=seo)['2026-12-30']
+  self.assertEqual(report['pv'],5)
+  self.assertEqual(seo['2026-12-30']['entries'],{'百度':{'/download/':1},'Google':{'/help/qwen-screen-input/':1},'ChatGPT':{'/':1}})
+ def test_bot(self):
+  seo={}
+  fixture=Test();fixture.setUp();rows=[fixture.line(ua='Baiduspider',uri=url,status=status) for url,status in [
+   ('/guides/voice-control/index.html',200),('/guides/voice-control/',304),('/robots.txt',200),
+   ('/assets/qing.js',200),('/video-sitemap.xml',200),('/help/missing/',404),('/admin/',401)]]
+  self.assertEqual(aggregate(rows,{},seo=seo),{})
+  self.assertEqual(seo['2026-12-30']['bots']['baiduspider'],dict(pages={'/guides/voice-control/':2},maps=1,robots=1,errors=1))
+  self.assertNotIn('192.0.2.',json.dumps(seo))
+
 if __name__=='__main__':unittest.main()

@@ -52,3 +52,7 @@
 #lab-rows div{font-size:15px;padding:20px 0;gap:10px}.proof video{border:2px solid white;border-radius:10px}
 .h-note{padding:18px}.proof{padding:34px 0 18px}.proof h2{font-size:clamp(21px,5.4vw,32px)}
 }
+.lesson .proof{width:100%;margin:20px 0 36px;padding-top:22px;border-top:1px solid #dce4f2}
+.lesson .proof h2{font-size:clamp(22px,3.4vw,30px);margin:10px 0 0}
+.lesson .proof-heading,.lesson .proof-under{gap:10px 16px}
+.lesson .proof a{font-size:14px}

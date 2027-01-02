@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="website/assets/qing.png" width="135" alt="抱着纸飞机的轻点蓝兔">
+<img src="website/assets/qing.png" width="135" alt="轻点的蓝兔吉祥物「点点」抱着纸飞机">
 
 # 轻点 Qing
 
@@ -18,13 +18,15 @@
 
 轻点把 **MCP、CLI 和软件控制** 放进同一个对话框。你可以加一份文档来问问题，选一个窗口让它指出下一步，或者授权它执行支持的跨软件任务。
 
-[![在 Chrome 测试表中连续点击、滚动和打断。点击观看实测。](website/assets/qing-120-01.jpg)](https://dive.infimind.com/help/tests/?utm_source=github)
+抱着纸飞机的小蓝兔叫**点点**。和它一起看看轻点怎样做经营日报、追更 B 站和接管游戏窗口。
 
-**[两段原速录像](https://dive.infimind.com/help/tests/) · [在线帮助](https://dive.infimind.com/help/) · [8 页 PDF 使用手册](https://dive.infimind.com/assets/Qing-1.2.0-Guide-zh-CN.pdf) · [打开浏览器练习表](https://dive.infimind.com/help/lab/)**
+[![AI 开店、B 站追更和游戏接管，点击切换三个使用场景](docs/cases/shop.jpg)](https://dive.infimind.com/?utm_source=github#demo)
+
+**[选安装包与核验文件](https://dive.infimind.com/download/) · [两段原速录像](https://dive.infimind.com/help/tests/) · [在线帮助](https://dive.infimind.com/help/) · [8 页 PDF 使用手册](https://dive.infimind.com/assets/Qing-1.2.0-Guide-zh-CN.pdf) · [打开浏览器练习表](https://dive.infimind.com/help/lab/)**
 
 ## 1.2.0 · 边聊边做
 
-说「点击数据，然后点击筛选」，轻点从当前窗口找到按钮并检查变化。执行中可以改口，移动鼠标也能接管。实时工具建议与文字输入先让你确认。
+[用语音连续点击两个按钮](https://dive.infimind.com/guides/computer-use/#live-drive)时，轻点从当前窗口定位目标，逐步检查变化。执行中可以改口，移动鼠标也能接管。实时工具建议与文字输入先让你确认。
 
 在「实时对话 → 一起看窗口」选定目标，再开启「边聊边做」，点「允许操作并开始」。限定一个窗口，每次最多 3 分钟。[使用方法与边界](docs/live-drive.md) · [本地测试页](tests/live-drive-lab.html)
 

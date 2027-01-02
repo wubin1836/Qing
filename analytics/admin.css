@@ -17,3 +17,12 @@ small span:nth-child(4){color:#ac5c09}
 #scope{font-size:12px}
 @media(max-width:980px){#cards{grid-template-columns:repeat(3,minmax(0,1fr))}.card:last-child{grid-column:auto}}
 @media(max-width:570px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}.title{flex-wrap:wrap}#time{font-size:12px}.card{padding:14px}.title h1{font-size:19px}button,select{font-size:13px}small{font-size:12px}td,th{padding:10px 7px}td:first-child,th:first-child{position:sticky;left:0;background:white}}
+.seoMetrics{display:grid;grid-template-columns:repeat(4,1fr);color:#53617b;gap:14px;margin:18px 0}
+.seoMetrics div{padding:15px;border-radius:12px;background:#f4f7fe;font-size:13px}
+.seoMetrics b{display:block;font-size:24px;color:#154bb6;margin-top:6px;font-variant-numeric:tabular-nums}
+#search h3{font-size:15px}#searchIn,#botData{max-height:260px;overflow:auto}
+.seoRow{display:grid;grid-template-columns:1fr 48px;gap:6px;border-bottom:1px solid #eef3fa;padding:9px 1px;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.seoRow:first-child{color:#697c96;position:sticky;top:0;background:white}
+.seoRow span:first-child{text-align:left;overflow-wrap:anywhere}
+#botData .seoRow{grid-template-columns:minmax(84px,1fr) repeat(5,minmax(30px,12%))}
+@media(max-width:760px){.seoMetrics{grid-template-columns:repeat(2,1fr)}.seoRow{font-size:12px}}

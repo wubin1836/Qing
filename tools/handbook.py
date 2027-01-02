@@ -39,7 +39,7 @@ add('live-drive',"""
 边聊边做
 用中文语音控制 Chrome，连续点击和滚动
 用一张模拟项目表试试。让轻点先展开「数据」，再点刚出现的「筛选」。只留下进度超过 50% 的行，就完成了第一次验证。
-选一个窗口|在 Chrome 单独打开本页下方的练习表。回到轻点，点「实时对话 → 一起看窗口」。选中这张表所在的窗口，核对标题和预览。先收起包含私人信息的其他标签页。
+选一个窗口|在 Chrome 单独打开本页的练习表。回到轻点，点「实时对话 → 一起看窗口」。选中这张表所在的窗口，核对标题和预览。先收起包含私人信息的其他标签页。
 授权这一次操作|开启「边聊边做」，点「允许操作并开始」。悬浮窗里能看到目标窗口和倒计时。只开启共享时，轻点默认回答问题。每次新通话都要重新选择是否允许操作。
 说「点击数据，然后点击筛选」|保持鼠标静止。轻点先找第一个按钮，打开面板，再从变化后的窗口里找第二个按钮。核对筛选结果。语音识别不准时，也能在悬浮窗输入同一条指令并点「执行」。
 试试中途改口|说「向下滚动三次」。第一次滚动后，马上说「停一下，改成向上滚动」。观察剩余步骤是否停止、页面是否向上。按 Esc 会结束这次共享与通话。
@@ -163,7 +163,7 @@ def showcase(en,link,asset):
     <a href="{link(path("live-drive"))}">{t('照着试一次','Try the walkthrough')} →</a></div>
     <p>{t('说完一句，轻点在 Chrome 里连续点两次。它往下滚时，你可以随时改口。','One spoken instruction. Two clicks in Chrome. Change direction while Qing scrolls.')}</p>
     {movie(1,en,asset)}
-    <div class="proof-under"><span>{t('25 秒原速实测 · 合成中文语音，轻点操作示例网页','25 s at actual speed · Synthetic Mandarin, real actions on a test page')}</span><a href="{link(path("tests"))}">{t('看第二段录像和测试条件','More footage and test setup')} ↗</a></div></section>'''
+    <div class="proof-under"><a href="{link('/help/chrome-voice-control/')}">{t('按时间看操作','View timeline')} →</a><span>{t('25 秒原速实测 · 合成中文语音，轻点操作示例网页','25 s at actual speed · Synthetic Mandarin, real actions on a test page')}</span><a href="{link(path("tests"))}">{t('看第二段录像和测试条件','More footage and test setup')} ↗</a></div></section>'''
 
 def render(en,link,page,asset):
     t=lambda a,b:b if en else a
@@ -182,6 +182,7 @@ def render(en,link,page,asset):
     cards=''.join(f'<a data-search="{keywords(v[en])}" href="{link(path(k))}"><small>0{i}　/　{v[en][0]}</small><strong>{v[en][1]}</strong><span>{v[en][2]}</span></a>' for i,(k,v) in enumerate(CHAPTERS.items(),1))
     body=f'''<article class="h-home"><div class="kicker">QING　 /　 1.2.0</div><h1>{heading}</h1><p>{desc}</p>
     <div class="h-actions">{pdf}{lab}{action(link('/guides/'),t('全部教程与工具','All guides and tools'))}</div>
+    <div class="h-actions">{action(link('/help/chrome-voice-control/'),t('视频 · 连续点击与改口','Video · Click and interrupt'))}{action(link('/help/qwen-screen-input/'),t('视频 · 确认输入与定位','Video · Review and input'))}</div>
     <label class="h-search" hidden><input type="search" placeholder="{t('搜索权限、千问、语音、Chrome…','Search permissions, Qwen, voice…')}" aria-label="{t('搜索帮助文档','Search help')}"></label>
     <div class="h-grid">{cards}</div><p id="nohelp" hidden role="status">{t('没找到对应章节。试试「权限」或「点击」，也可以浏览全部教程。','No matching chapter. Try “click” or “voice”, or browse all guides.')}</p></article>'''
     page(path(''),heading+t('｜安装、语音控制、常见问题与 PDF 手册',' | Setup, voice control and troubleshooting'),desc,body)
@@ -194,14 +195,20 @@ def render(en,link,page,asset):
             extra=action(link('/guides/mac-permissions/'),'macOS')+action(link('/guides/windows-desktop/'),'Windows')+action(GH+'/issues',t('反馈问题','Report an issue'))
         if key=='engineering':
             extra=action(link('/guides/architecture/'),t('完整技术报告','Full report'))+action(GH+'/blob/v1.2.0/app/live-drive.cjs','live-drive.cjs')+action(GH+'/blob/v1.2.0/app/duplex.cjs','duplex.cjs')
+        if key=='live-drive':
+            extra+=action(link('/help/chrome-voice-control/'),t('逐步看点击','Click timeline'))
         if key=='tests':
             extra=lab+action(GH+'/blob/v1.2.0/tests/live-drive.test.cjs',t('自动化测试源码','Test code'))
         if key in ('control','live-drive'):
             extra=lab+action(link(path('tests')),t('原速实测录像','Recordings'))+action(link('/guides/privacy/'),t('隐私说明','Privacy'))
+        if key=='setup':
+            extra+=action(link('/download/'),t('对照安装包校验值','Compare checksums'))
         content=''
         for j,(head,text) in enumerate(rows,1):
             content+=f'<h2 id="step-{j}"><a href="#step-{j}">{esc(head)}</a></h2><p>{esc(text)}</p>'
-            if key=='tests' and j in (1,3):content+=movie(1 if j==1 else 2,en,asset)
+            if key=='tests' and j in (1,3):
+                dest='/help/chrome-voice-control/' if j==1 else '/help/qwen-screen-input/'
+                content+=movie(1 if j==1 else 2,en,asset)+'<div class="h-actions">'+action(link(dest),t('按时间看这段实测','Watch with timeline'))+'</div>'
             if j==2 and key in ('live-drive','control'):
                 file='qing-consent.png' if key=='live-drive' else 'qing-approve.png'
                 content+=f'<img class="h-shot" loading="lazy" alt="{esc(head)}" src="{asset(file)}">'

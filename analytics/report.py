@@ -9,6 +9,38 @@ tz=dt.timezone(dt.timedelta(hours=8))
 legacy=re.compile(r'^(\S+) - \S+ \[(.*?)\] "GET (\S+) HTTP/[^"]+" (\d+) (\d+) "([^"]*)" "([^"]*)"')
 archive=re.compile(r'^/downloads/(?:Qing|LingDrop)-[\d.]+-(darwin-arm64|darwin-x64|win32-x64)(?:-r2)?\.zip$')
 agent=re.compile(r'bot|spider|crawl|python-|curl/|wget/|headless|qingqa|lighthouse|preview|scanner|uptimerobot|go-http-client|slurp|facebookexternalhit|httpclient',re.I)
+page_path=re.compile(r'/(?:en/)?(?:(?:guides|help)/(?:[a-z0-9-]{1,64}/)?|download/)?(?:index\.html)?')
+# These are claimed identities from user agents, not proof of indexing.
+crawlers=re.compile(r'Googlebot|Baiduspider|bingbot|OAI-SearchBot|GPTBot|DuckDuckBot|Applebot|YandexBot|Sogou (?:web )?spider|360Spider|Bytespider',re.I)
+search_sites={
+ '百度':('baidu.com',),'Bing':('bing.com',),'Google':('google.com','google.cn','google.com.hk','google.co.uk','google.co.jp','google.com.sg','google.de','google.fr','google.com.tw'),
+ '搜狗':('sogou.com',),'360 搜索':('so.com',),'DuckDuckGo':('duckduckgo.com',),'神马':('sm.cn',),
+ 'ChatGPT':('chatgpt.com','chat.openai.com'),'Perplexity':('perplexity.ai',)
+}
+def search_origin(host):
+ host=host.lower().rstrip('.')
+ if not re.fullmatch(r'[a-z0-9.-]{1,128}',host):return
+ for name,suffixes in search_sites.items():
+  if any(host==d or host.endswith('.'+d) for d in suffixes):return name
+
+def seo_bucket():
+ return dict(bots={},entries={})
+
+def observe(seo,d,path,status,ua):
+ match=crawlers.search(ua)
+ if not match:return False
+ if seo is None:return True
+ key=match[0].lower()
+ pages=page_path.fullmatch(path)
+ kind='maps' if path in ['/sitemap.xml','/video-sitemap.xml','/urls-zh.txt','/urls.txt'] else 'robots' if path=='/robots.txt' else 'page' if pages else None
+ if not kind:return True
+ bucket=seo.setdefault(d,seo_bucket())['bots'].setdefault(key,dict(pages=Counter(),maps=0,robots=0,errors=0))
+ if status>=400:bucket['errors']+=1
+ elif status in (200,304):
+  if kind=='page':bucket['pages'][path.removesuffix('index.html')]+=1
+  else:bucket[kind]+=1
+ return True
+
 def parse(line):
  if line.startswith('{'):
   q=json.loads(line)
@@ -47,7 +79,7 @@ def periods(rollups, groups, now):
    result[key]=window_summary(dates,groups)
  return result
 
-def aggregate(lines,sizes,groups=None):
+def aggregate(lines,sizes,groups=None,seo=None):
  if groups is None:groups=defaultdict(list)
  data=defaultdict(bucket);chunks={};salt=secrets.token_bytes(16)
  for line in lines:
@@ -55,9 +87,10 @@ def aggregate(lines,sizes,groups=None):
   except (TypeError,KeyError,ValueError,OverflowError,AttributeError):continue
   if not r:continue
   d,ip,path,status,n,ref,ua,utm,span=r
+  if ua and observe(seo,d,path,status,ua):continue
   if not ua or agent.search(ua) or status not in (200,206,304):continue
   m=archive.fullmatch(path)
-  if not m and (status==206 or not re.fullmatch(r'/(?:en/)?(?:(?:guides|help)/(?:[a-z0-9-]+/)?)?(?:index\.html)?',path)):continue
+  if not m and (status==206 or not page_path.fullmatch(path)):continue
   try:
    address=ipaddress.ip_address(ip)
    ip=str(getattr(address,'ipv4_mapped',None) or address)
@@ -69,6 +102,9 @@ def aggregate(lines,sizes,groups=None):
    row['pv']+=1
    channel=source(ref,utm)
    path=path.removesuffix('index.html')
+   if seo is not None:
+    origin=search_origin(ref)
+    if origin:seo.setdefault(d,seo_bucket())['entries'].setdefault(origin,Counter())[path]+=1
    row['sources'][channel]+=1;row['pages'][path]+=1
    groups[d].append((token(ip),who,channel,path))
    continue
@@ -129,7 +165,22 @@ def main():
  sizes={f.name:f.stat().st_size for f in releases.glob('*/downloads/*.zip')}
  olddata=old.get('days',{})
  groups=defaultdict(list)
- new=aggregate(logs(logdir),sizes,groups)
+ search={}
+ new=aggregate(logs(logdir),sizes,groups,search)
+ # Keep full days when a log rotation leaves only a partial day.
+ retained=old.get('search',{})
+ for d in set(search)|set(new):
+  if d in retained and d in olddata and new.get(d,{}).get('pv',0)<olddata[d]['pv']:continue
+  fresh=search.get(d,seo_bucket())
+  prev=retained.get(d,seo_bucket())
+  for name,b in prev['bots'].items():
+   current=fresh['bots'].setdefault(name,b)
+   for k in ('maps','robots','errors'):current[k]=max(current[k],b[k])
+   for path,n in b['pages'].items():current['pages'][path]=max(current['pages'].get(path,0),n)
+  for name,entries in prev['entries'].items():
+   current=fresh['entries'].setdefault(name,Counter())
+   for path,n in entries.items():current[path]=max(current.get(path,0),n)
+  retained[d]=fresh
  for k,v in new.items():
   if k in olddata and (v['pv']<olddata[k]['pv'] or v['requests']<olddata[k]['requests']):continue
   olddata[k]=v
@@ -141,7 +192,7 @@ def main():
  gh=old.get('github',{'daily':{}})
  sync(gh,now)
  gh['daily']={k:v for k,v in gh['daily'].items() if k in days}
- doc=dict(asof=now.isoformat(timespec='seconds'),days=days,github=gh,periods=periods(days,groups,now))
+ doc=dict(search={d:retained[d] for d in days if d in retained},asof=now.isoformat(timespec='seconds'),days=days,github=gh,periods=periods(days,groups,now))
  temp=dest.with_suffix('.tmp')
  temp.write_text(json.dumps(doc,ensure_ascii=False,separators=(',',':')))
  temp.chmod(0o640)

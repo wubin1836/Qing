@@ -4,9 +4,11 @@
 
 [Website](https://dive.infimind.com/en/?utm_source=github) · [Cases](#three-use-cases) · [Technical report](docs/architecture.en.md) · [Download](https://github.com/wubin1836/Qing/releases/latest) · [中文说明](README.md)
 
-[![Two clicks and an interruption in Chrome](website/assets/qing-120-01.jpg)](https://dive.infimind.com/en/help/tests/)
+Meet **Didi** (点点), Qing’s little blue bunny with a paper plane. Explore a store report, a Bilibili video digest and game controls.
 
-[Help center](https://dive.infimind.com/en/help/) · [Practice in Chrome](https://dive.infimind.com/en/help/lab/) · [Watch both tests](https://dive.infimind.com/en/help/tests/) · [Chinese PDF handbook](https://dive.infimind.com/assets/Qing-1.2.0-Guide-zh-CN.pdf)
+[![Explore three use cases, starting with a store report](docs/cases/shop-en.jpg)](https://dive.infimind.com/en/?utm_source=github#demo)
+
+[Choose and verify your download](https://dive.infimind.com/en/download/) · [Help center](https://dive.infimind.com/en/help/) · [Practice in Chrome](https://dive.infimind.com/en/help/lab/) · [Watch both tests](https://dive.infimind.com/en/help/tests/) · [Chinese PDF handbook](https://dive.infimind.com/assets/Qing-1.2.0-Guide-zh-CN.pdf)
 
 [Compare Skydive, Muse, MiniSkydive and Qing](https://dive.infimind.com/en/guides/desktop-agents/) · [Build a weekly brief](https://dive.infimind.com/en/guides/personal-agent/)
 
