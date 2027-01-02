@@ -73,7 +73,7 @@ static void capture(NSDictionary *row){
     [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:12]];
     fail(@"窗口读取超时");
 }
-static void ocr(NSString *encoded){
+static NSArray *ocr(NSString *encoded){
     NSData *data=[[NSData alloc]initWithBase64EncodedString:encoded options:0];
     VNRecognizeTextRequest *req=[VNRecognizeTextRequest new];
     req.recognitionLanguages=@[@"zh-Hans",@"en-US"];
@@ -89,7 +89,7 @@ static void ocr(NSString *encoded){
         }
         if(txt.length)[out addObject:@{@"text":txt,@"x":@(CGRectGetMidX(r.boundingBox)),@"y":@(1-CGRectGetMidY(r.boundingBox))}];
         if(out.count>=200)break;
-    }reply(out);
+    }return out;
 }
 static id attr(AXUIElementRef e, CFStringRef key){
     CFTypeRef result=NULL;
@@ -288,7 +288,31 @@ static void apply(NSDictionary *req, NSDictionary *row,NSRunningApplication *app
     }else fail(@"不支持的操作类型");
     reply(@{@"ok":@YES});
 }
-int main(void){ @autoreleasepool {
+// Dedicated read-only channel. One base64 JPEG in, one array of labels out.
+// Do not parse general window commands here or retain frame objects between reads.
+static int liveOCR(void){
+    const int capacity=3000002;
+    char *line=malloc(capacity);
+    if(!line)return 1;
+    int status=0;
+    while(fgets(line,capacity,stdin)){
+        @autoreleasepool {
+            size_t n=strlen(line);
+            if(n<6||line[n-1]!='\n'||strncmp(line,"/9j/",4)){status=1;break;}
+            NSString *frame=[[NSString alloc] initWithBytes:line length:n-1 encoding:NSASCIIStringEncoding];
+            if(!frame){status=1;break;}
+            NSData *json=[NSJSONSerialization dataWithJSONObject:ocr(frame) options:0 error:nil];
+            if(!json||fwrite(json.bytes,1,json.length,stdout)!=json.length||fputc('\n',stdout)==EOF||fflush(stdout)){
+                status=1;break;
+            }
+            memset(line,0,n);
+        }
+    }
+    free(line);
+    return status;
+}
+int main(int argc,const char *argv[]){ @autoreleasepool {
+    if(argc==2&&!strcmp(argv[1],"--live-ocr"))return liveOCR();
     NSDictionary *req=[NSJSONSerialization JSONObjectWithData:NSFileHandle.fileHandleWithStandardInput.readDataToEndOfFile options:0 error:nil];
     NSString *cmd=req[@"cmd"];
     if([cmd isEqual:@"document-status"]){
@@ -345,7 +369,7 @@ int main(void){ @autoreleasepool {
         reply(@{@"granted":@(allowed)});
     }
     if([cmd isEqual:@"check"])reply(@{@"screen":@(CGPreflightScreenCaptureAccess()),@"access":@(AXIsProcessTrusted())});
-    if([cmd isEqual:@"ocr"])ocr(req[@"base64"]);
+    if([cmd isEqual:@"ocr"])reply(ocr(req[@"base64"]));
     if([cmd isEqual:@"list"]||[cmd isEqual:@"verify-screen"])shareable([cmd isEqual:@"verify-screen"]);
     for(NSDictionary *row in visible()){
         if(![req[@"id"] isEqual:row[@"id"]]||![req[@"pid"] isEqual:row[@"pid"]])continue;

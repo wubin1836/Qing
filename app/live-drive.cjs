@@ -199,7 +199,7 @@ function createDrive({native,speech,plan,signal,target,watch,verify,emit,decode,
  // A fresh target and a matching video frame are still mandatory for action.
  function prefetch(j,frame){
   if(!primeOCR||!frame||j.signal.aborted)return
-  j.prepared={frame,rows:native('ocr',{...ident,base64:frame.base64},j.signal).catch(()=>null)}
+  j.prepared={frame,rows:native('ocr',{...ident,live:true,base64:frame.base64},j.signal).catch(()=>null)}
  }
  async function run(j,text){
   check(j)
@@ -237,7 +237,7 @@ function createDrive({native,speech,plan,signal,target,watch,verify,emit,decode,
     const early=j.prepared
     const cached=early&&sameImage(frame.base64,early.frame.base64)?await early.rows:null
     check(j)
-    rows=cached||await native('ocr',{...ident,base64:frame.base64},j.signal)
+    rows=cached||await native('ocr',{...ident,live:true,base64:frame.base64},j.signal)
    }
    j.prepared=null
    check(j)

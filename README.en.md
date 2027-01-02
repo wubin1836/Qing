@@ -99,6 +99,8 @@ Version 1.2.0 passed 344 local tests, 22 packaged checks on Apple silicon and 24
 
 [Tool bridge](app/bridge-tools.cjs) handles MCP tools and command adapters. [Window sessions](app/session.cjs) check the selected window before input. [Task orchestration](app/conductor.cjs) coordinates supported workflows across apps. The catalog lists 851 apps and tools. Capabilities vary by OS, installation and authorization. Screen understanding uses samples.
 
+On main, macOS can reuse a text recognition process within one live instruction. Each read uses a fresh frame. Cancellation or 2.5 seconds of inactivity ends the process. Rebuild native helpers after updating, then run `node tools/check-mac-ocr.cjs` to compare both readers. This change is not in the 1.2.0 downloads.
+
 See [model integration](app/hive.cjs), [image and video jobs](app/creative.cjs), [memory](app/memory.cjs) and [build instructions](README.md#从源码构建). The independent Qing project is unaffiliated with OpenAI. Original code is [Apache-2.0](LICENSE). The client is free forever. Third-party model services, weights and credits retain their own terms and may cost money. See [third-party notices](app/ThirdParty.txt). Follow [releases](https://github.com/wubin1836/Qing/releases) for updates.
 
 [Source tour](https://dive.infimind.com/en/guides/github/?utm_source=github-readme) · [Contribute](CONTRIBUTING.md) · [Report a problem](https://github.com/wubin1836/Qing/issues/new/choose)

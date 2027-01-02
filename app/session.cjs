@@ -15,7 +15,9 @@ const {conductor}=require('./conductor.cjs')
 const {sequenceFor,harmless,namedChoices,settled,excerpt}=require('./live.cjs')
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 function makeNative(dir) {
+  const readLive=process.platform==='darwin'&&require('./live-ocr.cjs').liveOCR(path.join(dir,'Window'))
   return function native(cmd,params={},signal){
+    if(cmd==='ocr'&&params.live===true&&signal&&readLive)return readLive(params.base64,signal)
     const win=process.platform==='win32'
     const exe=win?path.join(process.env.SystemRoot,'System32/WindowsPowerShell/v1.0/powershell.exe'):path.join(dir,'Window')
     const args=win?['-NoLogo','-NoProfile','-NonInteractive','-File',path.join(dir,'Window.ps1')]:[]

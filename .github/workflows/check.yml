@@ -35,9 +35,14 @@ jobs:
       - name: Desktop voice and control regressions with synthetic inputs
         if: runner.os != 'Linux'
         run: |
-          node --test --test-concurrency=2 tests/live-drive.test.cjs tests/pointer-watch.test.cjs \
+          node --test --test-concurrency=2 tests/live-drive.test.cjs tests/live-ocr.test.cjs tests/pointer-watch.test.cjs \
             tests/duplex.test.cjs tests/speech-session.test.cjs tests/floating-call.test.cjs \
             tests/focus-recheck.test.cjs tests/window-recheck.test.cjs tests/handoff-timeout.test.cjs
+      - name: Compile both architectures and compare live OCR with the single-frame reader
+        if: runner.os == 'macOS'
+        run: |
+          bash tools/native.sh
+          node tools/check-mac-ocr.cjs
       - name: All unit tests and reproducible website build
         if: runner.os == 'Linux'
         run: |
