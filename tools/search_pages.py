@@ -118,14 +118,23 @@ def downloads(version,en,link,page,icon):
     update=''
     manifest=ROOT/'tools/releases'/f'{version}.upgrade.json'
     if manifest.is_file():
-        delta=json.loads(manifest.read_text())
-        prev=delta['previous']
-        prior=load_builds(prev)
-        for arch,info in delta['updates'].items():
-            assert info['name']==f'Qing-{prev}-to-{version}-{arch}.qpatch'
-            assert re.fullmatch('[a-f0-9]{64}',info['sha256']) and 0<info['bytes']<info['expanded']<=33554432
-            info['baseBytes']=prior[arch]['bytes']
-            info['baseBlocks']=prior[arch]['blocks']
+        delta={'updates':{}}
+        versions=[]
+        for source in [manifest,*sorted(manifest.parent.glob(f'{version}.from-*.upgrade.json'))]:
+            data=json.loads(source.read_text())
+            prev=data['previous']
+            assert prev not in versions and re.fullmatch(r'[0-9]+[.][0-9]+[.][0-9]+',prev)
+            versions.append(prev)
+            prior=load_builds(prev)
+            assert set(data['updates'])==set(builds)
+            for arch,info in data['updates'].items():
+                assert info['name']==f'Qing-{prev}-to-{version}-{arch}.qpatch'
+                assert re.fullmatch('[a-f0-9]{64}',info['sha256']) and 0<info['bytes']<info['expanded']<=33554432
+                info['baseBytes']=prior[arch]['bytes']
+                info['baseBlocks']=prior[arch]['blocks']
+                info['arch']=arch
+                delta['updates'][prev+'-'+arch]=info
+        prev=t(' 或 ',' or ').join(versions)
         k=max((v['bytes']+1023)//1024 for v in delta['updates'].values())
         update=f'''<section id="quickUpdate" hidden data-config="{escape(json.dumps(delta,separators=(',',':')))}" aria-labelledby="upgrade-title">
         <div class="upHead"><div><h2 id="upgrade-title">{t('还留着 '+prev+' 的安装包？','Still have the '+prev+' ZIP?')}</h2>

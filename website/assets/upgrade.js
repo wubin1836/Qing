@@ -81,10 +81,17 @@
   $('.upRun').hidden=stop.hidden=progress.hidden=false
   choose.disabled=true
   try{
-   const found=Object.entries(cfg.updates).find(([,u])=>u.baseBytes===file.size)
-   requireOK(found,'old')
-   const [arch,update]=found
-   const card=document.getElementById(arch)
+   let candidates=Object.values(cfg.updates).filter(u=>u.baseBytes===file.size)
+   // Archives from different builds can have identical lengths. Use block
+   // digests to disambiguate before fetching anything from the server.
+   for(let i=0;candidates.length>1&&i*block<file.size;i++){
+    signal.throwIfAborted()
+    const digest=await hash(await file.slice(i*block,(i+1)*block).arrayBuffer())
+    candidates=candidates.filter(u=>u.baseBlocks[i]===digest)
+   }
+   requireOK(candidates.length>0,'old')
+   const update=candidates[0]
+   const card=document.getElementById(update.arch)
    const zip=new URL(card.querySelector('a.package').href).pathname.split('/').pop()
    const patch=update.name
    requireOK(/^Qing-[\d.]+-to-[\d.]+-(?:darwin-arm64|darwin-x64|win32-x64)\.qpatch$/.test(patch))

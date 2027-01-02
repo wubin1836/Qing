@@ -8,9 +8,9 @@ def image(filename):
     return 'data:image/png;base64,'+b64encode(raw).decode()
 def frame(num,topic,body,style=''):
     return f'''<section class="{style}" id="p{num}"><header><strong><img src="{rabbit}"> 轻点 <b>Qing</b></strong><span>使用手册　 /　 {topic}</span></header>
-    <main>{body}</main><footer><a href="{SITE}/help/">dive.infimind.com/help/　↗</a><span>QING　 /　 1.2.2　　　 {num:02d}　 /　 08</span></footer></section>'''
+    <main>{body}</main><footer><a href="{SITE}/help/">dive.infimind.com/help/　↗</a><span>QING　 /　 1.2.3　　　 {num:02d}　 /　 08</span></footer></section>'''
 rabbit=image('qing.png')
-print("""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>轻点 Qing 1.2.2 使用手册 · 安装、语音控制与技术原理</title>
+print("""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>轻点 Qing 1.2.3 使用手册 · 安装、语音控制与技术原理</title>
 <style>
 @page{size:A4;margin:0}
 *{box-sizing:border-box}body{margin:0;color:#11274c;font-family:"PingFang SC","Microsoft YaHei",sans-serif;-webkit-print-color-adjust:exact}
@@ -56,7 +56,7 @@ h2{font-size:20px;line-height:1.4;margin-bottom:6px}p{font-size:16px;line-height
 #p6 .step{margin:15px 0}#p6 .seq{margin-top:15px}
 </style><body>""")
 contents=''.join(f'<a class="row" href="#p{i}"><span>0{i-1}</span><b>{data[0][0]}</b><em>{tag}</em><span>0{i}</span></a>' for i,(data,tag) in enumerate(zip(CHAPTERS.values(),['选择系统，绑定账号','一句话连续点击','什么时候需要你确认','预览、授权与连接','从声音到屏幕上的动作','如何解读延迟数据']),2))
-print(frame(1,'入门与实操',f'''<img class="pet" src="{rabbit}"><div class="eyebrow">USER GUIDE　 /　 V1.2.2</div>
+print(frame(1,'入门与实操',f'''<img class="pet" src="{rabbit}"><div class="eyebrow">USER GUIDE　 /　 V1.2.3</div>
 <h1>轻点使用手册<br><span>边聊边做。</span></h1><p class="lead">轻轻一点，让工作生活轻松一点。</p>
 {contents}<a class="row" href="#p8"><span>07</span><b>桌边速查</b><em>常用口令与校验命令</em><span>08</span></a>
 <div class="footlinks"><a href="{SITE}/#download">下载轻点　↗</a><a href="{SITE}/help/">在线帮助　↗</a><a href="{GH}">GitHub 源码　↗</a></div>''','cover'))
@@ -78,15 +78,15 @@ for i,(k,v) in enumerate(CHAPTERS.items()):
     body+=f'<div class="footlinks"><a href="{SITE+path(k)}">查看在线章节　↗</a><a href="{url}">{label}　↗</a></div>'
     print(frame(i+2,short,body,'compact' if i in (1,2,4,5) else 'regular'))
 print(frame(8,'桌边速查',f'''<div class="eyebrow">07　 /　 QUICK REFERENCE</div><h1>把这页放在手边</h1>
-<p class="lead">先<a href="{SITE}/help/lab/">打开练习表 ↗</a>，把浏览器单独放在一个窗口里。每次练习可刷新重置。</p>
+<p class="lead">先<a href="{SITE}/help/lab/">打开练习表 ↗</a>，把浏览器单独放在一个窗口里。若提示画面没跟上，请重新选择窗口。</p>
 <h2>试说这四句话</h2>
 <div class="panel"><b>点击数据，然后点击筛选</b><p>列表只保留进度超过 50% 的项目。</p></div>
 <div class="panel"><b>向下滚动三次</b><p>第一步之后，可以插话改变方向。</p></div>
 <div class="panel"><b>停一下，改成向上滚动</b><p>原任务的剩余操作停止，重新判断新方向。</p></div>
 <div class="panel"><b>帮我在搜索框输入蓝色兔子</b><p>核对目标和文字，确认后才输入。</p></div>
-<h2>核对安装包</h2><p>进入下载目录。下面用 Apple 芯片和 Windows x64 举例。Intel Mac 请将 arm64 换为 x64。把输出与<a href="{GH}/releases/download/v1.2.2/SHA256SUMS.txt">本版本校验值 ↗</a>逐位比较。</p>
-<div class="panel"><b>macOS 终端</b><code>shasum -a 256 Qing-1.2.2-darwin-arm64.zip</code></div>
-<div class="panel"><b>Windows PowerShell</b><code>Get-FileHash .\\Qing-1.2.2-win32-x64.zip</code></div>
+<h2>核对安装包</h2><p>进入下载目录。下面用 Apple 芯片和 Windows x64 举例。Intel Mac 请将 arm64 换为 x64。把输出与<a href="{GH}/releases/download/v1.2.3/SHA256SUMS.txt">本版本校验值 ↗</a>逐位比较。</p>
+<div class="panel"><b>macOS 终端</b><code>shasum -a 256 Qing-1.2.3-darwin-arm64.zip</code></div>
+<div class="panel"><b>Windows PowerShell</b><code>Get-FileHash .\\Qing-1.2.3-win32-x64.zip</code></div>
 <div class="note"><b>随时停止</b><p>要取消后续动作，请点「停止操作」。要结束通话和窗口共享，请按 Esc。两者都不会撤销已经完成的点击。</p></div>
-<div class="footlinks"><a href="#p1">← 返回目录</a><a href="{GH}/releases/tag/v1.2.2">发布说明　↗</a></div>''','last'))
+<div class="footlinks"><a href="#p1">← 返回目录</a><a href="{GH}/releases/tag/v1.2.3">发布说明　↗</a></div>''','last'))
 print('</body></html>')

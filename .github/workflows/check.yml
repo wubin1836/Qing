@@ -53,5 +53,6 @@ jobs:
           python3 tools/site.py
           python3 tools/check-site.py
           node tools/check-voice-guide.cjs
+          node tools/check-screen-turn.cjs
           git diff --exit-code --stat -- website
           test -z "$(git ls-files --others --exclude-standard website)"

@@ -50,13 +50,15 @@ node tools/check-browser.cjs
 Generate block digests from verified archives, rebuild the website and test the saved files. Only the download page needs access to same-origin `/downloads/` through its connection policy.
 
 ```sh
-python3 tools/release-manifest.py dist-122
-python3 tools/build-upgrade.py 1.2.1 dist-121 dist-122
+python3 tools/release-manifest.py dist-123
+python3 tools/build-upgrade.py 1.2.2 dist-122 dist-123
+python3 tools/build-upgrade.py 1.2.1 dist-121 dist-123 --extra
 python3 tools/site.py
-node tools/check-transfer.cjs dist-122
-node tools/check-upgrade.cjs dist-121 dist-122
+node tools/check-transfer.cjs dist-123
+node tools/check-upgrade.cjs dist-122 dist-123
+node tools/check-upgrade.cjs dist-121 dist-123 --from=1.2.1
 ```
 
-本次差分测试依赖两版未经修改的正式 ZIP，旧版放入 dist-121。详见[验收方法](docs/validation-122.md)。
+本次差分测试依赖三版未经修改的正式 ZIP，旧版放入 dist-121 和 dist-122。详见[验收方法](docs/validation-123.md)。
 
-Delta tests require unmodified official ZIPs from both versions. Place the older files in dist-121. See [verification notes](docs/validation-122.md#english).
+Delta tests require unmodified official ZIPs from all three versions. Place the older files in dist-121 and dist-122. See [verification notes](docs/validation-123.md#english).

@@ -234,3 +234,51 @@ test('new speech invalidates a pending tool response, without an unsolicited con
  assert.equal(w.messages.length,1)
  link.close()
 })
+
+for(const duration of [47,107])test('Shared window suppresses stale reply and tools on delayed VAD '+duration+'ms',async()=>{
+ let calls=0
+ const w=wire({windowShared:true,drive:true,onTurn:()=>()=>{calls++}}),link=await w.ready()
+ const event=(name,args)=>w.ws.receive(name,args)
+ event('input_audio_buffer.speech_started');link.push({pcm,jpeg});w.advance(1000)
+ event('input_audio_buffer.speech_stopped');event('response.created',{response:{id:'one'}})
+ event('response.audio.delta',{response_id:'one',delta:'AAAA'})
+ w.advance(11073)
+ event('input_audio_buffer.speech_started');link.push({pcm,jpeg});w.advance(duration)
+ event('input_audio_buffer.speech_stopped')
+ event('response.created',{response:{id:'two'}})
+ event('response.audio.delta',{response_id:'two',delta:'BBBB'})
+ event('response.function_call_arguments.done',{response_id:'two',name:'select_control',call_id:'stale',arguments:'{"label":"查询"}'})
+ event('response.done',{response:{id:'two',status:'completed'}})
+ assert.equal(w.ws.closed,true)
+ assert.match(w.errors[0],/最新画面/)
+ assert.equal(calls,0)
+ assert.deepEqual(w.out.filter(e=>e.kind==='audio').map(e=>e.pcm),['AAAA'])
+})
+test('No shared reply on a missing, outdated or throttled frame, or a reply before stop',async()=>{
+ for(const issue of ['missing','old','congested','early']){
+  const w=wire({windowShared:true}),link=await w.ready()
+  w.ws.receive('input_audio_buffer.speech_started')
+  if(issue==='congested')w.ws.bufferedAmount=150*1024
+  link.push({pcm,jpeg:issue==='missing'?undefined:jpeg})
+  w.advance(issue==='old'?2500:900)
+  if(issue!=='early')w.ws.receive('input_audio_buffer.speech_stopped')
+  w.ws.receive('response.created',{response:{id:'lost'}})
+  assert.equal(w.ws.closed,true);assert.equal(w.out.some(e=>e.kind==='reply'),false)
+ }
+})
+test('Audio-only never needs a frame and each healthy shared turn can respond',async()=>{
+ for(const windowShared of [true,false]){
+  const w=wire({windowShared}),link=await w.ready()
+  for(const id of ['one','two']){
+   w.ws.receive('input_audio_buffer.speech_started')
+   link.push({pcm,jpeg:windowShared?jpeg:undefined});w.advance(900)
+   w.ws.receive('input_audio_buffer.speech_stopped')
+   w.ws.receive('response.created',{response:{id}})
+   w.ws.receive('response.done',{response:{id,status:'completed'}})
+   w.advance(800)
+  }
+  assert.equal(w.out.filter(e=>e.kind==='done').length,2)
+  assert.deepEqual(w.errors,[])
+  link.close()
+ }
+})

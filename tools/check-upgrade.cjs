@@ -6,7 +6,8 @@ const {createHash}=require('node:crypto')
 const {chromium}=require('playwright')
 const root=path.resolve(__dirname,'../website'),[older,dist]=process.argv.slice(2)
 const version=require('../app/package.json').version
-const {updates,previous}=require('./releases/'+version+'.upgrade.json')
+const from=process.argv.slice(4).find(s=>/^--from=\d+\.\d+\.\d+$/.test(s))
+const {updates,previous}=require('./releases/'+version+(from?'.from-'+from.slice(7):'')+'.upgrade.json')
 const manifest=require('./releases/'+version+'.json')
 const live=process.argv.includes('--production')
 let corrupt=false

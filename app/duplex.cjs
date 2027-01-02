@@ -38,7 +38,7 @@ function configure(task,drive){
          output:{format:{type:'pcm',sample_rate:24000},voice:'longanlingxin'}}
  }}
 }
-function connect({key,task='',drive=false,signal,onTurn,onEvent=()=>{},onFail=()=>{},Socket=globalThis.WebSocket,clock=Date.now,timeout=12000}){
+function connect({key,task='',drive=false,windowShared=false,signal,onTurn,onEvent=()=>{},onFail=()=>{},Socket=globalThis.WebSocket,clock=Date.now,timeout=12000}){
  const url=endpoint()
  if(typeof key!=='string'||!/^sk[-]api-[A-Za-z0-9._-]{10,500}$/.test(key))throw Error('请检查AI-HIVE API Key。')
  if(typeof task!=='string'||task.length>2000)throw Error('实时对话的问题请控制在 2000 字以内。')
@@ -46,6 +46,12 @@ function connect({key,task='',drive=false,signal,onTurn,onEvent=()=>{},onFail=()
  return new Promise((resolve,reject)=>{
   let ws,ready=false,ended=false,configured=false,speaking=false,waiting=false,reply='',previous=-Infinity,timer
   let turn=0,invocation,tool,used=false
+  // A delayed pair of server VAD events can arrive after the utterance has
+  // already been committed upstream. Never reuse a previous turn's screen.
+  let firstImage=null,screenReady=false
+  function staleScreen(){
+   return close('这轮语音没赶上最新画面，已停止共享。请重新选择窗口再问一次。')
+  }
   // Complete a tool call only after the matching response is final. A later
   // utterance may cancel the pending operation, but must not inherit a reply.
   async function complete(request,handle,epoch){
@@ -85,6 +91,7 @@ function connect({key,task='',drive=false,signal,onTurn,onEvent=()=>{},onFail=()
     // belongs to a voice turn; idle images can fail on the next commit.
     if(speaking&&jpeg&&(ws.bufferedAmount||0)<=128*1024&&now-previous>=1000){
      ws.send(JSON.stringify({type:'input_image_buffer.append',image:jpeg}));previous=now
+     firstImage??=now
     }
    }catch{lost()}
   }
@@ -111,10 +118,17 @@ function connect({key,task='',drive=false,signal,onTurn,onEvent=()=>{},onFail=()
     case 'input_audio_buffer.speech_started':
      // The server may cancel before or after speech_started. Flush already
      // scheduled sound even if its response has completed on the network.
+     firstImage=null;screenReady=false
      turn++;tool=null;used=false;invocation=drive?onTurn?.():null
      speaking=true;waiting=false;reply='';onEvent({kind:'listening'});return
-    case 'input_audio_buffer.speech_stopped':lastIn=clock();speaking=false;waiting=true;onEvent({kind:'thinking'});return
+    case 'input_audio_buffer.speech_stopped':
+     // Require headroom for the transport, and a recent frame even on a
+     // congested link. This is a local timing check, not a server receipt.
+     lastIn=clock()
+     if(windowShared&&(!speaking||firstImage===null||lastIn-firstImage<250||lastIn-previous>2450))return staleScreen()
+     screenReady=true;speaking=false;waiting=true;onEvent({kind:'thinking'});return
     case 'response.created':
+     if(windowShared&&!screenReady)return staleScreen()
      if(!id)return lost()
      lastIn=clock();waiting=true;reply=id;onEvent({kind:'reply'});return
    }
@@ -181,14 +195,14 @@ function binding({config,dial=connect,delay=pause,progress=()=>{},clock=Date.now
  let checking,epoch=0
  // Only retry the handshake. Once a stream exists, neither input nor commands
  // are buffered for reconnection. A fresh grant is required to start again.
- async function open({signal,task,onEvent,onFail,drive=false,onTurn}){
+ async function open({signal,task,onEvent,onFail,drive=false,windowShared=false,onTurn}){
   const generation=epoch
   if(config().provider!=='api')throw Error('请先切换到自己的 AI-HIVE API 连接。')
   const {key,provider}=await config(true)
   const guard=()=>{if(signal.aborted||generation!==epoch)throw Error('实时连接已改变。')}
   guard()
   if(provider!=='api'||!key)throw Error('请先绑定自己的 AI-HIVE API 密钥。')
-  const opts={key,signal,task,onEvent,onFail,drive,onTurn}
+  const opts={key,signal,task,onEvent,onFail,drive,windowShared,onTurn}
   try{return await dial(opts)}
   catch(error){
    guard()

@@ -3,7 +3,7 @@ from html import escape as esc
 
 SITE='https://dive.infimind.com'
 GH='https://github.com/wubin1836/Qing'
-PDF='/assets/Qing-1.2.2-Guide-zh-CN.pdf'
+PDF='/assets/Qing-1.2.3-Guide-zh-CN.pdf'
 DATE='2027-01-02'
 # Each chapter has a short label, search title, introduction, steps and a field note.
 CHAPTERS={}
@@ -19,7 +19,7 @@ def add(slug,zh,en):
 add('setup',"""
 安装与连接
 在 Mac 和 Windows 安装轻点，连接 AI-HIVE
-首次使用可先试纯语音。保留了 1.2.1 原始 ZIP 的用户，可在官网下载页选择旧包，在本机合成新版。
+首次使用可先试纯语音。用 1.2.1 或 1.2.2 原版 ZIP，可在官网下载页合成新版。
 选对安装包|Mac 需 macOS 14 或更高版本。在「关于本机」查看芯片，M 系列选 Apple 芯片，Intel 选 Intel。Windows 选 x64，完整解压后打开 Qing.exe。Mac 请先将轻点移到应用程序，退出旧版再启动。
 核对下载来源|从官网或 GitHub Releases 下载。对照同版本 SHA-256 清单，核对文件名和全部 64 位校验值。Mac 版未公证，Windows 版未签名。请保留系统安全防护。
 连接自己的账号|在 AI-HIVE 创建 API 密钥。打开轻点的「偏好设置 → API」，粘贴后点「绑定并连接」。只接入 MCP 时，请切到 API 模式再使用实时对话。客户端免费，模型按你的账号权限与蜂蜜额度计费。
@@ -28,7 +28,7 @@ add('setup',"""
 ""","""
 Install and connect
 Install Qing on macOS or Windows and connect AI-HIVE
-Try voice before sharing a window. With the original 1.2.1 ZIP you can rebuild the new ZIP locally on the download page. Qing’s interface uses Chinese.
+Try voice before sharing a window. With an original 1.2.1 or 1.2.2 ZIP you can rebuild the new ZIP locally on the download page. Qing’s interface uses Chinese.
 Pick a build|On macOS 14 or later, open About This Mac. Choose Apple silicon for M-series chips or Intel for Intel processors. Quit older copies and move Qing to Applications. On Windows x64 extract the entire archive before running Qing.exe.
 Check the download|Use the official site or GitHub Releases. Match the file name and all 64 characters against the SHA-256 list for this version. Mac builds lack notarization and the Windows build is unsigned. Keep OS safeguards enabled.
 Connect your account|Create an AI-HIVE API key. In 偏好设置 → API select 绑定并连接. Switch from MCP-only mode to API for live calls. The app is free. Model access and charges depend on your account.
@@ -38,7 +38,7 @@ Shortcut|Use Cmd + Shift + Space on Mac or Ctrl + Shift + Space on Windows to sw
 add('live-drive',"""
 边聊边做
 用中文语音控制 Chrome，连续点击和滚动
-用一张模拟项目表试试。让轻点先展开「数据」，再点刚出现的「筛选」。只留下进度超过 50% 的行，就完成了第一次验证。
+先打开「数据」，再点「筛选」，只留下进度超过 50% 的行。若提示没赶上最新画面，请重新选窗口再问。
 选一个窗口|在 Chrome 单独打开本页的练习表。回到轻点，从工作台点「开始前检查」，核对账号与权限，再点「选窗口，边聊边做」。也可从「实时对话」进入。选中这张表所在的窗口，核对标题和预览。先收起包含私人信息的其他标签页。
 授权这一次操作|开启「边聊边做」，点「允许操作并开始」。悬浮窗里能看到目标窗口和倒计时。只开启共享时，轻点默认回答问题。每次新通话都要重新选择是否允许操作。
 说「点击数据，然后点击筛选」|保持鼠标静止。轻点先找第一个按钮，打开面板，再从变化后的窗口里找第二个按钮。核对筛选结果。语音识别不准时，也能在悬浮窗输入同一条指令并点「执行」。
@@ -47,7 +47,7 @@ add('live-drive',"""
 ""","""
 Talk and act
 Control Chrome by voice with Qing and interrupt a sequence
-Try a sample project list. Ask Qing to open a panel and click the newly visible filter. Check that only rows above 50% remain.
+Open the Data panel and filter rows above 50%. If the screen arrived too late, select the window again before asking.
 Select one window|Open the practice table below in a dedicated Chrome window. Open 开始前检查 on the home screen, check your account and permissions, then choose 选窗口，边聊边做. You can also start from 实时对话. Review the title and preview. Close private tabs first.
 Grant control for this call|Turn on 边聊边做 and select 允许操作并开始. The bar shows the selected window and remaining time. Window sharing starts in Q&A mode. Enable control again for each new call.
 Say 点击数据，然后点击筛选|Keep the mouse still. Qing opens the panel, checks the new view and looks for the second button. Verify the filtered list. You can also type the same command into the bar and select 执行.
@@ -118,7 +118,7 @@ add('tests',"""
 连续点击与插话|说「点击数据，然后点击筛选」。检查展开后才出现的第二个按钮和筛选结果。随后要求向下滚动三次，第一步后改口。一次录像中，从新语音开始到本地标记中断为 147 毫秒，余下两步取消，页面随后回到顶部。
 同一句指令，两条定位路径|说「帮我打开这个项目的详细信息」。从识别完成到出现确认，GPT 视觉定位一次为 10.941 秒。千问建议加本机核对的三次结果为 1.923、1.662 和 1.604 秒。计时不含说话、等待人确认和点击时间。
 输入框也会等得更久|「帮我在搜索框输入蓝色兔子」这次，本机没有稳定认出已聚焦的输入框，转交视觉模型后用了 12.51 秒才显示确认。遇到延迟先看状态，避免反复发令。输入后核对文字，再自行决定是否提交。
-检查覆盖的范围|录像来自 1.2.0。新版 1.2.2 的 360 项自动化测试通过，Apple 芯片 Mac 安装包通过 22 项，Windows x64 通过 24 项。云测未覆盖真人语音。
+检查覆盖的范围|录像来自 1.2.0。新版 1.2.3 的 364 项自动化测试通过，Apple 芯片 Mac 安装包通过 22 项，Windows x64 通过 24 项。云测未覆盖真人语音。
 如何理解数字|样本少，设备、网络和窗口状态都会改变耗时。以上结果不代表平均速度、服务可用率或与其他产品的性能对比。物理麦克风回声和任意跨软件连续语音操作尚未验证。
 ""","""
 Tests and recordings
@@ -127,7 +127,7 @@ On an Intel Mac, Qing connected to AI-HIVE and operated an isolated Chrome windo
 Click and interrupt|Ask for the data panel and filter. Then request three scrolls down. Interrupt after the first. In one recording, local cancellation was marked 147 ms after the injected speech began. Two pending steps were canceled and the page returned to the top.
 Same request, two paths|For 帮我打开这个项目的详细信息, GPT visual grounding took 10.941 s in one run. Qwen suggestions with local verification took 1.923, 1.662 and 1.604 s. Timing runs from recognition to the review prompt and excludes speech, approval and execution.
 A slower field|Local recognition missed an already focused field. The visual fallback took 12.51 s to reach approval. Wait for the status before repeating a request. Verify the filled text before submitting.
-Coverage|Recordings are from 1.2.0. Qing 1.2.2 passed 360 automated tests, plus 22 Apple silicon and 24 Windows x64 package checks. The hosted tests do not include human microphone input.
+Coverage|Recordings are from 1.2.0. Qing 1.2.3 passed 364 automated tests, plus 22 Apple silicon and 24 Windows x64 package checks. The hosted tests do not include human microphone input.
 Interpretation|These small samples do not establish average speed, uptime or a comparison to another product. Physical microphone echo and continuous cross-app voice actions remain unverified.
 """)
 
@@ -158,7 +158,7 @@ def metadata(key,en,asset):
 def showcase(en,link,asset):
     t=lambda a,b:b if en else a
     return f'''<section class="proof" id="live-drive"><div class="proof-heading">
-    <div><div class="kicker">QING 1.2.2　 /　 {t('边聊边做','TALK AND ACT')}</div>
+    <div><div class="kicker">QING 1.2.3　 /　 {t('边聊边做','TALK AND ACT')}</div>
     <h2>{t('「点击数据，然后点击筛选。」','“Open Data, then Filter.”')}</h2></div>
     <a href="{link(path("live-drive"))}">{t('照着试一次','Try the walkthrough')} →</a></div>
     <p>{t('说完一句，轻点在 Chrome 里连续点两次。它往下滚时，你可以随时改口。','One spoken instruction. Two clicks in Chrome. Change direction while Qing scrolls.')}</p>
@@ -181,7 +181,7 @@ def render(en,link,page,asset):
     def keywords(chapter):
         return esc(' '.join(' '.join(row) for row in chapter[3]+[chapter[4]]))
     cards=''.join(f'<a data-search="{keywords(v[en])}" href="{link(path(k))}"><small>0{i}　/　{v[en][0]}</small><strong>{v[en][1]}</strong><span>{v[en][2]}</span></a>' for i,(k,v) in enumerate(CHAPTERS.items(),1))
-    body=f'''<article class="h-home"><div class="kicker">QING　 /　 1.2.2</div><h1>{heading}</h1><p>{desc}</p>
+    body=f'''<article class="h-home"><div class="kicker">QING　 /　 1.2.3</div><h1>{heading}</h1><p>{desc}</p>
     <div class="h-actions">{pdf}{lab}{commands}{action(link('/guides/'),t('全部教程与工具','All guides and tools'))}</div>
     <div class="h-actions">{action(link('/help/chrome-voice-control/'),t('视频 · 连续点击与改口','Video · Click and interrupt'))}{action(link('/help/qwen-screen-input/'),t('视频 · 确认输入与定位','Video · Review and input'))}</div>
     <label class="h-search" hidden><input type="search" placeholder="{t('搜索权限、千问、语音、Chrome…','Search permissions, Qwen, voice…')}" aria-label="{t('搜索帮助文档','Search help')}"></label>
@@ -195,9 +195,9 @@ def render(en,link,page,asset):
         if key=='troubleshooting':
             extra=action(link('/guides/mac-permissions/'),'macOS')+action(link('/guides/windows-desktop/'),'Windows')+action(GH+'/issues',t('反馈问题','Report an issue'))
         if key=='engineering':
-            extra=action(link('/guides/architecture/'),t('完整技术报告','Full report'))+action(GH+'/blob/v1.2.2/app/live-drive.cjs','live-drive.cjs')+action(GH+'/blob/v1.2.2/app/duplex.cjs','duplex.cjs')
+            extra=action(link('/guides/architecture/'),t('完整技术报告','Full report'))+action(GH+'/blob/v1.2.3/app/live-drive.cjs','live-drive.cjs')+action(GH+'/blob/v1.2.3/app/duplex.cjs','duplex.cjs')
         if key=='tests':
-            extra=lab+action(GH+'/blob/v1.2.2/tests/live-drive.test.cjs',t('自动化测试源码','Test code'))
+            extra=lab+action(GH+'/blob/v1.2.3/tests/live-drive.test.cjs',t('自动化测试源码','Test code'))
         if key in ('control','live-drive'):
             extra=lab+action(link(path('tests')),t('原速实测录像','Recordings'))+action(link('/guides/privacy/'),t('隐私说明','Privacy'))
         if key in ('live-drive','troubleshooting'):
@@ -218,7 +218,7 @@ def render(en,link,page,asset):
         nxt=list(CHAPTERS)[i] if i<len(CHAPTERS) else ''
         nxtlabel=CHAPTERS[nxt][en][0] if nxt else heading
         body=f'''<div class="h-wrap">{nav(key)}<article class="h-article">
-        <div class="kicker"><a href="{hub}">{heading}</a>　 /　 0{i}　 /　 v1.2.2</div>
+        <div class="kicker"><a href="{hub}">{heading}</a>　 /　 0{i}　 /　 v1.2.3</div>
         <h1>{title}</h1><p class="h-lead">{desc}</p><div class="h-actions">{extra}</div>{content}
         <div class="h-note"><b>{note[0]}</b><p>{note[1]}</p></div>
         <div class="h-next"><a href="{hub}">← {heading}</a><a href="{link(path(nxt))}">{nxtlabel} →</a></div>

@@ -129,7 +129,7 @@ function bridge({agent,sources,receiver,recognize,openDuplex,createDrive,duplexE
   try{
    await watch(a)
    const signal=a.controller.signal
-   a.link=await openDuplex({signal,task,drive:a.drive,
+   a.link=await openDuplex({signal,task,drive:a.drive,windowShared:!a.audioOnly,
     onTurn:()=>{if(active===a&&!signal.aborted&&a.drive)return a.driver?.bindTurn()},
     onEvent:event=>{if(active===a&&!signal.aborted&&clock()<a.until)duplexEvent({...event,id})},
     onFail:reason=>fail(a,reason)})

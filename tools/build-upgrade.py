@@ -56,6 +56,7 @@ def main():
     ap.add_argument('previous')
     ap.add_argument('base',type=Path)
     ap.add_argument('new',type=Path)
+    ap.add_argument('--extra',action='store_true',help='also support an older release')
     args=ap.parse_args()
     ver=json.loads((ROOT/'app/package.json').read_text())['version']
     assert all(v.isdigit() for v in args.previous.split('.')) and args.previous!=ver
@@ -72,5 +73,6 @@ def main():
         (args.new/name).write_bytes(data)
         summary[arch]=dict(name=name,bytes=len(data),expanded=expanded,sha256=sha256(data).hexdigest())
         print(arch,src.stat().st_size,dst.stat().st_size,len(data),expanded,round(dst.stat().st_size/len(data),1),flush=True)
-    (releases/(ver+'.upgrade.json')).write_text(json.dumps(dict(previous=args.previous,updates=summary),indent=2)+'\n')
+    name=ver+('.from-'+args.previous if args.extra else '')+'.upgrade.json'
+    (releases/name).write_text(json.dumps(dict(previous=args.previous,updates=summary),indent=2)+'\n')
 if __name__=='__main__':main()
