@@ -31,3 +31,14 @@ node tools/check-voice-guide.cjs
 Report a [bug or workflow request](https://github.com/wubin1836/Qing/issues/new/choose) in English or Chinese. Reproduce it with the [sample window](https://dive.infimind.com/en/help/lab/?utm_source=github-issues). Include the app and OS versions, mode, expected result and what happened. Never post access keys, private logs or user data.
 
 For your first patch, try a focused parser regression, a tested software adapter or a bilingual guide correction. Keep authorization, cancellation and result checks intact. Run the checks above and say which tests used real devices. Change the website sources in tools first, regenerate the static pages and include them in your pull request. See the [source tour](https://dive.infimind.com/en/guides/github/?utm_source=github-issues).
+
+### 可选浏览器检查 / Optional browser checks
+
+本地装有 Playwright 和 Chrome 时，在仓库根目录启动静态服务器，用另一个终端运行浏览器测试。脚本使用独立的无头浏览器和模拟剪贴板，检查两种语言、三种屏宽、口令中断、练习表结果和校验值提示。
+
+With Playwright and Chrome available, serve the static build from the repository root. Run the second command in another terminal. The test uses isolated browser contexts, a stub clipboard and no third-party requests.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory website
+node tools/check-browser.cjs
+```

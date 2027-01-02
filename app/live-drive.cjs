@@ -10,9 +10,13 @@ const {sequenceFor,harmless,validFrame,settled}=require('./live.cjs')
 function command(text){
  if(typeof text!=='string'||!text.trim()||text.length>220)return null
  const raw=text.normalize('NFKC').trim().replace(/[。.!！]+$/u,'').trim()
- if(/^(?:请)?(?:停|停止|停下|听一下|暂停|取消|算了|等一下|别动|停一下)(?:吧|了)?$/.test(raw))return {stop:true}
+ if(/^(?:请)?(?:先)?(?:停|停止|停下|听一下|暂停|取消|算了|等一下|等一等|别动|停一下|停一停|停止操作|取消操作|不要继续|别继续)(?:吧|了)?$/.test(raw))return {stop:true}
  if(risk.test(raw)||/[?？]|不[用要能想行是]|别|禁止|如何|为什么|怎么|可不可以|能否|是否|假如|如果|解释|吗$|呢$|撤销|终止|忽略|执行代码|打开链接|关闭窗口/.test(raw))return null
  const task=raw.replace(/^((?:请)?(?:帮我)?)再(?=.{1,18}框输入)/,'$1在').replace(/^(?:(?:停一下|听一下|停下|暂停|停|等一下)[,，\s]*)?(?:还是)?(?:改成|改为|换成|换为)[,，\s]*/,'')
+ // ASR often omits the question mark. A question about an action is not
+ // authorization to execute it. Keep explicitly dictated field contents intact.
+ const instruction=task.replace(/^((?:请)?(?:帮我)?(?:在|往|向).{1,22}?(?:输入|填入|填写)).+$/,'$1')
+ if(/什么意思|是什么|是啥|有什么|会怎样|会发生|会不会|为什么|在哪|哪个|哪儿|哪一|能不能|好不好|行不行|对不对|可以不|还是|或者|要不要|有没有|是不是|吗|呢|么$/.test(instruction))return null
  const count=task.match(/^((?:请)?(?:帮我)?(?:向|往)?[上下](?:滚动|滑动|翻))([1-6一二两三四五六])次$/)
  if(count){
   const n=Number(count[2])||'一二三四五六'.indexOf(count[2].replace('两','二'))+1
@@ -262,6 +266,8 @@ function createDrive({native,speech,plan,signal,target,watch,verify,emit,decode,
    const [fresh]=await Promise.all([capture(j),watch()])
    if(!sameImage(fresh.base64,frame.base64,p))throw Error('画面发生变化，已取消原位置的操作。')
    check(j)
+   // The last frame may arrive between two pointer polling ticks.
+   if(j.pointer?.takeover(cursor()))throw Error('你已移动鼠标，剩余动作已停止。')
    status('applying',prefix+p.label,{step:i+1,total:steps.length})
    const finish=j.pointer?.begin({x:target.x+p.x*target.w,y:target.y+p.y*target.h})
    await native('apply',{...ident,w:target.w,h:target.h,action:p.action,x:p.x,y:p.y,text:p.text,direction:p.direction},j.signal)

@@ -24,6 +24,8 @@ Mac 需 macOS 14+，应用尚未公证。Windows 包尚未签名，完整解压�
 
 ## 不安装也能先看效果
 
+[**在网页上试试中途改口**](https://dive.infimind.com/help/chrome-voice-control/?utm_source=github-readme#try) · 点「向下滚动三次」，第一步后点「停一下，改成向上滚动」。复用主分支口令解析器，仅模拟列表滚动，不访问麦克风或电脑。
+
 | 原速录像 | 值得看的瞬间 |
 | --- | --- |
 | [25 秒 · 打断正在执行的动作](https://dive.infimind.com/help/chrome-voice-control/?utm_source=github-readme) | [从第 18 秒看](https://dive.infimind.com/help/chrome-voice-control/?t=18&utm_source=github-readme#player)，改口后，剩下的滚动有没有取消？ |

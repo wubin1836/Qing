@@ -1,0 +1,50 @@
+name: Qing checks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Desktop voice and control regressions with synthetic inputs
+        if: runner.os != 'Linux'
+        run: |
+          node --test --test-concurrency=2 tests/live-drive.test.cjs tests/pointer-watch.test.cjs \
+            tests/duplex.test.cjs tests/speech-session.test.cjs tests/floating-call.test.cjs \
+            tests/focus-recheck.test.cjs tests/window-recheck.test.cjs tests/handoff-timeout.test.cjs
+      - name: All unit tests and reproducible website build
+        if: runner.os == 'Linux'
+        run: |
+          node --test --test-concurrency=3 tests/*.test.cjs
+          python3 -m unittest discover -s analytics
+          python3 tools/site.py
+          python3 tools/check-site.py
+          node tools/check-voice-guide.cjs
+          git diff --exit-code --stat -- website
+          test -z "$(git ls-files --others --exclude-standard website)"

@@ -31,8 +31,8 @@ def vedition(n,en,asset):
     video=handbook.metadata('tests',en,asset)['video'][n-1]
     name,description=(
       (('用语音控制 Chrome，连续点击后中途改口','Control Chrome by voice and interrupt a scroll'),
-       ('25 秒原速录像。轻点在 Chrome 打开数据面板，筛出进度超过 50% 的项目。用户改口后，轻点停下剩余滚动，回到顶部。附中文口令、时间点和同款练习表。',
-        'Watch Qing open a panel, filter projects over 50% and change scroll direction mid-command in Chrome. Follow along with the same sample table.')),
+       ('25 秒原速录像。轻点在 Chrome 打开数据面板，点击新出现的筛选按钮。用户改口后，轻点停下剩余滚动，回到顶部。附中文口令、时间点和同款练习表。',
+        'Watch Qing open a panel, click Filter and change scroll direction mid-command in Chrome. Follow along with the same sample table.')),
       (('千问如何找到「详情」按钮？看轻点确认输入与点击','How Qwen finds a button and Qing confirms the click'),
        ('36 秒看懂千问实时语音与电脑操作。轻点在搜索框输入「蓝色兔子」，再用 Qwen Omni 的建议定位「详情」。看清等待、确认、停止和静音分别发生在哪一步。',
         'Watch Qing verify a text field and turn a spoken request into a button match with Qwen Omni. Review the wait, approval, stop and mute events.'))
@@ -66,6 +66,25 @@ def video_map(out,asset):
             items.append(f'<url><loc>{v["url"]}</loc><lastmod>{DATE}</lastmod><video:video>{fields}</video:video></url>')
     (out/'video-sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n'+'\n'.join(items)+'\n</urlset>\n')
 
+def trial(en,link):
+    t=lambda a,b:b if en else a
+    return f"""<section id="try" tabindex="-1" aria-labelledby="try-heading">
+    <div class="try-head"><h2 id="try-heading">{t('试一试，中途改口','Try changing direction mid-command')}</h2><a href="{link(DOWNLOAD)}">{t('下载轻点','Get Qing')} →</a></div>
+    <p>{t('先让列表向下滚动三次。第一步后，试试让它改成向上。','Start three downward scrolls. After the first step, switch to scrolling up.')}</p>
+    <div class="try-grid" hidden>
+      <div class="sample-list" aria-hidden="true"><div><strong>{t('示例项目','Sample projects')}</strong><span id="position"></span></div><div id="sample-rows"></div></div>
+      <div class="console">
+       <button type="button" data-command="向下滚动三次">{t('向下滚动三次','Scroll down three times')} ↓</button>
+       <button type="button" data-command="停一下，改成向上滚动">{t('停一下，改成向上滚动','Stop and scroll up instead')} ↑</button>
+       <div class="trial-actions"><button type="button" data-command="停一下">{t('停止','Stop')} · Esc</button><button type="button" id="reset-trial">{t('重新开始','Reset')}</button></div>
+       <output id="trial-state" aria-live="polite" aria-atomic="true"></output>
+      </div>
+    </div>
+    <details hidden><summary>{t('自己输入中文口令','Type a command in Mandarin')}</summary>
+    <div class="custom-trial"><input id="phrase" type="text" autocomplete="off" maxlength="220" spellcheck="false" aria-label="{t('试试上下滚动口令','Try a scroll command')}" placeholder="向下滚动两次"><button type="button" id="run-trial">{t('试运行','Try')}</button></div></details>
+    <p class="fine">{t('网页模拟 · 使用轻点开源主分支的口令解析器，仅演示滚动和停止。输入只在本页处理，不调用麦克风、模型或电脑控制权限。','Browser simulation using the command parser from Qing’s main branch. Only scrolling and stopping are simulated. Input stays on this page. No microphone, model or desktop access.')}</p>
+    <noscript>{t('互动演示需要 JavaScript，也可以按下方时间点观看原速录像。','Enable JavaScript for the simulation or follow the recording below.')}</noscript></section>"""
+
 def watch(n,en,link,page,asset):
     t=lambda a,b:b if en else a
     v=vedition(n,en,asset)
@@ -73,7 +92,7 @@ def watch(n,en,link,page,asset):
     chapters=''.join(f'<li><a href="?t={sec}#player" data-seek="{sec}"><time datetime="PT{sec}S">00:{sec:02d}</time>{escape(label)}</a></li>' for sec,label in captions(n,en))
     why,explanation=[
       (t('第二个按钮一开始在哪里？','Where is the second button?'),
-       t('第一帧里还没有「筛选」。点开「数据」后，轻点再从新画面里查找它。看完第二次点击，检查每一行的进度是否都超过 50%。再看第 18 秒，语音改变了方向，原计划中剩余的两次向下滚动被取消。','Filter only appears after Data opens. Qing checks the updated view before trying the second click. Verify the remaining rows are all above 50%. At 00:18 the new instruction cancels two pending downward scrolls.')),
+       t('第一帧里还没有「筛选」。点开「数据」后，轻点再从新画面里查找它。第二次点击后，页面显示「已筛选」，但仍能看到进度低于 50% 的行。这段录像能验证点击，筛选结果需要另行核对。再看第 18 秒，语音改变了方向，原计划中剩余的两次向下滚动被取消。','Filter only appears after Data opens. Qing checks the updated view before trying the second click. The status changes, but some visible rows are still below 50%. This confirms a click, not the accuracy of the filter. At 00:18 the new instruction cancels two pending downward scrolls.')),
       (t('为什么输入文字比找按钮慢？','Why does typing take longer here?'),
        t('这一轮，本机没能稳定识别已聚焦的输入框。请求 GPT-6.3 Astra 辅助定位后，从语音识别完成到出现确认用了 12.51 秒。下一条指令由千问建议「详情」，本机核对唯一目标，耗时 1.604 秒。两个任务不同，不能用这两个数字计算提速比例。','Local recognition missed the focused field. With GPT-6.3 Astra helping, the review prompt appeared 12.51 s after transcription. In the next task, Qwen suggested 详情 and Qing matched it locally in 1.604 s. Different tasks make these timings unsuitable for a speedup claim.'))
     ][n-1]
@@ -81,8 +100,10 @@ def watch(n,en,link,page,asset):
     body=f"""<article class="watch release">
     <div class="kicker"><a href="{link('/help/tests/')}">{t('实测录像','TEST RECORDINGS')}</a>　 /　 0{n}　 /　 {v['duration'][2:-1]} s</div>
     <h1>{v['name']}</h1>
+    <div class="watch-actions"><a href="{link(WATCH[0]) if n==2 else ''}#try">{t('免安装，试试中途改口','Try an interruption in your browser')} ↓</a><a href="{link(DOWNLOAD)}">{t('下载轻点','Get Qing')} →</a></div>
     {movie}
     <p class="fine">{t('轻点 1.2.0 · Intel Mac · 原速录制。测试程序注入合成普通话并确认操作，轻点连接真实 AI-HIVE，操作 Chrome 中的示例表。','Qing 1.2.0 on an Intel Mac in real time. A test harness supplied synthesized Mandarin and approvals. Qing used live AI-HIVE and controlled a sample page in Chrome.')}</p>
+{trial(en,link) if n==1 else ''}
     <div class="story"><section><h2>{t('按时间查看','Jump to a moment')}</h2><ol>{chapters}</ol></section>
     <section><h2>{why}</h2><p>{explanation}</p><p>{t('在轻点打开「实时对话 → 一起看窗口」，选择练习表所在的窗口，开启「边聊边做」。按 Esc 结束。','Open 实时对话 → 一起看窗口, select the sample table window and enable 边聊边做. Use Esc to end the call.')}</p>
     <div class="steps"><a href="{link('/help/lab/')}">{t('打开练习表','Practice table')} ↗</a><a href="{link(DOWNLOAD)}">{t('下载轻点','Get Qing')} →</a></div></section></div>
@@ -99,7 +120,7 @@ def downloads(version,en,link,page,icon):
     cards=''
     for key,(system,chip,hint) in zip(PLATFORMS,os_labels):
         item=builds[key]
-        cards+=f"""<article><small>{system}</small><h2>{chip}</h2><p>{hint}</p>
+        cards+=f"""<article data-build="{key}" id="{key}"><small>{system}</small><h2>{chip}</h2><p>{hint}</p>
         <a download class="package" href="{item['url']}">{icon('down')}{t('下载','Download')} ZIP <span>{item['bytes']/1048576:.1f} MiB</span></a>
         <a class="mirror" href="{GITHUB}/releases/download/v{version}/{item['name']}">{t('从 GitHub 下载','Download on GitHub')} ↗</a>
         <details><summary>SHA-256</summary><code>{item['sha256']}</code></details></article>"""
@@ -108,13 +129,22 @@ def downloads(version,en,link,page,icon):
     body=f"""<div class="release download">
     <a class="kicker" href="{release}">QING　 /　 v{version}　 /　 Apache-2.0 ↗</a><h1>{title}</h1>
     <p>{t('适用于 Mac 和 Windows。用中文指挥电脑，边聊边操作。客户端免费开源，模型用量由你的 AI-HIVE 账号结算。','Use spoken Mandarin to control a window. The client is free and open source. Cloud model usage is billed to your AI-HIVE account.')}</p>
+    <aside class="desktop-pass" hidden><div><strong>{t('用电脑打开下载页','Open this page on your computer')}</strong>
+    <p>{t('轻点运行在 Mac 和 Windows 上。复制链接发到电脑，手机上也能先试试改口。','Qing runs on Mac and Windows. Send this link to your computer, or try a command right here on your phone.')}</p>
+    <a href="{link(WATCH[0])}#try">{t('手机试口令','Try a command')} →</a></div>
+    <div><button type="button" data-copy-link>{t('复制电脑下载链接','Copy desktop link')}</button><input hidden readonly aria-label="{t('电脑下载链接','Desktop link')}" value="{BASE+link(DOWNLOAD)}"><output aria-live="polite"></output></div></aside>
+    <div class="build-help">
+    <strong>{t('怎么选安装包？','Which build do I need?')}</strong>
+    <p>{t('Mac 打开 苹果菜单 → 关于本机。芯片为 M 系列选 Apple 芯片，处理器为 Intel 选 Intel。','Mac · Apple menu → About This Mac. Choose Apple silicon for an M-series chip or Intel for an Intel processor.')}</p>
+    <p>{t('Windows 打开设置 → 系统 → 系统信息，确认系统类型为 x64。暂未提供 ARM 原生版。','Windows · Settings → System → About. Check System type for x64. There is no native Windows ARM build.')}</p>
+    </div>
     <div class="editions">{cards}</div>
     <p class="fine">{t('Mac 版尚未公证，Windows 版未签名。请核对来源和文件校验值，保留系统安全防护。','Mac builds are not notarized. The Windows build is unsigned. Check the source and checksum and keep OS protections enabled.')}</p>
     <section id="verify">
     <h2>{t('如何确认安装包完整？','How do I check my download?')}</h2>
-    <p>{t('在下载目录运行对应命令，把输出的 64 位校验值粘贴到下方。浏览器会比对三个版本，文件留在电脑上。','Run the command from your download folder and paste the 64-character result below. The comparison runs in your browser. The archive stays on your computer.')}</p>
+    <p>{t('在下载目录运行对应命令，把完整输出或单个 64 位校验值粘贴到下方。浏览器会比对三个版本，文件留在电脑上。','Run the command from your download folder and paste its output or a single 64-character checksum below. The comparison runs in your browser. The archive stays on your computer.')}</p>
     <details><summary>{t('查看 Mac 与 Windows 校验命令','Commands for Mac and Windows')}</summary>
-    {''.join('<p>'+sys+' · '+chip+'</p><code>'+('Get-FileHash -Algorithm SHA256 ' if k=='win32-x64' else 'shasum -a 256 ')+builds[k]['name']+'</code>' for k,(sys,chip,_) in zip(PLATFORMS,os_labels))}</details>
+    {''.join('<p>'+sys+' · '+chip+'</p><code>'+('(Get-FileHash -Algorithm SHA256 '+builds[k]['name']+').Hash' if k=='win32-x64' else 'shasum -a 256 '+builds[k]['name'])+'</code><button class="copy-command" type="button" hidden>'+t('复制命令','Copy command')+'</button><output aria-live="polite"></output>' for k,(sys,chip,_) in zip(PLATFORMS,os_labels))}</details>
     <label hidden id="check-hash">{t('粘贴 SHA-256 校验值','Paste a SHA-256 checksum')}<input spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="{t('64 位十六进制字符','64 hexadecimal characters')}"><output aria-live="polite"></output></label>
     <div class="steps"><a href="/downloads/SHA256SUMS.txt">{t('官网校验清单','Site checksums')} ↓</a><a href="{GITHUB}/releases/download/v{version}/SHA256SUMS.txt">{t('GitHub 校验清单','GitHub checksums')} ↗</a></div></section>
     <section><h2>{t('安装或升级后怎么开始？','What should I do after downloading?')}</h2><p>{t('先退出旧版。Mac 将轻点移入应用程序，Windows 完整解压后运行 Qing.exe。初次启动时，在「偏好设置 → API」绑定自己的 AI-HIVE，先测试实时连接。若新版本仍提示无权限，请核对系统中授权的是哪一份轻点。','Quit older copies. On Mac, move Qing to Applications. On Windows extract the full ZIP and open Qing.exe. In 偏好设置 → API, connect your AI-HIVE account and test the realtime connection. Check OS permissions for the active copy after an upgrade.')}</p>

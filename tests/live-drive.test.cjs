@@ -197,3 +197,27 @@ test('manual pointer movement cancels while the model is thinking',async t=>{
  assert.match(h.events.at(-1).label,/鼠标/)
  assert.equal(h.actions.length,0)
 })
+
+test('unpunctuated speech questions cannot trigger the planner, even after an action verb',async t=>{
+ let plans=0
+ const h=harness(t,{plan:async()=>{plans++}})
+ for(const s of ['点一下数据在哪里','点击数据是什么意思','点击数据好不好','点数据还是点筛选','帮我打开哪个窗口','点击数据，然后点击筛选会怎样','点击数据是什么效果']){
+  assert.equal(command(s),null,s)
+  h.submit(s)
+ }
+ assert.equal(command('在搜索框输入数据在哪里').steps[0].type,'数据在哪里')
+ for(const s of ['先停一下','请停止操作','停一停','先别继续'])assert.ok(command(s)?.stop,s)
+ await delay(100)
+ assert.equal(plans,0)
+ assert.equal(h.actions.length,0)
+})
+
+test('pointer handoff between the last frame and dispatch prevents the first native action',async t=>{
+ let samples=0
+ const h=harness(t,{target:{...target,x:0,y:0},cursor:()=>({x:++samples===1?2:95,y:21})})
+ h.submit('向下滚动')
+ await delay(100)
+ assert.ok(samples>=2)
+ assert.equal(h.actions.length,0)
+ assert.ok(h.events.some(e=>e.state==='stopped'&&JSON.stringify(e).includes('移动鼠标')))
+})

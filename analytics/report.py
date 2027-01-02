@@ -43,25 +43,40 @@ def entry_name(host,utm):
  return '' if host and host!='dive.infimind.com' else None
 
 def conversion_report(events):
+ # The 30-minute window starts at the first landing. Each milestone is
+ # counted once per session, independently (the homepage has direct ZIP links).
  result=defaultdict(dict)
+ journeys=defaultdict(dict)
  for (date,_),items in events.items():
   active=None
-  # Logs record completed requests. Keep log order for events within a second.
-  for at,name,transfer in sorted(items,key=lambda event:event[0]):
-   if active and at-active[0]>1800:active=None
-   if name=='':active=None
-   if name and (not active or name!=active[1]):
-    active=[at,name,False]
-    row=result[date].setdefault(name,dict(visits=0,converted=0,direct=0))
-    if not transfer:row['visits']+=1
-    else:
-     row['direct']+=1
-     active=None
+  for at,name,kind in sorted(items,key=lambda event:event[0]):
+   if active and (at-active[0]>1800 or name=='' or name and name!=active[1]):
+    active=None
+   if not active and name:
+    if kind in ('request','interrupted','failed','complete'):
+     if kind=='complete':
+      result[date].setdefault(name,dict(visits=0,converted=0,direct=0))['direct']+=1
      continue
-   if transfer and active and not active[2]:
-    result[date][active[1]]['converted']+=1
-    active[2]=True
- return result
+    active=(at,name,set())
+    result[date].setdefault(name,dict(visits=0,converted=0,direct=0))['visits']+=1
+    journeys[date].setdefault(name,Counter())
+   if not active:continue
+   _,channel,seen=active
+   if kind in ('request','interrupted','failed','complete') and 'attempt' not in seen:
+    journeys[date][channel]['attempt']+=1
+    seen.add('attempt')
+   if kind in seen:continue
+   seen.add(kind)
+   if kind=='complete':result[date][channel]['converted']+=1
+   elif kind in ('demo','lab','downloadPage','interrupted','failed'):
+    journeys[date][channel][kind]+=1
+ return result,journeys
+
+def page_stage(path):
+ path=path.removeprefix('/en/')
+ if path.startswith('/'):path=path[1:]
+ return {'help/chrome-voice-control/':'demo','help/qwen-screen-input/':'demo',
+         'help/lab/':'lab','download/':'downloadPage'}.get(path,'page')
 
 def seo_bucket():
  return dict(bots={},entries={})
@@ -84,16 +99,18 @@ def observe(seo,d,path,status,ua):
 def parse(line):
  if line.startswith('{'):
   q=json.loads(line)
-  if q['method']!='GET' or q['done']!='OK':return
+  if q['method']!='GET':return
+  if any(not isinstance(q.get(k),str) for k in ('uri','ip','ref','ua','utm','range','done')):return
+  if q['done']!='OK' and not archive.fullmatch(q['uri']):return
   stamp=dt.datetime.fromisoformat(q['date']).astimezone(tz)
-  return (stamp.date().isoformat(),q['ip'],q['uri'],int(q['status']),int(q['bytes']),q['ref'],q['ua'],q['utm'],q['range'],int(stamp.timestamp()))
+  return (stamp.date().isoformat(),q['ip'],q['uri'],int(q['status']),int(q['bytes']),q['ref'],q['ua'],q['utm'],q['range'],int(stamp.timestamp()),q['done']=='OK')
  m=legacy.match(line)
  if not m:return
  ip,t,url,s,n,ref,ua=m.groups()
  stamp=dt.datetime.strptime(t,'%d/%b/%Y:%H:%M:%S %z').astimezone(tz)
  d=stamp.date().isoformat()
  u=urlsplit(url)
- return d,ip,u.path,int(s),int(n),urlsplit(ref).hostname or '',ua,parse_qs(u.query).get('utm_source',[''])[0],'',int(stamp.timestamp())
+ return d,ip,u.path,int(s),int(n),urlsplit(ref).hostname or '',ua,parse_qs(u.query).get('utm_source',[''])[0],'',int(stamp.timestamp()),True
 def source(ref,utm):
  if re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9._-]{0,47}',utm):return 'utm / '+utm.lower()
  ref=ref.lower().strip('.')
@@ -129,10 +146,11 @@ def aggregate(lines,sizes,groups=None,seo=None):
   try:r=parse(line)
   except (TypeError,KeyError,ValueError,OverflowError,AttributeError):continue
   if not r:continue
-  d,ip,path,status,n,ref,ua,utm,span,at=r
+  d,ip,path,status,n,ref,ua,utm,span,at,done=r
   if ua and observe(seo,d,path,status,ua):continue
-  if not ua or agent.search(ua) or status not in (200,206,304):continue
+  if not ua or agent.search(ua):continue
   m=archive.fullmatch(path)
+  if status not in (200,206,304) and not (m and 400<=status<600):continue
   if not m and (status==206 or not page_path.fullmatch(path)):continue
   try:
    address=ipaddress.ip_address(ip)
@@ -142,7 +160,7 @@ def aggregate(lines,sizes,groups=None,seo=None):
   who=token(ip+'|'+ua)
   row=data[d]
   if not m:
-   events[d,who].append((at,entry_name(ref,utm),False))
+   events[d,who].append((at,entry_name(ref,utm),page_stage(path.removesuffix('index.html'))))
    row['pv']+=1
    channel=source(ref,utm)
    path=path.removesuffix('index.html')
@@ -153,9 +171,21 @@ def aggregate(lines,sizes,groups=None,seo=None):
    groups[d].append((token(ip),who,channel,path))
    continue
   if status==304:continue
+  # Preserve incomplete transfers as diagnostics, never as complete ZIPs.
+  delivery=row.setdefault('delivery',{}).setdefault(m[1],Counter())
+  channel=entry_name(ref,utm)
+  def record(kind):
+   if kind!='unverified':events[d,who].append((at,channel,kind))
+   delivery[kind]+=1
+  if status>=400 and status!=499:
+   record('failed');continue
+  if not done or status==499:
+   record('interrupted');continue
   total=sizes.get(path.rsplit('/',1)[1])
+  record('request')
   row['requests']+=1
-  if not total:continue
+  if not total:
+   record('unverified');continue
   key=(d,who,path)
   if status==206:
    matched=re.fullmatch(r'bytes (\d+)-(\d+)/(\d+)',span)
@@ -169,13 +199,16 @@ def aggregate(lines,sizes,groups=None,seo=None):
     else:merged[-1][1]=max(merged[-1][1],right)
    chunks[key]=[tuple(x) for x in merged]
    if merged!=[[0,total-1]]:continue
-  elif n!=total:continue
+  elif n!=total:
+   record('interrupted');continue
   chunks.pop(key,None)
-  events[d,who].append((at,entry_name(ref,utm),True))
+  record('complete')
   row['downloads']+=1;row['platform'][m[1]]+=1
- attribution=conversion_report(events)
+ attribution,journeys=conversion_report(events)
  for day,row in data.items():
   row['acquisition']=attribution.get(day,{})
+  row['journey']=journeys.get(day,{})
+  row.setdefault('delivery',{})
   row.update(window_summary([day],groups))
   row['sources']=dict(row['sources'].most_common(100));row['pages']=dict(row['pages'].most_common(200))
  return data
@@ -205,6 +238,14 @@ def sync(gh,now):
   gh['daily'][day]=gh['daily'].get(day,0)+delta
  else:gh['since']=day
  gh.update(counts=fresh,total=sum(fresh.values()),asof=now.isoformat(timespec='minutes'),waiting=False)
+def lost_records(previous,current):
+ # Log rotation can truncate a day containing only interrupted downloads.
+ if any(current.get(k,0)<previous.get(k,0) for k in ('pv','requests','downloads')):return True
+ for platform,stats in previous.get('delivery',{}).items():
+  fresh=current.get('delivery',{}).get(platform,{})
+  if any(fresh.get(k,0)<stats.get(k,0) for k in ('interrupted','failed')):return True
+ return False
+
 def main():
  dest,logdir,releases=map(Path,sys.argv[1:4])
  now=dt.datetime.now(tz)
@@ -229,7 +270,7 @@ def main():
    for path,n in entries.items():current[path]=max(current.get(path,0),n)
   retained[d]=fresh
  for k,v in new.items():
-  if k in olddata and (v['pv']<olddata[k]['pv'] or v['requests']<olddata[k]['requests']):continue
+  if k in olddata and lost_records(olddata[k],v):continue
   olddata[k]=v
  days={}
  for i in range(90):

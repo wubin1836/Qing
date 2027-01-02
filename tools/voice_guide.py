@@ -42,7 +42,7 @@ def render(t,link):
     return f'''<div class="voicebook">
     <h2>{t('第一次用，先选好窗口','Before your first command')}</h2>
     <p>{t('在 Chrome 中打开练习表。回到轻点，依次选「实时对话」「一起看窗口」，选中练习表，打开「边聊边做」，点击「允许操作并开始」。每次只控制一个窗口，最长 3 分钟。','Open the practice table in Chrome. In Qing, select 实时对话 → 一起看窗口, choose that window, turn on 边聊边做 and select 允许操作并开始. One window per call, up to three minutes.')}</p>
-    <div class="extras"><a href="/help/lab/" target="_blank" rel="noopener">{t('打开中文练习表','Open Chinese practice table')} ↗</a><a href="{link('/help/live-drive/')}">{t('查看授权步骤','Review permissions')} →</a></div>
+    <div class="extras"><a href="{link('/help/chrome-voice-control/')}#try">{t('在线试试改口','Try an interruption')} →</a><a href="/help/lab/" target="_blank" rel="noopener">{t('打开中文练习表','Open Chinese practice table')} ↗</a><a href="{link('/help/live-drive/')}">{t('查看授权步骤','Review permissions')} →</a></div>
     <h2>{t('想让电脑做什么？','What should the computer do?')}</h2>
     <p>{t('下面是说给轻点听的中文口令。复制只会保存文字，网页不会调用麦克风或控制电脑。带时间的口令附有原速录像，其他示例需要你在对应页面试用。','Say these phrases in Mandarin. Copying only copies text. This page never accesses your microphone or desktop. Timed links point to recordings. Other phrases are examples to try on matching pages.')}</p>
     <div class="voice-filter" hidden><input type="search" aria-label="{t('搜索口令','Find a phrase')}" placeholder="{t('搜索口令或结果，例如 输入、翻页、确认','Search by phrase or action')}"><div>{tabs}</div><output aria-live="polite"></output></div>

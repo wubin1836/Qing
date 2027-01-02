@@ -6,6 +6,8 @@ const fs=require('node:fs'),path=require('node:path')
 const {command}=require('../app/live-drive.cjs')
 const {harmless}=require('../app/live.cjs')
 const site=path.resolve(__dirname,'../website')
+const sandbox={window:{}}
+require('node:vm').runInNewContext(fs.readFileSync(path.join(site,'assets/command-parser.js'),'utf8'),sandbox)
 const expected=['数据','数据,筛选','下一页','预览,down','down,down,down','up','up,up','stop','搜索框=蓝色兔子','suggest','question','question']
 for(const locale of ['','en/']){
  const page=fs.readFileSync(path.join(site,locale+'guides/voice-commands/index.html'),'utf8')
@@ -14,6 +16,7 @@ for(const locale of ['','en/']){
  let recordings=0
  rows.forEach(([,group,header,phrase],i)=>{
   const operation=command(phrase)
+  assert.equal(JSON.stringify(sandbox.window.qingCommand(phrase)),JSON.stringify(operation),phrase)
   const effects=!operation?'question':operation.stop?'stop':operation.steps.map(s=>!s?'suggest':s.type?s.text+'='+s.type:s.scroll||s.text).join(',')
   assert.equal(effects,expected[i],phrase)
   if(group==='click'){

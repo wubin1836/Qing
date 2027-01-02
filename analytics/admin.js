@@ -1,5 +1,6 @@
 'use strict'
 const by=id=>document.getElementById(id),node=(tag,text,cls)=>{let el=document.createElement(tag);el.textContent=text??'';if(cls)el.className=cls;return el}
+let loadSerial=0
 let data,rows=[],selected='',reach
 const sum=(list,k)=>list.reduce((a,[,r])=>a+(r[k]||0),0)
 function rank(id,key){
@@ -68,33 +69,65 @@ function coverage(bots,available){
 }
 for(const id of ['coverageBot','coverageLang'])by(id).onchange=()=>{if(data)searchView()}
 loadInventory();setInterval(loadInventory,900000)
-function conversionView(){
- const covered=(selected?rows.filter(([day])=>day===selected):rows).filter(([,row])=>row.acquisition)
- const container=by('channelConversions'), totals=new Map()
- container.replaceChildren()
- for(const [,row] of covered){
-  for(const [name,a] of Object.entries(row.acquisition)){
-   const v=totals.get(name)||{visits:0,converted:0,direct:0}
-   for(const field of Object.keys(v))v[field]+=a[field]
-   totals.set(name,v)
-  }
- }
- by('channelDays').textContent='有日志的日期 '+covered.length+' 天'
- if(!totals.size){container.append(node('p','所选时间暂无可识别的推广或搜索来源。'));return}
- const list=[...totals].sort((a,b)=>b[1].visits-a[1].visits||b[1].direct-a[1].direct)
- const table=node('table'), head=node('thead'), body=node('tbody'), line=node('tr')
- const columns=['来源','到站会话','完成下载的会话','下载率','直链完整下载']
- for(const title of columns)line.append(node('th',title))
- head.append(line);table.append(head,body)
- for(const [name,x] of list){
+function metricsTable(id,columns,lines,empty){
+ const box=by(id)
+ if(!lines.length){box.replaceChildren(node('p',empty));return}
+ const table=node('table'), head=node('thead'), body=node('tbody'), header=node('tr')
+ for(const label of columns)header.append(node('th',label))
+ head.append(header);table.append(head,body)
+ for(const line of lines){
   const tr=node('tr')
-  for(const value of [name,x.visits,x.converted,x.visits?(100*x.converted/x.visits).toFixed(1)+'%':'—',x.direct]){
-   const cell=node('td',value)
-   cell.dataset.label=columns[tr.childElementCount];tr.append(cell)
-  }
+  line.forEach((value,i)=>{
+   const td=node('td',value);td.dataset.label=columns[i];tr.append(td)
+  })
   body.append(tr)
  }
- container.append(table)
+ box.replaceChildren(table)
+}
+function conversionView(){
+ const covered=rows.filter(([day,row])=>(!selected||selected===day)&&row.acquisition)
+ const totals=new Map(), transfers=new Map(),csv=[]
+ const columns=['来源','到站会话','实测页','练习表','下载页','请求安装包','完成下载','下载率','直链完成']
+ const rate=x=>x.visits?(100*x.converted/x.visits).toFixed(1)+'%':'—'
+ const rowFor=(name,x)=>[name,x.visits,...['demo','lab','downloadPage','attempt'].map(k=>x.missing?'—':x[k]||0),x.converted,rate(x),x.direct]
+ for(const [day,row] of covered){
+  for(const [name,a] of Object.entries(row.acquisition)){
+   const v=totals.get(name)||{}
+   const item={...a,...row.journey?.[name]}
+   if(!row.journey&&a.visits)v.missing=item.missing=true
+   for(const k of ['visits','converted','direct','demo','lab','downloadPage','attempt']){
+    v[k]=(v[k]||0)+(item[k]||0)
+   }
+   csv.push([day,...rowFor(name,item)])
+   totals.set(name,v)
+  }
+  for(const [platform,stats] of Object.entries(row.delivery||{})){
+   const v=transfers.get(platform)||{}
+   for(const k of ['request','complete','interrupted','failed','unverified'])v[k]=(v[k]||0)+(stats[k]||0)
+   transfers.set(platform,v)
+  }
+ }
+ by('channelDays').textContent=selected||'有日志的日期 '+covered.length+' 天'
+ const list=[...totals].sort((a,b)=>b[1].visits-a[1].visits||b[1].direct-a[1].direct)
+ metricsTable('channelConversions',columns,list.map(v=>rowFor(...v)),'所选时间暂无可识别的推广或搜索来源。')
+ const platforms={'darwin-arm64':'Mac · Apple 芯片','darwin-x64':'Mac · Intel','win32-x64':'Windows · x64'}
+ const lines=[...transfers].map(([k,v])=>[platforms[k],v.request,v.interrupted,v.failed,v.unverified,v.complete])
+ metricsTable('transferHealth',['平台','已结束的响应','中断或截短','HTTP 错误','缺少包大小','完整传输'],lines,'所选时间没有可分析的安装包传输记录。')
+ const days=covered.filter(([,r])=>r.delivery).length
+ by('transferDays').textContent=days===covered.length?'':'可分析 '+days+' / '+covered.length+' 天'
+ const save=by('exportChannels')
+ save.disabled=!csv.length
+ save.onclick=()=>saveCSV([['日期',...columns],...csv],'Qing-channels-'+covered[0][0])
+}
+function saveCSV(lines,name){
+ const escape=value=>{
+  let s=String(value)
+  if(/^[=+@\t\r-]/.test(s))s="'"+s
+  return /[,"\r\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s
+ }
+ const blob=new Blob(['\ufeff'+lines.map(row=>row.map(escape).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
+ const a=node('a');a.href=URL.createObjectURL(blob);a.download=name+'.csv'
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 function searchView(){
  const slice=selected?rows.filter(([date])=>date===selected):rows
@@ -174,14 +207,17 @@ by('export').onclick=()=>{
   lines.push(values(d,r))
   for(const [k,v] of Object.entries(r.sources))lines.push([d,...Array(9).fill(''),/^[=+\-@]/.test(k)?"'"+k:k,v,r.sourceReach?.[k]?.uv??'—',r.sourceReach?.[k]?.ips??'—'])
  }
- const blob=new Blob(['\ufeff'+lines.map(l=>l.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
- const a=node('a');a.href=URL.createObjectURL(blob);a.download='Qing-'+rows[0][0]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ saveCSV(lines,'Qing-'+rows[0][0])
 }
 async function load(){
+ const seq=++loadSerial
  try{
   const res=await fetch('stats.json',{cache:'no-store'})
   if(!res.ok)throw Error()
-  data=await res.json();render()
- }catch{by('time').textContent='读取失败，请刷新页面重新登录。'}
+  const current=await res.json()
+  if(seq!==loadSerial)return
+  data=current;render()
+  if(Date.now()-Date.parse(data.asof)>5*60000)by('time').append('　·　统计已超过 5 分钟未更新，请检查服务。')
+ }catch{if(seq===loadSerial)by('time').textContent=data?'读取失败，保留上次统计 · '+data.asof:'读取失败，请刷新页面重新登录。'}
 }
 load();setInterval(load,60000)

@@ -1,11 +1,16 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>轻点 Qing · 运营看板</title><link rel="icon" href="/assets/brand.webp"><link rel="stylesheet" href="admin.css?v=5"><script src="admin.js?v=5" defer></script></head>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>轻点 Qing · 运营看板</title><link rel="icon" href="/assets/brand.webp"><link rel="stylesheet" href="admin.css?v=6"><script src="admin.js?v=6" defer></script></head>
 <body><header><div><img alt="" width="30" height="30" src="/assets/brand.webp">轻点 Qing　<span>运营看板</span><a href="/">查看官网 ↗</a></div></header>
 <main><div class="title"><h1>访问与下载</h1><select id="span" aria-label="时间范围"><option value="1">今天</option><option value="yesterday">昨天</option><option selected value="7">近 7 天</option><option value="30">近 30 天</option><option value="90">近 90 天</option></select><button id="export">导出明细</button></div>
 <p id="time" role="status">正在读取统计…</p>
 <div id="cards"></div><p id="scope"></p><section><h2>每日趋势 <small><span>PV 浏览量</span>　<span>UV 访客</span>　<span>独立 IP</span>　<span>完整下载</span></small></h2><div id="chart"></div><div id="dates"></div></section>
 <section id="channels"><h2>搜索和推广带来的下载 <small id="channelDays"></small></h2>
+<button id="exportChannels" disabled>按日导出渠道数据</button>
 <div id="channelConversions" class="table"></div>
+<p>实测页和练习表按打开页面统计，不代表播放或实际操作。各列按会话独立去重，可以从首页直接下载。请求安装包包含未完成的尝试。旧日志缺少明细时显示「—」。</p>
 <p>同一日内，按 IP 与浏览器标识估算。访问官网后 30 分钟内完整下载至少一个安装包，算一次转化。以最近一次可识别的外部来源为准，同一来源的重复访问不重计。直链下载单列，不计入下载率。GitHub Releases 站内下载无法关联官网访问。</p></section>
+<section id="transfer"><h2>官网安装包传输 <small id="transferDays"></small></h2>
+<div id="transferHealth" class="table"></div>
+<p>含直接下载与站内下载。已结束的响应对应上方下载请求，一个 ZIP 可能分段请求多次。中断包含客户端断开或整包字节不足，HTTP 错误不含客户端断开。重试后仍可能成功，数字不能相加推算丢失的用户。只在日志写入后显示。</p></section>
 <section id="search"><h2>搜索发现 <small id="searchDates"></small></h2>
 <div class="seoMetrics"></div>
 <div class="twocol"><div><h3>搜索与 AI 引荐 <small>来源与着陆页</small></h3><div id="searchIn"></div></div>

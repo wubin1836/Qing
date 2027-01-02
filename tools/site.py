@@ -97,6 +97,9 @@ def page(path,title,desc,content,home=False):
   extra+=f'<link rel="stylesheet" href="{asset("voice-guide.css")}"><script defer src="{asset("voice-guide.js")}"></script>'
  if watch or download_page:
   extra+=f'<link rel="stylesheet" href="{asset("release.css")}"><script defer src="{asset("release.js")}"></script>'
+ if path==search.WATCH[0]:
+  extra+=f'<script defer src="{asset("command-parser.js")}"></script><script defer src="{asset("try.js")}"></script>'
+
  if home or slug in agents.PAGES:
   extra+=f'<link rel="stylesheet" href="{asset("agents.css")}">'
  html=f'''<!DOCTYPE html>
@@ -226,8 +229,8 @@ def home(feature):
 <a class="pill" href="{gh}/releases/tag/v{ver}"><i></i> {t("国产 Skydive　·　开源永久免费","Open source　·　Free forever")}　·　v{ver} {icon("next")}</a>
 <h1>{t('轻轻一点，<br class="mobilebreak">让工作生活<span>轻松一点。</span>','One little click.<wbr> <span>A little more ease.</span>')}</h1>
 <p>{t('用中文语音控制电脑，让轻点点击、输入、滚动。','Control a Mac or Windows app by voice. ')}<br class="mobilebreak">{t('边聊边做，随时改口。','Interrupt whenever you want.')}</p>
-<div class="actions"><a class="primary" href="#download">{icon("down")}{t("免费下载轻点","Download Qing")}</a><a class="outline" href="#demo">{t("看看轻点能做什么","Explore use cases")} {icon("next")}</a></div>
-<div class="platforms">{''.join(f'<a href="{download(a)}" download>{"Windows" if "win32" in a else "Mac"} · {l}</a>' for a,l,_ in archs)}</div></div>'''
+<div class="actions"><a class="primary" href="{link(search.DOWNLOAD)}">{icon("down")}{t("免费下载轻点","Download Qing")}</a><a class="outline" href="#demo">{t("看看轻点能做什么","Explore use cases")} {icon("next")}</a></div>
+<div class="platforms">{''.join(f'<a href="{download(a)}" download>{"Windows" if "win32" in a else "Mac"} · {l}</a>' for a,l,_ in archs)}</div><a class="quick-try" href="{link(search.WATCH[0])}#try">{t('免安装，试试中途改口','Try an interruption in your browser')} →</a></div>'''
  methods=[('mcp','MCP',t('接通工具','Connect tools'),t('在「软件与工具」中查看服务提供的能力。接入后，按工具定义传递参数，拿回结构化结果。','Discover what a connected server can do, pass structured arguments and read its output.')),
  ('cli','CLI',t('直接执行命令','Use a command'),t('遇到格式化代码这类有标准做法的任务，可以调用已接入的 Prettier。换一个文件，也能沿用同一套规则。','Format code with a supported tool like Prettier. Apply the same rules to the next file without navigating editor menus.')),
  ('cursor','Computer Use',t('在窗口里操作','Work on screen'),t('软件里只有按钮可点？选定窗口，让轻点标出位置，或授权它点击、输入和滚动。画面变了，先重新核对。','Select a window for guidance or authorize clicks, typing and scrolling. The target is checked again if the view changes.'))]

@@ -2,8 +2,26 @@
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],en=document.documentElement.lang==='en'
 const t=(zh,us)=>en?us:zh
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('#links').classList.toggle('open'))
-$('#links').onclick=()=>{$('#menu').setAttribute('aria-expanded','false');$('#links').classList.remove('open')}
+function closeNav(){$('#menu').setAttribute('aria-expanded','false');$('#links').classList.remove('open')}
+$('#links').onclick=closeNav
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('#links').classList.contains('open')){closeNav();$('#menu').focus()}
+})
+for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>{
+ if($('#links').classList.contains('open')&&!e.target.closest('#menu,#links'))closeNav()
+})
+function onMobileDevice(){
+ return navigator.userAgentData?.mobile===true||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+}
 if($('#demo')){
+ if(onMobileDevice()){
+  for(const a of all('a[download][href^="/downloads/Qing-"]')){
+   a.removeAttribute('download')
+   a.href=t('/download/','/en/download/')
+   if(a.querySelector('small'))a.querySelector('small').textContent=t('在电脑上下载','Get desktop link')
+  }
+ }
  const panels=all('[data-panel]')
  function showPanel(i){
   panels.forEach((el,j)=>el.setAttribute('aria-pressed',i===j))

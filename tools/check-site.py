@@ -176,3 +176,15 @@ for prefix in ('/', '/en/'):
         assert int.from_bytes(preview[16:20],'big')==1280 and int.from_bytes(preview[20:24],'big')==640
         assert len(preview)<1000000
 print('Bilingual GitHub source routes, previews, help and contribution links OK')
+
+for prefix in ('/', '/en/'):
+    start=root/prefix.strip('/')
+    dest=prefix+'help/chrome-voice-control/#try'
+    assert 'try' in pages[base+dest.split('#')[0]].ids
+    for route in ('','download','guides/voice-commands'):
+        assert f'href="{dest}"' in (start/route/'index.html').read_text()
+    assert 'desktop-pass' in (start/'download/index.html').read_text()
+    trial=(start/'help/chrome-voice-control/index.html').read_text()
+    assert trial.index('/assets/command-parser.js')<trial.index('/assets/try.js')
+    assert 'data-command="停一下，改成向上滚动"' in trial
+print('Try-in-browser, desktop link and bilingual entry points OK')

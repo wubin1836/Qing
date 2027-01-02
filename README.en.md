@@ -24,6 +24,8 @@ Mac builds are not notarized. The Windows build is unsigned. [Verify SHA-256 bef
 
 ## See it before installing
 
+[**Try an interruption in your browser**](https://dive.infimind.com/en/help/chrome-voice-control/?utm_source=github-readme#try) · Start three downward scrolls and reverse after one. The simulation uses the parser on main without microphone or desktop access.
+
 | Real-time recording | What to look for |
 | --- | --- |
 | [25 s · Interrupting an action](https://dive.infimind.com/en/help/chrome-voice-control/?utm_source=github-readme) | [At 0:18](https://dive.infimind.com/en/help/chrome-voice-control/?t=18&utm_source=github-readme#player), does the old scroll sequence stop? |

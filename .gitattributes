@@ -5,3 +5,4 @@ website/video-sitemap.xml linguist-generated=true
 website/urls*.txt linguist-generated=true
 # Reproducible third-party document readers, built by build/readers/fresh.
 app/readers/*.js linguist-vendored=true
+website/assets/command-parser.js linguist-generated=true
