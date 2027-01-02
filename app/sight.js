@@ -51,7 +51,11 @@ function showSight(direct=false,returnMini=false,driveFirst=false){
  }
  const drive=$('sightDrive'),driveOn=()=>duplexOn()&&drive?.getAttribute('aria-pressed')==='true'
  if(direct&&driveFirst&&drive)drive.setAttribute('aria-pressed','true')
- if(drive)drive.onclick=()=>{drive.setAttribute('aria-pressed',String(!driveOn()));describe()}
+ if(drive)drive.onclick=()=>{
+  drive.setAttribute('aria-pressed',String(!driveOn()))
+  if(driveOn())call('warmVoice').catch(()=>{})
+  describe()
+ }
  const micOn=()=>duplexOn()||talkOn()||mic.getAttribute('aria-pressed')==='true'
  const loopOn=()=>loop?.getAttribute('aria-pressed')==='true'
  function describe(){

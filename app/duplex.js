@@ -68,7 +68,7 @@ function showDuplex(){
  dialog('实时对话',`<section id="sightBox" class="duplexBox">
   <div class="liveScene"><span id="sightClock"></span>
    <div id="duplexWave" aria-hidden="true">${[10,20,30,18,40,26,14].map(h=>'<i style="height:'+h+'px"></i>').join('')}</div>
-   <b id="liveLabel">想聊点什么？</b><span id="liveTip">选「一起看窗口」可开启边聊边做</span>
+   <b id="liveLabel">想聊点什么？</b><span id="liveTip">直接开口打断，或点「边聊边做」控制窗口</span>
   </div>
   <div id="sightLine" role="status"></div>
   <p id="sightPrivacy">语音发往 AI-HIVE，使用你账号的蜂蜜。仅语音时不读取屏幕或输入框。每次最长 3 分钟，只回答，不操作。</p>
@@ -178,11 +178,12 @@ async function startDuplexVoice(r,current,update,fail){
  cut.type='button';cut.className='secondary';cut.id='liveCut'
  cut.textContent='打断';cut.title='立即停止这次播报，继续听你说话';cut.hidden=true
  mute.before(cut)
- cut.onclick=()=>{
-  if(!current())return
-  discard=true;answering=false;player.flush()
-  state('正在听');write('已停止播报，可以继续说。',true)
+ function stopReply(message){
+  if(!current()||!player||discard)return
+  discard=true;answering=false;player.flush();duck?.reset()
+  state('正在听');write(message,true)
  }
+ cut.onclick=()=>stopReply('已停止播报，可以继续说。')
  let released=false,duck
  const release=r.stopVoice=()=>{
   if(released)return
@@ -228,7 +229,9 @@ async function startDuplexVoice(r,current,update,fail){
  const volume=output.createGain()
  volume.connect(output.destination)
  duck=localDucking(low=>{
-  volume.gain.setTargetAtTime(low ? .10:1,output.currentTime,low ? .008:.05)
+  volume.gain.setTargetAtTime(low ? .08:1,output.currentTime,low ? .008:.05)
+ },()=>{
+  if(!muted&&!r.paused&&!speaking&&player.playing)stopReply('已停声，继续说…')
  })
  player=duplexPlayer(output,()=>state(answering?'正在回答':'正在听'),volume)
  await Promise.all([input.audioWorklet.addModule('./duplex-mic.js'),input.resume(),output.resume(),call('startDuplex',{id:r.id,task:r.text})])

@@ -19,8 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Use the same macOS runner image as package verification.
-        os: [ubuntu-24.04, macos-15, windows-latest]
+        # Cover Intel here. Packaged release tests run on Apple silicon.
+        os: [ubuntu-24.04, macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
     defaults:
@@ -54,5 +54,6 @@ jobs:
           python3 tools/check-site.py
           node tools/check-voice-guide.cjs
           node tools/check-screen-turn.cjs
+          node tools/check-local-interrupt.cjs
           git diff --exit-code --stat -- website
           test -z "$(git ls-files --others --exclude-standard website)"

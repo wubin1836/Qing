@@ -14,21 +14,21 @@ Qing is an independent **open-source desktop agent** from China for macOS and Wi
 
 **Free client** · [Apache 2.0](LICENSE) · Chinese desktop interface and voice commands. Online models require [your own AI-HIVE account](https://dive.infimind.com/en/guides/hive-account/?utm_source=github-readme) and may incur charges.
 
-| Platform | Download v1.2.3 | Mirror |
+| Platform | Download v1.2.4 | Mirror |
 | --- | --- | --- |
-| macOS 14+ · Apple silicon | [Apple silicon · 297 MiB](https://github.com/wubin1836/Qing/releases/download/v1.2.3/Qing-1.2.3-darwin-arm64.zip) | [Official site](https://dive.infimind.com/downloads/Qing-1.2.3-darwin-arm64.zip?utm_source=github-readme) |
-| macOS 14+ · Intel | [Intel · 307 MiB](https://github.com/wubin1836/Qing/releases/download/v1.2.3/Qing-1.2.3-darwin-x64.zip) | [Official site](https://dive.infimind.com/downloads/Qing-1.2.3-darwin-x64.zip?utm_source=github-readme) |
-| Windows · x64 | [Windows · 331 MiB](https://github.com/wubin1836/Qing/releases/download/v1.2.3/Qing-1.2.3-win32-x64.zip) | [Official site](https://dive.infimind.com/downloads/Qing-1.2.3-win32-x64.zip?utm_source=github-readme) |
+| macOS 14+ · Apple silicon | [Apple silicon · 297 MiB](https://github.com/wubin1836/Qing/releases/download/v1.2.4/Qing-1.2.4-darwin-arm64.zip) | [Official site](https://dive.infimind.com/downloads/Qing-1.2.4-darwin-arm64.zip?utm_source=github-readme) |
+| macOS 14+ · Intel | [Intel · 307 MiB](https://github.com/wubin1836/Qing/releases/download/v1.2.4/Qing-1.2.4-darwin-x64.zip) | [Official site](https://dive.infimind.com/downloads/Qing-1.2.4-darwin-x64.zip?utm_source=github-readme) |
+| Windows · x64 | [Windows · 331 MiB](https://github.com/wubin1836/Qing/releases/download/v1.2.4/Qing-1.2.4-win32-x64.zip) | [Official site](https://dive.infimind.com/downloads/Qing-1.2.4-win32-x64.zip?utm_source=github-readme) |
 
-Mac builds are not notarized. The Windows build is unsigned. [Verify SHA-256 before extraction](https://dive.infimind.com/en/download/?utm_source=github-readme) · [All releases](https://github.com/wubin1836/Qing/releases) · [Chinese PDF handbook](https://dive.infimind.com/assets/Qing-1.2.3-Guide-zh-CN.pdf?utm_source=github-readme)
+Mac builds are not notarized. The Windows build is unsigned. [Verify SHA-256 before extraction](https://dive.infimind.com/en/download/?utm_source=github-readme) · [All releases](https://github.com/wubin1836/Qing/releases) · [Chinese PDF handbook](https://dive.infimind.com/assets/Qing-1.2.4-Guide-zh-CN.pdf?utm_source=github-readme)
 
-**Kept your original 1.2.1 or 1.2.2 ZIP?** [Update on your computer](https://dive.infimind.com/en/download/?utm_source=github-readme#quickUpdate) with a 416–526 KiB patch. Your browser verifies the old archive locally and builds a full new ZIP. You can also use the full downloads above.
+**Kept your original ZIP from 1.2.0 through 1.2.3?** [Update on your computer](https://dive.infimind.com/en/download/?utm_source=github-readme#quickUpdate) with a 436–558 KiB patch. Your browser verifies the old archive locally and builds a full new ZIP. You can also use the full downloads above.
 
-**Recommended for screen sharing.** If a frame is missing or late, Qing ends sharing and blocks the model reply and tool request for that turn. Select your window again to retry.
+**Interrupt playback locally.** Sustained speech-like input can stop playback before the network responds. Use 打断 to silence the current reply, 停止操作 to cancel remaining actions and Esc to end sharing. The offline recognizer starts loading during window selection for voice control.
 
-[**1.2.3 verification notes**](docs/validation-123.md#english)
+[**1.2.4 verification notes**](docs/validation-124.md#english)
 
-**Start with 1.2.3**　Open 开始前检查 to review account access, voice resources and OS permissions. Test the connection, then choose and approve a window. The [website](https://dive.infimind.com/en/download/?utm_source=github-readme) supports resuming and verifying interrupted downloads.
+**Start with 1.2.4**　Open 开始前检查 to review account access, voice resources and OS permissions. Test the connection, then choose and approve a window. The [website](https://dive.infimind.com/en/download/?utm_source=github-readme) supports resuming and verifying interrupted downloads.
 
 ## See it before installing
 
@@ -64,7 +64,7 @@ The first two examples are staged workflows with sample data and an unsent draft
 
 Connect your own AI-HIVE API key for GPT-6.3 Astra, Qwen Omni and the available image and video models. Switching accounts stops the previous voice session. Qing ships without shared credentials. On first launch it removes the previous separate realtime key and host from your Qing profile. Use API mode for realtime voice and media. [Account setup](https://dive.infimind.com/en/guides/hive-account/?utm_source=github-readme)
 
-## Talk and act in Qing 1.2.3
+## Talk and act in Qing 1.2.4
 
 Choose 实时对话 → 一起看窗口, select a window and enable 边聊边做. You can interrupt a sequence by speaking or moving the pointer. The live model can suggest a visible label for a locally recognized command. Qing checks the target and requests approval for inferred actions and text entry. Ordinary calls remain read-only. [12 Mandarin commands with examples](https://dive.infimind.com/en/guides/voice-commands/?utm_source=github-readme) · [How it works](docs/live-drive.md) · [Offline test page](tests/live-drive-lab.html)
 
@@ -101,13 +101,13 @@ A target can move while the model is deciding where to click. A connected servic
 
 [![Figure 1. From authorization to output verification](website/assets/architecture-en.svg)](docs/architecture.en.md)
 
-Version 1.2.3 passed 364 local tests, 22 packaged checks on Apple silicon and 24 on Windows. The following fault-injection results are from 0.9.0. In a simulation of 3,200 requests with 64 injected faults, the client blocked all 64 duplicate attempts during cooldown. [Methods and limitations](https://dive.infimind.com/en/guides/architecture/?utm_source=github-readme#sec-08) distinguish this experiment from release checks and field reports.
+Version 1.2.4 passed 368 local tests, 22 packaged checks on Apple silicon and 24 on Windows. The following fault-injection results are from 0.9.0. In a simulation of 3,200 requests with 64 injected faults, the client blocked all 64 duplicate attempts during cooldown. [Methods and limitations](https://dive.infimind.com/en/guides/architecture/?utm_source=github-readme#sec-08) distinguish this experiment from release checks and field reports.
 
 ## Architecture
 
 [Tool bridge](app/bridge-tools.cjs) handles MCP tools and command adapters. [Window sessions](app/session.cjs) check the selected window before input. [Task orchestration](app/conductor.cjs) coordinates supported workflows across apps. The catalog lists 851 apps and tools. Capabilities vary by OS, installation and authorization. Screen understanding uses samples.
 
-In 1.2.3, macOS can reuse a text recognition process within one live instruction. Each read uses a fresh frame. Cancellation or 2.5 seconds of inactivity ends the process. Rebuild native helpers after updating, then run `node tools/check-mac-ocr.cjs` to compare both readers.
+In 1.2.4, macOS can reuse a text recognition process within one live instruction. Each read uses a fresh frame. Cancellation or 2.5 seconds of inactivity ends the process. Rebuild native helpers after updating, then run `node tools/check-mac-ocr.cjs` to compare both readers.
 
 See [model integration](app/hive.cjs), [image and video jobs](app/creative.cjs), [memory](app/memory.cjs) and [build instructions](README.md#从源码构建). The independent Qing project is unaffiliated with OpenAI. Original code is [Apache-2.0](LICENSE). The client is free forever. Third-party model services, weights and credits retain their own terms and may cost money. See [third-party notices](app/ThirdParty.txt). Follow [releases](https://github.com/wubin1836/Qing/releases) for updates.
 

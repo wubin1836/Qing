@@ -301,7 +301,15 @@ function createDrive({native,speech,plan,signal,target,watch,verify,emit,decode,
   const j=job
   if(!j)return
   status('decoding','正在本机识别指令')
-  speech.transcribe({id:j.id,samples}).then(text=>run(j,text)).catch(e=>fail(j,e))
+  const waiting=setTimeout(()=>{
+   if(job===j&&!j.signal.aborted)status('decoding','仍在本机识别 · 可点停止操作')
+  },1800)
+  waiting.unref?.()
+  const clear=()=>clearTimeout(waiting)
+  j.signal.addEventListener('abort',clear,{once:true})
+  speech.transcribe({id:j.id,samples}).finally(()=>{
+   clear();j.signal.removeEventListener('abort',clear)
+  }).then(text=>run(j,text)).catch(e=>fail(j,e))
  },()=>{cancel();status('idle','指令超过 10 秒，请分开说。')})
  function pause(){
   cancel();voice.reset();frames=[];lastFrame=lastAudio=-Infinity

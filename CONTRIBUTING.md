@@ -50,15 +50,19 @@ node tools/check-browser.cjs
 Generate block digests from verified archives, rebuild the website and test the saved files. Only the download page needs access to same-origin `/downloads/` through its connection policy.
 
 ```sh
-python3 tools/release-manifest.py dist-123
-python3 tools/build-upgrade.py 1.2.2 dist-122 dist-123
-python3 tools/build-upgrade.py 1.2.1 dist-121 dist-123 --extra
+python3 tools/release-manifest.py dist-124
+python3 tools/build-upgrade.py 1.2.3 dist-123 dist-124
+python3 tools/build-upgrade.py 1.2.2 dist-122 dist-124 --extra
+python3 tools/build-upgrade.py 1.2.1 dist-121 dist-124 --extra
+python3 tools/build-upgrade.py 1.2.0 dist-120 dist-124 --extra
 python3 tools/site.py
-node tools/check-transfer.cjs dist-123
-node tools/check-upgrade.cjs dist-122 dist-123
-node tools/check-upgrade.cjs dist-121 dist-123 --from=1.2.1
+node tools/check-transfer.cjs dist-124
+node tools/check-upgrade.cjs dist-123 dist-124
+node tools/check-upgrade.cjs dist-122 dist-124 --from=1.2.2
+node tools/check-upgrade.cjs dist-121 dist-124 --from=1.2.1
+node tools/check-upgrade.cjs dist-120 dist-124 --from=1.2.0
 ```
 
-本次差分测试依赖三版未经修改的正式 ZIP，旧版放入 dist-121 和 dist-122。详见[验收方法](docs/validation-123.md)。
+本次差分测试依赖五版未经修改的正式 ZIP，旧版放入 dist-120 至 dist-123。详见[验收方法](docs/validation-124.md)。
 
-Delta tests require unmodified official ZIPs from all three versions. Place the older files in dist-121 and dist-122. See [verification notes](docs/validation-123.md#english).
+Delta tests require unmodified official ZIPs from all five versions. Place the older files in dist-120 through dist-123. See [verification notes](docs/validation-124.md#english).

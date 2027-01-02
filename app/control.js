@@ -127,8 +127,10 @@ async function handle(name,id,el){
  case 'sidebar':el.setAttribute('aria-expanded',String(!document.body.classList.toggle('collapsed')));fitTask();if(pinned)bottom(true);return
  case 'compact':return call('compact',!isCompact)
  case 'close':case 'minimize':case 'maximize':return call(name)
+ case 'upgradeQing':return call('open','upgrade')
+ case 'helpOnline':return call('open','handbook')
  case 'help':
-  return dialog('使用轻点',`<p><b>打开软件</b>　说「打开计算器，点击 8」或按 ⌘ / Ctrl + O。需要查看画面时先接入一个窗口，下步点「手动标点」也能在本机操作。</p><p><b>站内搜索</b>　说「打开 Chrome，在 B 站搜篮球集锦」。只把关键词交给浏览器，不用录屏或绑定模型。说「找一个」时，Mac 会尝试通过辅助功能读取对应搜索页的视频标题。你确认后才会打开视频。</p><p><b>问一问</b>　直接问问题，或者选择一个窗口后询问画面内容。</p><p><b>指给我</b>　说“先点文本，再点识别字幕”。轻点按按钮原文在本机逐步标出位置，每步等你点击并确认，最多 6 步。若没找到，展开对应面板后点「重新查找」。单个问题也可以在确认后交给 AI-HIVE 分析。</p><p><b>帮我做</b>　可以确认一个动作，或一次运行跨软件计划。连续协助时会重新观察窗口，移动鼠标可接管。敏感操作请自行完成。</p><p>麦克风只在你点击后录音。再次点击结束，确认转写文字后再发送。</p><p class="notice">${H(short(profile.accelerator))} 呼出悬浮窗　·　Esc 停止<br>关闭主窗口会清除当前对话并保留托盘。请从托盘菜单退出。</p><div class="row">${btn('directory','软件与工具','boxes','primary')}${btn('settings','连接设置','settings')}</div>`)
+  return dialog('使用轻点',`<p><b>实时对话</b>　开口插话，轻点会先降低播报音量。需要立即停声时点「打断」。要停止电脑操作，请点「停止操作」或按 Esc 结束共享。</p><button class="link" data-do="helpOnline">查看完整帮助 ↗</button><p><b>打开软件</b>　说「打开计算器，点击 8」或按 ⌘ / Ctrl + O。需要查看画面时先接入一个窗口，下步点「手动标点」也能在本机操作。</p><p><b>站内搜索</b>　说「打开 Chrome，在 B 站搜篮球集锦」。只把关键词交给浏览器，不用录屏或绑定模型。说「找一个」时，Mac 会尝试通过辅助功能读取对应搜索页的视频标题。你确认后才会打开视频。</p><p><b>问一问</b>　直接问问题，或者选择一个窗口后询问画面内容。</p><p><b>指给我</b>　说“先点文本，再点识别字幕”。轻点按按钮原文在本机逐步标出位置，每步等你点击并确认，最多 6 步。若没找到，展开对应面板后点「重新查找」。单个问题也可以在确认后交给 AI-HIVE 分析。</p><p><b>帮我做</b>　可以确认一个动作，或一次运行跨软件计划。连续协助时会重新观察窗口，移动鼠标可接管。敏感操作请自行完成。</p><p>麦克风只在你点击后录音。再次点击结束，确认转写文字后再发送。</p><p class="notice">${H(short(profile.accelerator))} 呼出悬浮窗　·　Esc 停止<br>关闭主窗口会清除当前对话并保留托盘。请从托盘菜单退出。</p><div class="row">${btn('directory','软件与工具','boxes','primary')}${btn('settings','连接设置','settings')}</div>`)
  case 'shuffle':offset=(offset+3)%Starters.entries.length;chrome();return
  case 'explainMarket':{
    if(phase||task.value.trim())return notify('请先处理输入框里的内容。')

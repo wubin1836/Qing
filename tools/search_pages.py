@@ -134,7 +134,9 @@ def downloads(version,en,link,page,icon):
                 info['baseBlocks']=prior[arch]['blocks']
                 info['arch']=arch
                 delta['updates'][prev+'-'+arch]=info
-        prev=t(' 或 ',' or ').join(versions)
+        ordered=sorted(versions,key=lambda v:tuple(map(int,v.split('.'))))
+        contiguous=all(v.rsplit('.',1)[0]==ordered[0].rsplit('.',1)[0] and int(v.rsplit('.',1)[1])==i+int(ordered[0].rsplit('.',1)[1]) for i,v in enumerate(ordered))
+        prev=(ordered[0]+t(' 至 ',' through ')+ordered[-1]) if contiguous and len(versions)>2 else t(' 或 ',' or ').join(versions)
         k=max((v['bytes']+1023)//1024 for v in delta['updates'].values())
         update=f'''<section id="quickUpdate" hidden data-config="{escape(json.dumps(delta,separators=(',',':')))}" aria-labelledby="upgrade-title">
         <div class="upHead"><div><h2 id="upgrade-title">{t('还留着 '+prev+' 的安装包？','Still have the '+prev+' ZIP?')}</h2>

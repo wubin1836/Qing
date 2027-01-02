@@ -24,22 +24,39 @@ function onsetFrame(picture){
  return {sample,clear}
 }
 
-// Reduce the speaker level while the user starts talking. This is reversible:
-// only server VAD (or an explicit button) actually discards queued playback.
-function localDucking(change){
- let voiced=0,quiet=0,lowered=false
+// Lower playback on two loud packets. A longer, varying, speech-like onset
+// can stop local output without waiting for a network round-trip. Nothing
+// here commits a turn, authorizes input or changes the server's VAD.
+function localDucking(change,interrupt=()=>{}){
+ let voiced=0,quiet=0,lowered=false,fired=false
+ let span=0,voicedSamples=0,lo=Infinity,hi=0
+ function clearSpan(){span=voicedSamples=hi=0;lo=Infinity}
  function set(value){
   if(value!==lowered){lowered=value;change(value)}
  }
- function reset(){voiced=quiet=0;set(false)}
+ function reset(){voiced=quiet=0;fired=false;clearSpan();set(false)}
  function feed(pcm){
-  let power=0
-  for(let i=0;i<pcm.length;i+=4)power+=pcm[i]*pcm[i]
-  if(power>pcm.length/4*560*560){
+  let power=0,cross=0,positive=false,negative=false
+  for(let i=0;i<pcm.length;i++){
+   const x=pcm[i]
+   power+=x*x
+   if(x>120){if(negative)cross++;positive=true;negative=false}
+   if(x< -120){if(positive)cross++;negative=true;positive=false}
+  }
+  if(power>pcm.length*560*560){
    quiet=0
    if(++voiced>=2)set(true)
+   const energy=power/pcm.length,rate=cross*16000/pcm.length
+   if(rate<80||rate>5000){clearSpan();return}
+   if(rate<3300)voicedSamples+=pcm.length
+   span+=pcm.length;lo=Math.min(lo,energy);hi=Math.max(hi,energy)
+   if(!fired&&span>=2560&&voicedSamples>=2048&&hi>=lo*1.8){
+    fired=true
+    interrupt()
+   }
+   if(span>=6400)clearSpan()
   }else{
-   voiced=0
+   voiced=0;clearSpan()
    quiet+=pcm.length;if(quiet>=10240)reset()
   }
  }

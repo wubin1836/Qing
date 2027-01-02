@@ -17,6 +17,6 @@ const path=require('node:path')
   })
   console.log('Vertical clearance in CSS pixels',spaces)
   if(spaces.some(n=>n<-1))throw Error('Page overflow')
-  await page.pdf({path:path.resolve(__dirname,'../website/assets/Qing-1.2.3-Guide-zh-CN.pdf'),printBackground:true,preferCSSPageSize:true,tagged:true,outline:true})
+  await page.pdf({path:path.resolve(__dirname,'../website/assets/Qing-1.2.4-Guide-zh-CN.pdf'),printBackground:true,preferCSSPageSize:true,tagged:true,outline:true})
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.message);process.exitCode=1})

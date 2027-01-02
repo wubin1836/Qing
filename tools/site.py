@@ -242,7 +242,7 @@ def home(feature):
  <div class="dock-copy" id="live-drive">
  <div class="kicker">{t('悬浮对话　/　全双工语音','FLOATING VOICE　/　FULL DUPLEX')}</div>
  <h2>{t('窗口缩小，<br>对话继续。','Less window.<br>Same conversation.')}</h2>
- <p>{t('正在看报表？选中那个窗口，直接问轻点。听到一半改口，或点「打断」停下播报。回到工作台，对话还在。','Select one report window. Ask a question, interrupt, then return to the workspace on the same call.')}</p>
+ <p>{t('选中报表，直接问「哪天销量最高？」想换个问题就开口。轻点会先降低音量，听到持续说话时在本机停播。回到工作台，对话还在。','Ask which day had the most sales. Start talking to lower the volume. Sustained speech can stop playback on your device. Return to the workspace on the same call.')}</p>
  <a href="{link('/guides/realtime/')}">{t('如何启用悬浮通话','Set up floating voice')} {icon('next')}</a></div>
  <div class="dock-stage">
  <div class="dock-face" data-state="0">

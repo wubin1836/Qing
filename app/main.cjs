@@ -385,7 +385,7 @@ const api={
   handoff:id=>cancellable(()=>agent.handoff(id)),
   transcribe:v=>cancellable(()=>speech.transcribe(v)),
   open:async k=>{
-    const urls={recharge:'https://ai-hive.cn/chat?recharge=1',join:'https://ai-hive.cn/',api:'https://ai-hive.cn/platform/keys',mcp:'https://ai-hive.cn/platform/mcp',access:'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility',screen:'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture',mic:'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone'}
+    const urls={upgrade:'https://dive.infimind.com/download/#quickUpdate',handbook:'https://dive.infimind.com/help/',recharge:'https://ai-hive.cn/chat?recharge=1',join:'https://ai-hive.cn/',api:'https://ai-hive.cn/platform/keys',mcp:'https://ai-hive.cn/platform/mcp',access:'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility',screen:'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture',mic:'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone'}
     if(mac&&k==='access'&&inSetup&&!accessRequested){
       accessRequested=true
       // Request for this precise bundle, only after the user presses the Accessibility button.
@@ -508,8 +508,8 @@ async function main(){
   if(mac)app.dock.setIcon(icon)
   const img=nativeImage.createFromPath(icon).resize({width:mac?22:32,height:mac?22:32,quality:'best'})
   img.setTemplateImage(false)
-  tray=new Tray(img);tray.setToolTip('轻点 Qing 1.2.3 · 电脑操作')
-  const trayMenu=Menu.buildFromTemplate([{label:'打开轻点 Qing 1.2.3',click:()=>{compact(false);show()}},{label:'快速提问',click:toggleQuick},{label:'停止当前任务',click:()=>{stop();emit('stop');show()}},{type:'separator'},{label:'退出轻点',click:()=>app.quit()}])
+  tray=new Tray(img);tray.setToolTip('轻点 Qing 1.2.4 · 电脑操作')
+  const trayMenu=Menu.buildFromTemplate([{label:'打开轻点 Qing 1.2.4',click:()=>{compact(false);show()}},{label:'快速提问',click:toggleQuick},{label:'停止当前任务',click:()=>{stop();emit('stop');show()}},{type:'separator'},{label:'退出轻点',click:()=>app.quit()}])
   tray.setContextMenu(trayMenu)
   if(!mac)tray.on('double-click',show)
   Menu.setApplicationMenu(mac?Menu.buildFromTemplate([{label:'轻点',submenu:[{role:'about',label:'关于轻点'},{role:'hide',label:'隐藏轻点'},{role:'quit',label:'退出轻点'}]},{label:'编辑',submenu:['undo','redo','cut','copy','paste','selectAll'].map(role=>({role}))},{role:'windowMenu',label:'窗口'}]):null)

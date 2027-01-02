@@ -102,3 +102,44 @@ test('Queue discards unsent media on mute, teardown, transport failure and susta
   assert.equal(sent,2);assert.equal(errors.length,['stop','clear'].includes(action)?0:1)
  }
 })
+
+function packet(level,freq=210){
+ return Int16Array.from({length:512},(_,i)=>Math.round(level*Math.sin(2*Math.PI*i*freq/16000)))
+}
+test('Local interruption lowers gain first and only cuts sustained, changing voice-like input',()=>{
+ const actions=[]
+ const gate=require('../app/voice-frame.js').localDucking(low=>actions.push(low),()=>actions.push('cut'))
+ for(const a of [2000,3200,2600,1900])gate.feed(packet(a))
+ assert.deepEqual(actions,[true])
+ gate.feed(packet(3500))
+ for(let i=0;i<20;i++)gate.feed(packet(i%2?3700:1600))
+ assert.deepEqual(actions,[true,'cut'])
+ gate.reset()
+ assert.deepEqual(actions,[true,'cut',false])
+})
+test('Steady tones, DC, short bursts, and rapidly alternating noise cannot clear a reply',()=>{
+ for(const make of [()=>packet(3000),()=>talk,i=>packet(i%4?2400:0),i=>packet(i%2?2000:4000,4700),()=>packet(350)]){
+  const gate=require('../app/voice-frame.js').localDucking(()=>{},()=>assert.fail('Unexpected local cut'))
+  for(let i=0;i<50;i++)gate.feed(make(i))
+ }
+})
+test('Mute, pause or a drained player can reset a partially detected interruption',()=>{
+ let removed=0
+ const gate=require('../app/voice-frame.js').localDucking(()=>{},()=>removed++)
+ for(let i=0;i<3;i++){
+  gate.feed(packet(1700));gate.feed(packet(3400));gate.feed(packet(1700));gate.reset()
+ }
+ assert.equal(removed,0)
+ for(const a of [1500,1700,3400,2000,2300])gate.feed(packet(a))
+ assert.equal(removed,1)
+})
+test('Only explicit voice control prepares the model at window selection, no capture or grant',async()=>{
+ const source=fs.readFileSync(require.resolve('../app/ui.js'),'utf8')
+ const start=source.indexOf('async function windows(')
+ const ctx={phase:false,isCompact:false,calls:[],call:async name=>ctx.calls.push(name)}
+ vm.runInNewContext(source.slice(start,source.indexOf(' dialog(forSight?',start))+'}',ctx)
+ await ctx.windows();await ctx.windows('duplex')
+ assert.deepEqual(ctx.calls,[])
+ await ctx.windows('duplex',true)
+ assert.deepEqual(ctx.calls,['warmVoice'])
+})

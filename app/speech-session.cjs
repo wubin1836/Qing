@@ -1,5 +1,5 @@
 'use strict'
-// A single local recognizer, warmed only after recording starts or speech is detected.
+// A single local recognizer, prepared on voice-control entry or recording. No mic needed.
 // "prepare" is a one-way message with no audio and no reply. The worker processes the
 // following decode in order, even if the model was still loading when speech ended.
 function speechSession({spawn,dir,ttl=90000,timeout=50000}){
