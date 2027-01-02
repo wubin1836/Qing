@@ -98,7 +98,7 @@ def page(path,title,desc,content,home=False):
  if watch or download_page:
   extra+=f'<link rel="stylesheet" href="{asset("release.css")}"><script defer src="{asset("release.js")}"></script>'
  if download_page:
-  extra+=f'<script defer src="{asset("transfer.js")}"></script>'
+  extra+=f'<script defer src="{asset("transfer.js")}"></script><script defer src="{asset("upgrade.js")}"></script>'
  if path==search.WATCH[0]:
   extra+=f'<script defer src="{asset("command-parser.js")}"></script><script defer src="{asset("try.js")}"></script>'
 

@@ -99,3 +99,8 @@ body.compact #launchReview{display:none}
 #modal .duplexBox:not(.onCall) .sightActions span{display:none}
 #modal .duplexBox .sightActions #liveOperate{color:#1648b3;background:#ecf2ff}
 @media(max-height:660px){#launchReview{margin-top:4px}#launchList>div{padding:9px 0}}
+
+#driveCount{flex:none;font-size:11px;color:#2458a4;background:#e4edff;border-radius:7px;padding:4px 7px;font-variant-numeric:tabular-nums}
+#drivePanel[data-state=done] #driveCount{color:#06704e;background:#dff6ee}
+#drivePanel[data-state=stopped] #driveCount{color:#954e15;background:#fff0de}
+@media(max-width:560px){#driveCount{padding:3px 4px}}

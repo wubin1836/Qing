@@ -115,6 +115,27 @@ def watch(n,en,link,page,asset):
 def downloads(version,en,link,page,icon):
     t=lambda a,b:b if en else a
     builds=load_builds(version)
+    update=''
+    manifest=ROOT/'tools/releases'/f'{version}.upgrade.json'
+    if manifest.is_file():
+        delta=json.loads(manifest.read_text())
+        prev=delta['previous']
+        prior=load_builds(prev)
+        for arch,info in delta['updates'].items():
+            assert info['name']==f'Qing-{prev}-to-{version}-{arch}.qpatch'
+            assert re.fullmatch('[a-f0-9]{64}',info['sha256']) and 0<info['bytes']<info['expanded']<=33554432
+            info['baseBytes']=prior[arch]['bytes']
+            info['baseBlocks']=prior[arch]['blocks']
+        k=max((v['bytes']+1023)//1024 for v in delta['updates'].values())
+        update=f'''<section id="quickUpdate" hidden data-config="{escape(json.dumps(delta,separators=(',',':')))}" aria-labelledby="upgrade-title">
+        <div class="upHead"><div><h2 id="upgrade-title">{t('还留着 '+prev+' 的安装包？','Still have the '+prev+' ZIP?')}</h2>
+        <p>{t('只需下载最多 '+str(k)+' KiB 更新数据。选择旧版原始 ZIP，浏览器会在本机合成 '+version+'，旧文件不会上传或修改。','Download up to '+str(k)+' KiB of changes. Pick the original ZIP to build '+version+' locally. Your file stays on this computer and is never modified.')}</p></div>
+        <input type="file" hidden accept=".zip,application/zip" aria-label="{t('旧版 ZIP','Previous ZIP')}">
+        <button type="button" data-pick>{t('选择旧版 ZIP','Choose old ZIP')}</button></div>
+        <div class="upRun" hidden><progress max="100" value="0" aria-label="{t('更新进度','Update progress')}"></progress>
+        <output role="status"></output><button type="button" data-stop>{t('取消','Cancel')}</button>
+        <a class="saveUpdate" hidden download>{t('保存新版 ZIP','Save new ZIP')} ↓</a></div>
+        </section>'''
     os_labels=[('macOS 14+',t('Apple 芯片','Apple silicon'),t('关于本机显示 M 系列芯片','M-series chips in About This Mac')),
                ('macOS 14+','Intel',t('关于本机显示 Intel 处理器','Intel processor in About This Mac')),
                ('Windows','x64',t('系统类型为基于 x64 的处理器','An x64-based processor'))]
@@ -141,6 +162,7 @@ def downloads(version,en,link,page,icon):
     <p>{t('Mac 打开 苹果菜单 → 关于本机。芯片为 M 系列选 Apple 芯片，处理器为 Intel 选 Intel。','Mac · Apple menu → About This Mac. Choose Apple silicon for an M-series chip or Intel for an Intel processor.')}</p>
     <p>{t('Windows 打开设置 → 系统 → 系统信息，确认系统类型为 x64。暂未提供 ARM 原生版。','Windows · Settings → System → About. Check System type for x64. There is no native Windows ARM build.')}</p>
     </div>
+    {update}
     <div class="editions">{cards}</div>
     <section id="transfer" hidden aria-label="{t('下载进度','Download progress')}"><strong></strong>
     <progress aria-label="{t('已验证','Verified')}" value="0" max="100"></progress>

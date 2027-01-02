@@ -55,13 +55,11 @@ async function showReadiness(){
  account.onclick=async()=>{
   if(!profile.realtime)return duplexSettings()
   if(testing)return
-  const start=performance.now()
   testing=true
   again.disabled=account.disabled=voice.disabled=drive.disabled=true
   msg.textContent='正在连接 AI-HIVE 实时模型…'
   try{
-   await call('checkRealtime')
-   if(current())msg.textContent='实时连接成功 · 建连 '+((performance.now()-start)/1000).toFixed(1)+' 秒。未发送声音或画面。'
+   await probeRealtime(msg)
   }catch(e){if(current())msg.textContent=e.message}
   finally{
    testing=false

@@ -1,4 +1,23 @@
 'use strict'
+// Scope progress and cancellation to the dialog that started the probe.
+let probe
+function cancelProbe(){
+ if(!probe)return
+ const {id}=probe
+ probe=null
+ call('cancelCheck',id).catch(()=>{})
+}
+async function probeRealtime(status){
+ if(probe)return
+ const id=crypto.randomUUID()
+ probe={id,status}
+ status.textContent='正在连接 AI-HIVE 实时模型…'
+ try{
+  const res=await call('checkRealtime',id)
+  if(probe?.id===id)status.textContent=(res?.retried?'重试后已连接':'实时连接成功')+' · '+((res?.elapsed||0)/1000).toFixed(1)+' 秒 · 未发送声音或画面。'
+ }catch(e){if(probe?.id===id)status.textContent=e.message}
+ finally{if(probe?.id===id)probe=null}
+}
 function renderDuplexPrefs(){
  const box=$('duplexPrefs')
  const api=profile.realtime
@@ -13,8 +32,7 @@ function renderDuplexPrefs(){
   }
   button.disabled=true;status.textContent='正在验证实时模型…'
   try{
-   await call('checkRealtime')
-   status.textContent='连接正常，可以在工作台或悬浮窗开始实时对话。'
+   await probeRealtime(status)
   }catch(e){status.textContent=e.message}
   finally{button.disabled=false}
  }
@@ -203,6 +221,7 @@ async function startDuplexVoice(r,current,update,fail){
   discard=true;answering=false;player.flush();duck?.reset();state('正在听')
  }
  r.pauseDuplex=()=>{r.driveControl?.('pause');speaking=answering=false;discard=true;outbox.clear();shot?.clear();player?.flush();duck?.reset();cut.hidden=true;state('正在听')}
+ r.retrying=()=>{state('正在重新连接…');write('连接暂时中断，正在重试一次。',true)}
  state('正在连接 AI-HIVE…')
  input=new AudioContext({sampleRate:16000,latencyHint:'interactive'})
  output=new AudioContext({latencyHint:'interactive'})
@@ -220,7 +239,7 @@ async function startDuplexVoice(r,current,update,fail){
  r.receiveDuplex=e=>{
   if(!current()||!streaming||r.paused)return
   try{
-   if(discard&&e.kind!=='listening'&&e.kind!=='reply')return
+   if(discard&&e.kind!=='listening')return
    switch(e.kind){
     case 'listening':
      discard=false;speaking=true;answering=false;player.flush();caption=''
@@ -266,8 +285,10 @@ async function startDuplexVoice(r,current,update,fail){
  write(r.audioOnly?'已连接，可以直接说话。':r.drive?'试说「向下滚动三次」，插话可中断。':'已连接，可以指着窗口提问。')
 }
 window.light.on((name,e)=>{
+ if(name==='probeRetry'&&probe&&e?.id===probe.id)probe.status.textContent='连接暂时中断，正在重试一次…'
  if(name==='duplex'&&activeSight?.duplex&&activeSight.id===e.id){
-  if(e.kind==='drive'){
+  if(e.kind==='retrying')activeSight.retrying?.()
+  else if(e.kind==='drive'){
    if(e.state==='listening')activeSight.cutDriveVoice?.()
    activeSight.driveHint?.(e)
    activeSight.driveEvent?.(e)

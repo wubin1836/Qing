@@ -1,6 +1,10 @@
 'use strict'
 // Bounded window stream. No persistent capture, filesystem, network or desktop fallback here.
 let activeSight=null
+modal.addEventListener('close',()=>{if(!modal.open||!probe?.status.isConnected)cancelProbe()})
+window.addEventListener('pagehide',cancelProbe)
+
+
 function stopSight(reason=''){
  const r=activeSight
  if(!r)return
@@ -15,7 +19,8 @@ function stopSight(reason=''){
  call('endSight',r.id||{ticket:r.ticket}).catch(()=>{})
  if(modal.open&&$('sightBox'))modal.close()
  $('sightBox')?.remove()
- if(reason)notify(reason)
+ const receipt=r.receipt?.summary()
+ if(reason||receipt)notify([reason,receipt].filter(Boolean).join('　'))
 }
 function showSight(direct=false,returnMini=false,driveFirst=false){
  if(phase||plan||liveRoute||activeSight||recording)return notify('请先结束当前任务。')

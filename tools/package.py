@@ -3,7 +3,7 @@ import tempfile,os,shutil,struct,sys,plistlib,hashlib,subprocess,zipfile
 os.chdir(Path(__file__).resolve().parents[1])
 B=Path("build")
 V=B/'vendor'
-D=Path(os.environ.get('QING_STAGE','dist-121'))
+D=Path(os.environ.get('QING_STAGE','dist-122'))
 D.mkdir(exist_ok=True)
 def cp(src,dst):
     if dst.exists():raise FileExistsError(str(dst))
@@ -35,13 +35,13 @@ def pack(arch):
         cp(raw if win else raw/'Electron.app',out)
     if win:
         if (out/'electron.exe').exists():(out/'electron.exe').rename(out/'Qing.exe')
-        subprocess.run(["node","tools/windows-brand.mjs",str(out/"Qing.exe"),"1.2.1"],check=True)
+        subprocess.run(["node","tools/windows-brand.mjs",str(out/"Qing.exe"),"1.2.2"],check=True)
         resources=out/'resources'
     else:
         root=out/'Contents';resources=root/'Resources'
         info=plistlib.loads((root/'Info.plist').read_bytes())
         (root/'MacOS'/'Electron').rename(root/'MacOS'/'Qing')
-        info.update(CFBundleExecutable='Qing',CFBundleName='轻点',CFBundleDisplayName='轻点',CFBundleIdentifier='cn.lingdrop.desktop',CFBundleShortVersionString='1.2.1',CFBundleVersion="1210",LSMinimumSystemVersion='14.0',NSMicrophoneUsageDescription='普通输入在本机转写。授权后，实时对话和实况语音发往你绑定的 AI-HIVE 账号。',NSScreenCaptureUsageDescription='只看选定窗口。授权后，通过你绑定的 AI-HIVE 账号分析所选窗口画面。',NSHumanReadableCopyright='Qing · 轻点')
+        info.update(CFBundleExecutable='Qing',CFBundleName='轻点',CFBundleDisplayName='轻点',CFBundleIdentifier='cn.lingdrop.desktop',CFBundleShortVersionString='1.2.2',CFBundleVersion="1220",LSMinimumSystemVersion='14.0',NSMicrophoneUsageDescription='普通输入在本机转写。授权后，实时对话和实况语音发往你绑定的 AI-HIVE 账号。',NSScreenCaptureUsageDescription='只看选定窗口。授权后，通过你绑定的 AI-HIVE 账号分析所选窗口画面。',NSHumanReadableCopyright='Qing · 轻点')
         for k in ['NSCameraUsageDescription','NSBluetoothAlwaysUsageDescription','NSAppleEventsUsageDescription']:info.pop(k,None)
         (root/'Info.plist').write_bytes(plistlib.dumps(info))
         shutil.copy2(B/'light.icns',resources/'electron.icns')
@@ -74,7 +74,7 @@ def pack(arch):
         subprocess.run(['codesign','--force','--deep','--sign','-','--timestamp=none',str(out)],check=True)
         subprocess.run(['codesign','--verify','--strict','--deep',str(out)],check=True)
     if '--zip' in sys.argv:
-        zipfile_path=D/('Qing-1.2.1-'+arch+'.zip')
+        zipfile_path=D/('Qing-1.2.2-'+arch+'.zip')
         if win:
             with zipfile.ZipFile(zipfile_path,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=3) as z:
                 for f in out.rglob('*'):

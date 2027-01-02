@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>轻点 Qing · 运营看板</title><link rel="icon" href="/assets/brand.webp"><link rel="stylesheet" href="admin.css?v=7"><script src="admin.js?v=7" defer></script></head>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>轻点 Qing · 运营看板</title><link rel="icon" href="/assets/brand.webp"><link rel="stylesheet" href="admin.css?v=8"><script src="admin.js?v=8" defer></script></head>
 <body><header><div><img alt="" width="30" height="30" src="/assets/brand.webp">轻点 Qing　<span>运营看板</span><a href="/">查看官网 ↗</a></div></header>
 <main><div class="title"><h1>访问与下载</h1><select id="span" aria-label="时间范围"><option value="1">今天</option><option value="yesterday">昨天</option><option selected value="7">近 7 天</option><option value="30">近 30 天</option><option value="90">近 90 天</option></select><button id="export">导出明细</button></div>
 <p id="time" role="status">正在读取统计…</p>
@@ -15,6 +15,10 @@
 <button id="exportBuilds" disabled>按日导出版本数据</button>
 <div id="buildTable" class="table"></div>
 <p>完整下载按版本和系统统计。分段拼齐已计入完整下载，包含浏览器主动分段，无法单独证明有人用过续传。未拼齐按同一天、同一 IP、浏览器标识和文件分组，可能还在下载，跨天或换网络会拆开计算。占比只比较有版本明细的完整下载，不含 GitHub。</p></section>
+<section id="patches"><h2>小包更新 <small id="patchScope"></small></h2>
+<button id="exportPatches" disabled>按日导出更新数据</button>
+<div id="patchTable" class="table"></div>
+<p>仅统计官网完整发送的增量包，不计入完整 ZIP 下载或安装量。本机合成结果不会上报。同一人重试可能产生多次传输。节省量按相同版本完整包与补丁的字节差估算。</p></section>
 <section id="search"><h2>搜索发现 <small id="searchDates"></small></h2>
 <div class="seoMetrics"></div>
 <div class="twocol"><div><h3>搜索与 AI 引荐 <small>来源与着陆页</small></h3><div id="searchIn"></div></div>

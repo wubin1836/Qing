@@ -14,17 +14,19 @@
 
 **客户端永久免费** · [Apache 2.0](LICENSE) · 使用在线模型需绑定自己的 [AI-HIVE 账号](https://dive.infimind.com/guides/hive-account/?utm_source=github-readme)，模型用量可能收费。
 
-| 你的电脑 | 下载 v1.2.1 | 备用地址 |
+| 你的电脑 | 下载 v1.2.2 | 备用地址 |
 | --- | --- | --- |
-| Mac · Apple 芯片 M 系列 | [下载 Apple 芯片版 · 297 MiB](https://github.com/wubin1836/Qing/releases/download/v1.2.1/Qing-1.2.1-darwin-arm64.zip) | [官网直连](https://dive.infimind.com/downloads/Qing-1.2.1-darwin-arm64.zip?utm_source=github-readme) |
-| Mac · Intel | [下载 Intel 版 · 307 MiB](https://github.com/wubin1836/Qing/releases/download/v1.2.1/Qing-1.2.1-darwin-x64.zip) | [官网直连](https://dive.infimind.com/downloads/Qing-1.2.1-darwin-x64.zip?utm_source=github-readme) |
-| Windows · x64 | [下载 Windows 版 · 331 MiB](https://github.com/wubin1836/Qing/releases/download/v1.2.1/Qing-1.2.1-win32-x64.zip) | [官网直连](https://dive.infimind.com/downloads/Qing-1.2.1-win32-x64.zip?utm_source=github-readme) |
+| Mac · Apple 芯片 M 系列 | [下载 Apple 芯片版 · 297 MiB](https://github.com/wubin1836/Qing/releases/download/v1.2.2/Qing-1.2.2-darwin-arm64.zip) | [官网直连](https://dive.infimind.com/downloads/Qing-1.2.2-darwin-arm64.zip?utm_source=github-readme) |
+| Mac · Intel | [下载 Intel 版 · 307 MiB](https://github.com/wubin1836/Qing/releases/download/v1.2.2/Qing-1.2.2-darwin-x64.zip) | [官网直连](https://dive.infimind.com/downloads/Qing-1.2.2-darwin-x64.zip?utm_source=github-readme) |
+| Windows · x64 | [下载 Windows 版 · 331 MiB](https://github.com/wubin1836/Qing/releases/download/v1.2.2/Qing-1.2.2-win32-x64.zip) | [官网直连](https://dive.infimind.com/downloads/Qing-1.2.2-win32-x64.zip?utm_source=github-readme) |
 
-Mac 需 macOS 14+，应用尚未公证。Windows 包尚未签名，完整解压后运行 Qing.exe。解压前请[核对 SHA-256](https://dive.infimind.com/download/?utm_source=github-readme)。[全部发行版](https://github.com/wubin1836/Qing/releases) · [安装指南](https://dive.infimind.com/guides/install/?utm_source=github-readme) · [中文 PDF](https://dive.infimind.com/assets/Qing-1.2.1-Guide-zh-CN.pdf?utm_source=github-readme)
+Mac 需 macOS 14+，应用尚未公证。Windows 包尚未签名，完整解压后运行 Qing.exe。解压前请[核对 SHA-256](https://dive.infimind.com/download/?utm_source=github-readme)。[全部发行版](https://github.com/wubin1836/Qing/releases) · [安装指南](https://dive.infimind.com/guides/install/?utm_source=github-readme) · [中文 PDF](https://dive.infimind.com/assets/Qing-1.2.2-Guide-zh-CN.pdf?utm_source=github-readme)
 
-[**1.2.1 验证记录**](docs/validation-121.md)
+**保留了 1.2.1 原版 ZIP？** 在电脑上打开[官网小包升级](https://dive.infimind.com/download/?utm_source=github-readme#quickUpdate)，选中旧文件。浏览器只下载约 440–520 KiB 的补丁，在本机校验并生成完整新版 ZIP。没有旧包可以直接下载上表中的文件。
 
-**1.2.1 上手**　点「开始前检查」查看 AI-HIVE 账号、语音资源和系统权限，选择「测试实时连接」。确认后可直接选窗口，预览后再授权操作。网络不稳时可用[官网断点续传](https://dive.infimind.com/download/?utm_source=github-readme)，每段独立校验。
+[**1.2.2 验证记录**](docs/validation-122.md)
+
+**1.2.2 上手**　点「开始前检查」查看 AI-HIVE 账号、语音资源和系统权限，选择「测试实时连接」。确认后可直接选窗口，预览后再授权操作。网络不稳时可用[官网断点续传](https://dive.infimind.com/download/?utm_source=github-readme)，每段独立校验。
 
 ## 不安装也能先看效果
 
@@ -56,7 +58,7 @@ Mac 需 macOS 14+，应用尚未公证。Windows 包尚未签名，完整解压�
 
 [千牛与千川经营日报](https://dive.infimind.com/guides/qianchuan-wps/?utm_source=github-readme) · [B 站邮件模板](https://dive.infimind.com/guides/bilibili-digest/?utm_source=github-readme) · [游戏窗口兼容性](https://dive.infimind.com/guides/delta-force/?utm_source=github-readme)
 
-## 1.2.1 · 边聊边做
+## 1.2.2 · 边聊边做
 
 [用语音连续点击两个按钮](https://dive.infimind.com/guides/computer-use/?utm_source=github-readme#live-drive)时，轻点从当前窗口定位目标，逐步检查变化。执行中可以改口，移动鼠标也能接管。实时工具建议与文字输入先让你确认。
 
@@ -97,7 +99,7 @@ Mac 需 macOS 14+，应用尚未公证。Windows 包尚未签名，完整解压�
 
 1. 登录 [AI-HIVE](https://ai-hive.cn/platform/keys)，创建自己的 API 密钥。在「偏好设置 → API」点「绑定并连接」。已有 API 连接可直接点「测试实时连接」，确认语音权限。无需单独填写地址或第二把密钥。
 2. 在输入框旁点「实时对话 → 开始语音」。纯语音不读取窗口或草稿。也可以选「一起看窗口」，核对问题与预览后确认。按 Esc 随时结束。
-3. 每次最长 3 分钟。全双工语音通过 AI-HIVE 调用 `qwen3.8-omni-flash-realtime`。共享时，说话期间约每秒发送一张所选窗口画面，快速变化的细节可能遗漏。默认只回答。1.2.1 可显式开启「边聊边做」。模型消耗记入当前 AI-HIVE 账号。
+3. 每次最长 3 分钟。全双工语音通过 AI-HIVE 调用 `qwen3.8-omni-flash-realtime`。共享时，说话期间约每秒发送一张所选窗口画面，快速变化的细节可能遗漏。默认只回答。1.2.2 可显式开启「边聊边做」。模型消耗记入当前 AI-HIVE 账号。
 
 [操作指南](https://dive.infimind.com/guides/realtime/?utm_source=github-readme) · [验收记录和限制](docs/realtime-120.md)
 
@@ -115,7 +117,7 @@ Mac 需 macOS 14+，应用尚未公证。Windows 包尚未签名，完整解压�
 
 [![图 1　轻点从授权到结果验证的执行流程](website/assets/architecture-zh.svg)](docs/architecture.md)
 
-**验证范围**　1.2.1 通过了 354 项本地自动测试。Apple 芯片 Mac 和 Windows x64 的安装包分别通过 22 项与 24 项检查。下面的故障注入实验来自 0.9.0。3,200 次模拟请求中注入了 64 次故障，冷却期重复请求被拦截 64 次。[实验方法与限制](https://dive.infimind.com/guides/architecture/?utm_source=github-readme#sec-08)说明了模拟测试、平台发布检查和实际使用反馈的区别。
+**验证范围**　1.2.2 通过了 360 项本地自动测试。Apple 芯片 Mac 和 Windows x64 的安装包分别通过 22 项与 24 项检查。下面的故障注入实验来自 0.9.0。3,200 次模拟请求中注入了 64 次故障，冷却期重复请求被拦截 64 次。[实验方法与限制](https://dive.infimind.com/guides/architecture/?utm_source=github-readme#sec-08)说明了模拟测试、平台发布检查和实际使用反馈的区别。
 
 ## 一条任务，怎么做？
 
@@ -158,7 +160,7 @@ bash tools/native.sh
 node tools/start.cjs
 ```
 
-1.2.1 的 Mac 版会在同一条连续指令中复用文字识别进程。每次仍识别新画面，取消指令或空闲 2.5 秒后退出。拉取源码后请重新编译原生组件，可运行 `node tools/check-mac-ocr.cjs` 对比两种读取方式。
+1.2.2 的 Mac 版会在同一条连续指令中复用文字识别进程。每次仍识别新画面，取消指令或空闲 2.5 秒后退出。拉取源码后请重新编译原生组件，可运行 `node tools/check-mac-ocr.cjs` 对比两种读取方式。
 
 退出开发版后生成安装包。请在干净的输出目录中运行。
 
@@ -167,7 +169,7 @@ python3 tools/package.py --zip darwin-x64 darwin-arm64 win32-x64
 python3 tools/verify.py
 ```
 
-输出在 `dist-121/`。构建脚本下载并校验 Electron、离线语音和 npm 依赖。Mac 使用本地临时签名。可查看[读取器构建源码](build/readers/fresh/)与[目录生成逻辑](tools/catalog070.py)，后者用于维护目录，依赖另行采集的上游快照，日常构建不需运行。
+输出在 `dist-122/`。构建脚本下载并校验 Electron、离线语音和 npm 依赖。Mac 使用本地临时签名。可查看[读取器构建源码](build/readers/fresh/)与[目录生成逻辑](tools/catalog070.py)，后者用于维护目录，依赖另行采集的上游快照，日常构建不需运行。
 
 [官网源码](website/)可用 `python3 tools/site.py` 生成，下载文件单独提供。[统计后台](analytics/)只分析官网日志和公开的 GitHub 下载数，部署须单独保护。桌面端不需要连接此后台。
 

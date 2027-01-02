@@ -40,7 +40,7 @@ function localDucking(change){
    if(++voiced>=2)set(true)
   }else{
    voiced=0
-   if(++quiet>=10)reset()
+   quiet+=pcm.length;if(quiet>=10240)reset()
   }
  }
  return {feed,reset}
@@ -48,7 +48,7 @@ function localDucking(change){
 if(typeof module!=='undefined')module.exports={onsetFrame,localDucking}
 
 // Keep the hot path to two pending IPC calls. During a resize Chromium can
-// deliver multiple 64 ms frames together. Merge adjacent audio without
+// deliver multiple 32 ms frames together. Merge adjacent audio without
 // reordering image boundaries. Never drain old speech after a pause or mute.
 function audioOutbox(send,fail,clock=()=>performance.now()){
  let pending=0,stopped=false

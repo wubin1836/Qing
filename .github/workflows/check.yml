@@ -38,7 +38,7 @@ jobs:
         if: runner.os != 'Linux'
         run: |
           node --test --test-concurrency=2 tests/live-drive.test.cjs tests/live-ocr.test.cjs tests/pointer-watch.test.cjs \
-            tests/duplex.test.cjs tests/speech-session.test.cjs tests/floating-call.test.cjs \
+            tests/duplex.test.cjs tests/realtime-recovery.test.cjs tests/speech-session.test.cjs tests/floating-call.test.cjs \
             tests/focus-recheck.test.cjs tests/window-recheck.test.cjs tests/handoff-timeout.test.cjs
       - name: Compile both architectures and compare live OCR with the single-frame reader
         if: runner.os == 'macOS'

@@ -5,14 +5,24 @@ const MODEL='qwen3.8-omni-flash-realtime'
 // The realtime service is separate from the text model catalog. Only a
 // successful session.updated confirms availability for this account.
 const endpoint=()=> 'wss://ai-hive.cn/api/openapi/native/v1/realtime?model='+MODEL
-function failure(e){
- const code=String(e?.code||e?.type||'').toLowerCase()
- if(code==='upstream_error')return 'AI-HIVE 实时服务暂时不可用，已停止操作。请重新连接。'
- if(/balance|quota|credit|payment|402/.test(code))return '当前 AI-HIVE 账号蜂蜜不足，请充值后再试。'
- if(/rate_limit|too_many|429/.test(code))return 'AI-HIVE 实时请求频繁，请稍后再试。'
- if(/auth|invalid_api_key|401/.test(code))return 'AI-HIVE 密钥已失效，请重新绑定自己的 API 密钥。'
- if(/permission|access|forbidden|model|403/.test(code))return '当前 AI-HIVE 账号无法使用千问实时模型，请检查模型授权。'
- return 'AI-HIVE 无法继续本次对话，请检查模型权限、蜂蜜和网络。'
+// Never reflect upstream data to the UI. A denial wins over a transient code.
+function problem(e){
+ const hint=[e?.status,e?.code,e?.type,e?.message].filter(x=>typeof x==='string'||typeof x==='number').map(x=>String(x).slice(0,500)).join(' ').toLowerCase()
+ if(/balance|quota|credit|payment|402|欠费|余额|蜂蜜不足/.test(hint))return ['当前 AI-HIVE 账号蜂蜜不足，请充值后再试。']
+ if(/rate.limit|too.many|429|频繁|限流|并发|throttl|concurr/.test(hint))return ['AI-HIVE 实时请求频繁，请稍后再试。']
+ if(/auth|invalid.api.key|401|密钥|鉴权/.test(hint))return ['AI-HIVE 密钥已失效，请重新绑定自己的 API 密钥。']
+ if(/permission|access.denied|forbidden|model.not|invalid.model|403|未授权|权限/.test(hint))return ['当前 AI-HIVE 账号无法使用千问实时模型，请检查模型授权。']
+ if(/invalid|bad.request|unsupported|4\d\d\b/.test(hint))return ['AI-HIVE 未接受当前会话配置，请检查模型与账号。']
+ if(/upstream|timeout|internal|server.error|unavailable|overloaded|gateway|50[0234]|超时|繁忙|暂不可用/.test(hint))return ['AI-HIVE 实时服务暂时不可用，请稍后再试。',true]
+ return ['AI-HIVE 无法继续本次对话，请检查模型权限、蜂蜜和网络。',!e?.code&&(!e?.type||e.type==='error'||e.type==='session.finished')]
+}
+function pause(signal,ms){
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{signal.removeEventListener('abort',abort);resolve()},ms)
+  const abort=()=>{clearTimeout(timer);reject(Error('已停止实时对话。'))}
+  signal.addEventListener('abort',abort,{once:true})
+  if(signal.aborted)abort()
+ })
 }
 const selector={type:'function',function:{
  name:'select_control',description:'仅在用户明确请求点击、选择或打开可见功能时提出一个按钮原文。轻点会独立检查权限、指令和结果。',
@@ -54,14 +64,14 @@ function connect({key,task='',drive=false,signal,onTurn,onEvent=()=>{},onFail=()
    }catch{lost()}
   }
   const abort=()=>close()
-  function close(reason){
+  function close(reason,recoverable=false){
    if(ended)return
    ended=true;clearTimeout(timer);clearInterval(watchdog);signal?.removeEventListener('abort',abort)
    try{ws?.close()}catch{}
-   if(!ready)reject(Error(reason||'已停止实时对话。'))
+   if(!ready)reject(Object.assign(Error(reason||'已停止实时对话。'),{recoverable:recoverable===true&&!signal?.aborted}))
    else if(reason)onFail(reason)
   }
-  const lost=()=>close(ready?'AI-HIVE 实时连接中断，已停止共享。':'AI-HIVE 连接失败，请核对账号、模型权限和网络。')
+  const lost=()=>close(ready?'AI-HIVE 实时连接中断，已停止共享。':'未能建立实时连接，请检查网络后重试。',true)
   let lastIn=clock(),watchdog
   function push({pcm,jpeg}){
    if(ended||!ready||signal?.aborted)throw Error('实时对话已结束。')
@@ -73,15 +83,14 @@ function connect({key,task='',drive=false,signal,onTurn,onEvent=()=>{},onFail=()
     const now=clock()
     // Keep the local track running through silences. Qwen's image buffer
     // belongs to a voice turn; idle images can fail on the next commit.
-    if(speaking&&jpeg&&now-previous>=1000){
+    if(speaking&&jpeg&&(ws.bufferedAmount||0)<=128*1024&&now-previous>=1000){
      ws.send(JSON.stringify({type:'input_image_buffer.append',image:jpeg}));previous=now
     }
    }catch{lost()}
   }
   function receive(e){
-   lastIn=clock()
    if(ended)return
-   if(e.type==='error'||e.type==='session.finished')return close(failure(e.error))
+   if(e.type==='error'||e.type==='session.finished')return close(...problem(e.error??e))
    if(e.type==='session.created'&&!configured){
     if(e.session?.model!==MODEL)return close('实时模型不匹配，已停止。')
     configured=true
@@ -104,10 +113,10 @@ function connect({key,task='',drive=false,signal,onTurn,onEvent=()=>{},onFail=()
      // scheduled sound even if its response has completed on the network.
      turn++;tool=null;used=false;invocation=drive?onTurn?.():null
      speaking=true;waiting=false;reply='';onEvent({kind:'listening'});return
-    case 'input_audio_buffer.speech_stopped':speaking=false;waiting=true;onEvent({kind:'thinking'});return
+    case 'input_audio_buffer.speech_stopped':lastIn=clock();speaking=false;waiting=true;onEvent({kind:'thinking'});return
     case 'response.created':
      if(!id)return lost()
-     reply=id;onEvent({kind:'reply'});return
+     lastIn=clock();waiting=true;reply=id;onEvent({kind:'reply'});return
    }
    if(!reply||id&&reply!==id)return
    switch(e.type){
@@ -125,10 +134,10 @@ function connect({key,task='',drive=false,signal,onTurn,onEvent=()=>{},onFail=()
     case 'response.output_audio.delta':
     case 'response.audio.delta':
      if(typeof e.delta!=='string'||e.delta.length>1048576||!/^[a-zA-Z0-9+/]+=*$/.test(e.delta))return lost()
-     onEvent({kind:'audio',pcm:e.delta});break
+     lastIn=clock();onEvent({kind:'audio',pcm:e.delta});break
     case 'response.output_audio_transcript.delta':
     case 'response.audio_transcript.delta':
-     if(typeof e.delta==='string')onEvent({kind:'text',text:e.delta.slice(0,4000)});break
+     if(typeof e.delta==='string'&&e.delta){lastIn=clock();onEvent({kind:'text',text:e.delta.slice(0,4000)})}break
     case 'response.output_audio_transcript.done':
     case 'response.audio_transcript.done':
      if(e.transcript)onEvent({kind:'transcript',text:String(e.transcript).slice(0,12000)});break
@@ -150,36 +159,70 @@ function connect({key,task='',drive=false,signal,onTurn,onEvent=()=>{},onFail=()
      receive(JSON.parse(data))
     }catch{lost()}
    }
-   ws.onerror=ws.onclose=lost
+   ws.onerror=e=>{
+    if(ready||!e?.message)return lost()
+    const [msg,retry]=problem(e)
+    if(retry===undefined)close(msg)
+    else lost()
+   }
+   ws.onclose=e=>{
+    if(!ready&&[1008,4001,4003,4401,4403,4429].includes(e?.code))return close(...problem({code:e.code===1008?'permission':e.code}))
+    lost()
+   }
    signal?.addEventListener('abort',abort,{once:true})
-   timer=setTimeout(()=>close('AI-HIVE 连接超时，请检查网络。'),timeout)
+   timer=setTimeout(()=>close('AI-HIVE 连接超时，请检查网络。',true),timeout)
   }catch{lost()}
  })
 }
 
 // Look up the active API connection for every call. A saved API key from
 // another provider slot is never a fallback, even for a readiness check.
-function binding({config,dial=connect}){
- let checking
+function binding({config,dial=connect,delay=pause,progress=()=>{},clock=Date.now}){
+ let checking,epoch=0
+ // Only retry the handshake. Once a stream exists, neither input nor commands
+ // are buffered for reconnection. A fresh grant is required to start again.
  async function open({signal,task,onEvent,onFail,drive=false,onTurn}){
+  const generation=epoch
   if(config().provider!=='api')throw Error('请先切换到自己的 AI-HIVE API 连接。')
   const {key,provider}=await config(true)
-  if(signal.aborted)throw Error('实时连接已改变。')
+  const guard=()=>{if(signal.aborted||generation!==epoch)throw Error('实时连接已改变。')}
+  guard()
   if(provider!=='api'||!key)throw Error('请先绑定自己的 AI-HIVE API 密钥。')
-  return dial({key,signal,task,onEvent,onFail,drive,onTurn})
+  const opts={key,signal,task,onEvent,onFail,drive,onTurn}
+  try{return await dial(opts)}
+  catch(error){
+   guard()
+   if(error?.recoverable!==true)throw error
+   onEvent?.({kind:'retrying'})
+   await delay(signal,1250)
+   guard()
+   const current=await config(true)
+   guard()
+   if(current.provider!=='api'||current.key!==key)throw Error('实时连接已改变。')
+   return dial({...opts,timeout:8000})
+  }
  }
- function cancel(){checking?.abort()}
- async function check(){
+ function cancelCheck(id){
+  if(!checking||id!==undefined&&checking.id!==id)return false
+  checking.controller.abort()
+  return true
+ }
+ function cancel(){epoch++;cancelCheck()}
+ async function check(id){
   if(checking)throw Error('正在验证当前连接，请稍候。')
-  const c=checking=new AbortController()
+  const c=checking={id,controller:new AbortController()}
+  const signal=c.controller.signal,started=clock()
+  let retried=false
   try{
-   const link=await open({signal:c.signal})
+   const link=await open({signal,onEvent:event=>{
+    if(!signal.aborted&&event.kind==='retrying'){retried=true;progress({id})}
+   }})
    link.close()
-   if(c.signal.aborted)throw Error('连接已改变，请重新测试。')
-   return true
-  }finally{checking=null}
+   if(signal.aborted)throw Error('连接已改变，请重新测试。')
+   return {retried,elapsed:Math.max(0,clock()-started)}
+  }finally{if(checking===c)checking=null}
  }
- return {open,check,cancel}
+ return {open,check,cancel,cancelCheck}
 }
 // 0.99 stored an encrypted provider-specific key and host. Never decrypt,
 // re-encrypt or forward them. Preserve all unrelated settings.

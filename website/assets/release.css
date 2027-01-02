@@ -92,3 +92,16 @@
 #transfer .package{margin:0;padding:12px 18px;font-size:14px}
 #transfer [hidden]{display:none}
 #transfer [data-clear]{color:#4c617f}
+
+.release.download #quickUpdate{max-width:none;margin:22px 0 0;padding:18px 22px;border-radius:18px;background:linear-gradient(110deg,#f6f9ff,#edf3ff);border:1px solid #d1dffb}
+#quickUpdate [hidden]{display:none}
+#quickUpdate .upHead,.upRun:not([hidden]){display:flex;gap:18px;align-items:center}
+#quickUpdate .upHead>div,#quickUpdate output{flex:1;min-width:0}
+#quickUpdate h2{font-size:17px;margin:0 0 5px;color:#173770;line-height:1.4}
+#quickUpdate p,#quickUpdate output{display:block;line-height:1.65;font-size:14px;color:#465e82;margin:0;overflow-wrap:anywhere}
+#quickUpdate button,#quickUpdate .saveUpdate{border-radius:11px;padding:11px 16px;font-size:14px;font-weight:600;white-space:nowrap}
+#quickUpdate .saveUpdate{background:#124ace;color:white}
+#quickUpdate button:disabled{opacity:.55;cursor:wait}
+#quickUpdate progress{display:block;width:100%;height:9px;accent-color:#235be7}
+#quickUpdate .upRun{flex-wrap:wrap;gap:9px;margin-top:14px}
+@media(max-width:680px){#quickUpdate .upHead,#quickUpdate .upRun:not([hidden]){flex-direction:column;align-items:stretch;gap:10px}}

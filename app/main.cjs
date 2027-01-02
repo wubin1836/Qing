@@ -91,7 +91,7 @@ const {config,transport,...connectionAPI}=require('./connections.cjs').connectio
  settings,env,vault,emit,profile,write,stop,identity,switched,
  net:(url,opts)=>net.fetch(url,{...opts,credentials:'omit',useSessionCookies:false})
 })
-const realtime=duplex.binding({config})
+const realtime=duplex.binding({config,progress:q=>emit('probeRetry',q)})
 function profile(){return {qa:test,realtime:settings.provider==='api'&&vault.status('api')!=='empty',hasHistory:!!settings.recent&&!!settings.remember,setupDone:(!repairSetup&&!!settings.setupDone)||(test&&!process.argv.includes('--onboard-test')),provider:settings.provider,models:settings.models,accelerator:shortcut,remember:settings.remember,voiceReply:settings.voiceReply,mac,mini,connected:{api:vault.status('api')!=='empty',mcp:vault.status('mcp')!=='empty'},saved:{api:vault.status('api')==='saved',mcp:vault.status('mcp')==='saved'},speech:fs.existsSync(path.join(dir,'speech/model.int8.onnx'))}}
 function emit(name,data){if(win&&!win.isDestroyed())win.webContents.send('event',name,data)}
 function show(){if(mac&&app.isHidden())app.show();if(win.isMinimized())win.restore();win.show();win.focus()}
@@ -311,9 +311,10 @@ const api={
   startDuplex:q=>sight.startDuplex(q),
   sendDuplex:q=>sight.sendDuplex(q),
   driveCommand:q=>sight.driveCommand(q),
-  checkRealtime:()=>{
+  cancelCheck:id=>typeof id==='string'&&realtime.cancelCheck(id),
+  checkRealtime:id=>{
    if(sightId)throw Error('请先停止实况。')
-   return realtime.check()
+   return realtime.check(typeof id==='string'&&id.length<80?id:undefined)
   },
   checkSightRaster:id=>sight.checkRaster(id),
   interruptSight:q=>sight.interrupt(q),
@@ -507,8 +508,8 @@ async function main(){
   if(mac)app.dock.setIcon(icon)
   const img=nativeImage.createFromPath(icon).resize({width:mac?22:32,height:mac?22:32,quality:'best'})
   img.setTemplateImage(false)
-  tray=new Tray(img);tray.setToolTip('轻点 Qing 1.2.1 · 电脑操作')
-  const trayMenu=Menu.buildFromTemplate([{label:'打开轻点 Qing 1.2.1',click:()=>{compact(false);show()}},{label:'快速提问',click:toggleQuick},{label:'停止当前任务',click:()=>{stop();emit('stop');show()}},{type:'separator'},{label:'退出轻点',click:()=>app.quit()}])
+  tray=new Tray(img);tray.setToolTip('轻点 Qing 1.2.2 · 电脑操作')
+  const trayMenu=Menu.buildFromTemplate([{label:'打开轻点 Qing 1.2.2',click:()=>{compact(false);show()}},{label:'快速提问',click:toggleQuick},{label:'停止当前任务',click:()=>{stop();emit('stop');show()}},{type:'separator'},{label:'退出轻点',click:()=>app.quit()}])
   tray.setContextMenu(trayMenu)
   if(!mac)tray.on('double-click',show)
   Menu.setApplicationMenu(mac?Menu.buildFromTemplate([{label:'轻点',submenu:[{role:'about',label:'关于轻点'},{role:'hide',label:'隐藏轻点'},{role:'quit',label:'退出轻点'}]},{label:'编辑',submenu:['undo','redo','cut','copy','paste','selectAll'].map(role=>({role}))},{role:'windowMenu',label:'窗口'}]):null)

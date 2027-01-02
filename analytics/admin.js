@@ -84,6 +84,30 @@ function metricsTable(id,columns,lines,empty){
  }
  box.replaceChildren(table)
 }
+function patchView(){
+ const slice=selected?rows.filter(([d])=>d===selected):rows
+ const totals=new Map(),csv=[]
+ const platforms=['darwin-arm64','darwin-x64','win32-x64']
+ const columns=['版本','传输次数','Mac · Apple','Mac · Intel','Windows','已传输','预计节省']
+ const mib=n=>(n/1048576).toFixed(2)+' MiB'
+ const format=(name,s)=>{
+  const nums=platforms.map(k=>s[k]||0)
+  return [name,nums.reduce((a,b)=>a+b,0),...nums,mib(s.bytes),s.unknown?'—':mib(s.saved||0)]
+ }
+ for(const [day,row] of slice){
+  for(const [name,s] of Object.entries(row.patches||{})){
+   const total=totals.get(name)||{}
+   for(const k of [...platforms,'bytes','saved','unknown'])total[k]=(total[k]||0)+(s[k]||0)
+   totals.set(name,total)
+   csv.push([day,...format(name,s)])
+  }
+ }
+ by('patchScope').textContent=selected||'所选时段'
+ metricsTable('patchTable',columns,[...totals].map(([k,s])=>format(k,s)),'所选日期尚无完整的增量包传输。')
+ const b=by('exportPatches')
+ b.disabled=!csv.length
+ b.onclick=csv.length?()=>saveCSV([['日期',...columns],...csv],'Qing-upgrades-'+slice[0][0]):null
+}
 function buildsView(){
  const slice=selected?rows.filter(([d])=>d===selected):rows
  const got=slice.filter(([,r])=>r.releases)
@@ -225,7 +249,7 @@ function render(){
   by('chart').prepend(pair)
  }
  by('dates').replaceChildren(node('span',rows.at(-1)[0]),node('span',rows[0][0]))
- searchView();conversionView();buildsView();rank('refs','sources');rank('pages','pages')
+ searchView();conversionView();buildsView();patchView();rank('refs','sources');rank('pages','pages')
 }
 by('span').onchange=()=>{selected='';render()}
 by('export').onclick=()=>{

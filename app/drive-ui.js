@@ -1,11 +1,31 @@
 'use strict'
+// Only count actions and observed window changes. Never retain labels or typed text.
+function driveReceipt(){
+ let attempts=0,changes=0,step=0,total=0,waiting=false
+ return {
+  update(e){
+   if(e.state==='understood'){step=0;total=e.total||0;waiting=false}
+   if(e.state==='applying'){attempts++;waiting=true}
+   if(e.state==='observed'&&waiting){changes++;step=e.step;waiting=false}
+   if(['stopped','idle','listening'].includes(e.state))waiting=false
+   if(e.state==='review'||!total)return ''
+   return '已核对 '+step+' / '+total
+  },
+  summary(){
+   if(!attempts)return ''
+   return '本次已核对 '+changes+' 步画面变化'+(changes<attempts?'，另有 '+(attempts-changes)+' 步未核实，请检查原窗口。':'。')
+  }
+ }
+}
+if(typeof module!=='undefined')module.exports={driveReceipt}
 function installDrive(r){
+ r.receipt=driveReceipt()
  const box=$('sightBox')
  box.classList.add('driving')
  box.querySelector('.sightActions').insertAdjacentHTML('beforebegin',`
   <section id="drivePanel" aria-label="窗口操作">
    <div class="driveStatus"><i></i><b id="driveLabel" role="status">正在连接所选窗口…</b>
-    <button class="primary" id="driveApprove" hidden>确认这一步</button>
+    <span id="driveCount" hidden></span><button class="primary" id="driveApprove" hidden>确认这一步</button>
     <button id="driveStop" disabled>停止操作</button></div>
    <div class="driveCommand"><input id="driveText" disabled maxlength="220" autocomplete="off" placeholder="说出指令，或在这里输入" aria-label="窗口操作指令">
     <button id="driveSend" disabled>执行</button></div>
@@ -53,6 +73,9 @@ function installDrive(r){
  r.driveEvent=e=>{
   if(e.state==='frame'){requested=e.nonce;return}
   requested=null
+  const count=$('driveCount')
+  count.textContent=r.receipt.update(e)
+  count.hidden=!count.textContent
   panel.dataset.state=e.state
   label.textContent=e.label
   label.title=e.label

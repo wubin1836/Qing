@@ -210,7 +210,7 @@ function createDrive({native,speech,plan,signal,target,watch,verify,emit,decode,
   }
   const {steps,task}=parsed,startedAt=now()
   monitor(j)
-  status('understood',task,{task})
+  status('understood',task,{task,total:steps.length})
   for(let i=0;i<steps.length;i++){
    const step=steps[i],prefix=(i+1)+' / '+steps.length+'  '
    check(j)
@@ -279,6 +279,9 @@ function createDrive({native,speech,plan,signal,target,watch,verify,emit,decode,
    const after=await settled({sample:()=>capture(j),prior:target,before:frame.base64,signal:j.signal,sameImage,prime})
    check(j)
    if(after.unstable||sameImage(after.base64,frame.base64))throw Error('已操作一次，画面变化不明确，未重复操作。')
+   // A different window must not count as evidence that this step worked.
+   await watch();check(j)
+   status('observed',prefix+'已核对窗口与画面变化',{step:i+1,total:steps.length})
   }
   check(j)
   clearInterval(j.takeover)

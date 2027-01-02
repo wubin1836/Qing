@@ -33,22 +33,22 @@ small span:nth-child(4){color:#ac5c09}
 #coverage button:disabled{opacity:.5;cursor:default}
 #unseen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 12px;max-height:200px;overflow:auto;padding:12px 0}
 #unseen a{font:13px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;color:#325ca8}
-:is(#channelConversions,#transferHealth,#buildTable) table{width:100%;min-width:564px;font-variant-numeric:tabular-nums}
-:is(#channelConversions,#transferHealth,#buildTable) tr{cursor:default}
-:is(#channelConversions,#transferHealth,#buildTable) th,:is(#channelConversions,#transferHealth,#buildTable) td{white-space:nowrap;padding:11px 12px;text-align:right}
-:is(#channelConversions,#transferHealth,#buildTable) td:first-child,:is(#channelConversions,#transferHealth,#buildTable) th:first-child{text-align:left}
+:is(#channelConversions,#transferHealth,#buildTable,#patchTable) table{width:100%;min-width:564px;font-variant-numeric:tabular-nums}
+:is(#channelConversions,#transferHealth,#buildTable,#patchTable) tr{cursor:default}
+:is(#channelConversions,#transferHealth,#buildTable,#patchTable) th,:is(#channelConversions,#transferHealth,#buildTable,#patchTable) td{white-space:nowrap;padding:11px 12px;text-align:right}
+:is(#channelConversions,#transferHealth,#buildTable,#patchTable) td:first-child,:is(#channelConversions,#transferHealth,#buildTable,#patchTable) th:first-child{text-align:left}
 #channelConversions td:nth-child(8),#buildTable td:nth-child(2){color:#1c57ba;font-weight:600}
 @media(max-width:850px){
- :is(#channelConversions,#transferHealth,#buildTable) table,:is(#channelConversions,#transferHealth,#buildTable) tbody{min-width:0;display:block;width:100%}
- :is(#channelConversions,#transferHealth,#buildTable) thead{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
- :is(#channelConversions,#transferHealth,#buildTable) tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px;background:#f6f9ff;border-radius:12px}
- :is(#channelConversions,#transferHealth,#buildTable) td{display:block;padding:8px 12px;white-space:normal;text-align:left;font-size:17px;border:0}
- :is(#channelConversions,#transferHealth,#buildTable) td:first-child{grid-column:1/-1;border-bottom:1px solid #e0e7f4;font-size:15px;font-weight:650}
- :is(#channelConversions,#transferHealth,#buildTable) td:not(:first-child):before{content:attr(data-label);display:block;color:#5a6b87;font-size:12px;font-weight:400;margin-bottom:3px}
+ :is(#channelConversions,#transferHealth,#buildTable,#patchTable) table,:is(#channelConversions,#transferHealth,#buildTable,#patchTable) tbody{min-width:0;display:block;width:100%}
+ :is(#channelConversions,#transferHealth,#buildTable,#patchTable) thead{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+ :is(#channelConversions,#transferHealth,#buildTable,#patchTable) tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px;background:#f6f9ff;border-radius:12px}
+ :is(#channelConversions,#transferHealth,#buildTable,#patchTable) td{display:block;padding:8px 12px;white-space:normal;text-align:left;font-size:17px;border:0}
+ :is(#channelConversions,#transferHealth,#buildTable,#patchTable) td:first-child{grid-column:1/-1;border-bottom:1px solid #e0e7f4;font-size:15px;font-weight:650}
+ :is(#channelConversions,#transferHealth,#buildTable,#patchTable) td:not(:first-child):before{content:attr(data-label);display:block;color:#5a6b87;font-size:12px;font-weight:400;margin-bottom:3px}
 }
 
-:is(#exportChannels,#exportBuilds){color:#194fb5;background:#eff5ff;border:1px solid #d6e3fc;padding:7px 13px;border-radius:9px;margin:4px 0 12px}
-:is(#exportChannels,#exportBuilds):disabled{opacity:.6;cursor:default}
+:is(#exportChannels,#exportBuilds,#exportPatches){color:#194fb5;background:#eff5ff;border:1px solid #d6e3fc;padding:7px 13px;border-radius:9px;margin:4px 0 12px}
+:is(#exportChannels,#exportBuilds,#exportPatches):disabled{opacity:.6;cursor:default}
 #transferHealth td:last-child{color:#087d70;font-weight:650}
 @media(min-width:851px){#channelConversions :is(td,th){padding:10px 7px}}
 #buildTable td:nth-child(3){font-variant-numeric:tabular-nums;color:#087d70}

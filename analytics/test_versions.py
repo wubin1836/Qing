@@ -33,4 +33,18 @@ class Versions(unittest.TestCase):
   a=self.archive
   self.assertEqual(self.check(a(uri='/downloads/Qing-9.1.2-win32-x64.zip'),a(status=499),a(0,(0,49),bytes=12),a(1,ua='QingQA/1.2.1')),{})
 
+
+class Patches(unittest.TestCase):
+ def test_patches_are_separate_from_download_and_install_counts(self):
+  x=Versions();x.setUp()
+  name='Qing-1.2.0-to-1.2.1-win32-x64.qpatch'
+  x.sizes[name]=7
+  cases=[{},dict(bytes=4),dict(status=206),dict(done=''),dict(ua='QingQA'),dict(ua='Googlebot'),dict(method='HEAD'),dict(uri='/downloads/Qing-9.9.9-to-1.2.1-win32-x64.qpatch')]
+  lines=[x.archive(**dict({'uri':'/downloads/'+name,'bytes':7},**c)) for c in cases]
+  result=report.aggregate(lines,x.sizes)[x.day]
+  self.assertEqual(result['patches'],{'1.2.0 → 1.2.1':{'win32-x64':1,'bytes':7,'saved':93}})
+  self.assertEqual((result['pv'],result['uv'],result['requests'],result['downloads']),(0,0,0,0))
+  self.assertNotIn('192.0.2.',json.dumps(result))
+  self.assertTrue(report.lost_records(result,{'patches':{}}))
+
 if __name__=='__main__':unittest.main()

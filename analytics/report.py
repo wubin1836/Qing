@@ -8,6 +8,7 @@ from urllib.request import urlopen,Request
 tz=dt.timezone(dt.timedelta(hours=8))
 legacy=re.compile(r'^(\S+) - \S+ \[(.*?)\] "GET (\S+) HTTP/[^"]+" (\d+) (\d+) "([^"]*)" "([^"]*)"')
 archive=re.compile(r'^/downloads/(?:Qing|LingDrop)-[\d.]+-(darwin-arm64|darwin-x64|win32-x64)(?:-r2)?\.zip$')
+patch_file=re.compile(r'^/downloads/Qing-([0-9]+\.[0-9]+\.[0-9]+)-to-([0-9]+\.[0-9]+\.[0-9]+)-(darwin-arm64|darwin-x64|win32-x64)\.qpatch$')
 agent=re.compile(r'bot|spider|crawl|python-|curl/|wget/|headless|qingqa|lighthouse|preview|scanner|uptimerobot|go-http-client|slurp|facebookexternalhit|httpclient',re.I)
 page_path=re.compile(r'/(?:en/)?(?:(?:guides|help)/(?:[a-z0-9-]{1,64}/)?|download/)?(?:index\.html)?')
 # These are claimed identities from user agents, not proof of indexing.
@@ -157,6 +158,19 @@ def aggregate(lines,sizes,groups=None,seo=None):
   d,ip,path,status,n,ref,ua,utm,span,at,done=r
   if ua and observe(seo,d,path,status,ua):continue
   if not ua or agent.search(ua):continue
+  # The transfer of update bytes says nothing about local save or install.
+  patch=patch_file.fullmatch(path)
+  if patch:
+   name=path.rsplit('/',1)[-1]
+   if status==200 and done and n>0 and n==sizes.get(name):
+    label=patch[1]+' → '+patch[2]
+    counts=data[d].setdefault('patches',{}).setdefault(label,Counter())
+    counts[patch[3]]+=1
+    counts['bytes']+=n
+    full=sizes.get('Qing-'+patch[2]+'-'+patch[3]+'.zip')
+    if full and full>=n:counts['saved']+=full-n
+    else:counts['unknown']+=1
+   continue
   m=archive.fullmatch(path)
   if status not in (200,206,304) and not (m and 400<=status<600):continue
   if not m and (status==206 or not page_path.fullmatch(path)):continue
@@ -257,6 +271,8 @@ def sync(gh,now):
 def lost_records(previous,current):
  # Log rotation can truncate a day containing only interrupted downloads.
  if any(current.get(k,0)<previous.get(k,0) for k in ('pv','requests','downloads')):return True
+ for name,stats in previous.get('patches',{}).items():
+  if current.get('patches',{}).get(name,{}).get('bytes',0)<stats['bytes']:return True
  for platform,stats in previous.get('delivery',{}).items():
   fresh=current.get('delivery',{}).get(platform,{})
   if any(fresh.get(k,0)<stats.get(k,0) for k in ('interrupted','failed')):return True
@@ -266,7 +282,7 @@ def main():
  dest,logdir,releases=map(Path,sys.argv[1:4])
  now=dt.datetime.now(tz)
  old=json.loads(dest.read_text()) if dest.exists() else {}
- sizes={f.name:f.stat().st_size for f in releases.glob('*/downloads/*.zip')}
+ sizes={f.name:f.stat().st_size for ext in ['zip','qpatch'] for f in releases.glob('*/downloads/*.'+ext)}
  olddata=old.get('days',{})
  groups=defaultdict(list)
  search={}
