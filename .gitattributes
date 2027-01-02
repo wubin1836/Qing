@@ -1,0 +1,7 @@
+# tools/site.py renders these from the bilingual Python sources.
+website/**/index.html linguist-generated=true
+website/sitemap.xml linguist-generated=true
+website/video-sitemap.xml linguist-generated=true
+website/urls*.txt linguist-generated=true
+# Reproducible third-party document readers, built by build/readers/fresh.
+app/readers/*.js linguist-vendored=true

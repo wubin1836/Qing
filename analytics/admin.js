@@ -68,6 +68,34 @@ function coverage(bots,available){
 }
 for(const id of ['coverageBot','coverageLang'])by(id).onchange=()=>{if(data)searchView()}
 loadInventory();setInterval(loadInventory,900000)
+function conversionView(){
+ const covered=(selected?rows.filter(([day])=>day===selected):rows).filter(([,row])=>row.acquisition)
+ const container=by('channelConversions'), totals=new Map()
+ container.replaceChildren()
+ for(const [,row] of covered){
+  for(const [name,a] of Object.entries(row.acquisition)){
+   const v=totals.get(name)||{visits:0,converted:0,direct:0}
+   for(const field of Object.keys(v))v[field]+=a[field]
+   totals.set(name,v)
+  }
+ }
+ by('channelDays').textContent='有日志的日期 '+covered.length+' 天'
+ if(!totals.size){container.append(node('p','所选时间暂无可识别的推广或搜索来源。'));return}
+ const list=[...totals].sort((a,b)=>b[1].visits-a[1].visits||b[1].direct-a[1].direct)
+ const table=node('table'), head=node('thead'), body=node('tbody'), line=node('tr')
+ const columns=['来源','到站会话','完成下载的会话','下载率','直链完整下载']
+ for(const title of columns)line.append(node('th',title))
+ head.append(line);table.append(head,body)
+ for(const [name,x] of list){
+  const tr=node('tr')
+  for(const value of [name,x.visits,x.converted,x.visits?(100*x.converted/x.visits).toFixed(1)+'%':'—',x.direct]){
+   const cell=node('td',value)
+   cell.dataset.label=columns[tr.childElementCount];tr.append(cell)
+  }
+  body.append(tr)
+ }
+ container.append(table)
+}
 function searchView(){
  const slice=selected?rows.filter(([date])=>date===selected):rows
  const entries=new Map(),bots=new Map(),unique=new Set()
@@ -136,12 +164,12 @@ function render(){
   by('chart').prepend(pair)
  }
  by('dates').replaceChildren(node('span',rows.at(-1)[0]),node('span',rows[0][0]))
- searchView();rank('refs','sources');rank('pages','pages')
+ searchView();conversionView();rank('refs','sources');rank('pages','pages')
 }
 by('span').onchange=()=>{selected='';render()}
 by('export').onclick=()=>{
  if(!rows.length)return
- let lines=[Array.from(document.querySelectorAll('th'),n=>n.textContent).concat(['访问来源','来源 PV','来源 UV','来源独立 IP'])]
+ let lines=[Array.from(document.querySelectorAll('#daysTable th'),n=>n.textContent).concat(['访问来源','来源 PV','来源 UV','来源独立 IP'])]
  for(const [d,r] of rows){
   lines.push(values(d,r))
   for(const [k,v] of Object.entries(r.sources))lines.push([d,...Array(9).fill(''),/^[=+\-@]/.test(k)?"'"+k:k,v,r.sourceReach?.[k]?.uv??'—',r.sourceReach?.[k]?.ips??'—'])

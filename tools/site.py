@@ -26,7 +26,7 @@ def revision(path):
  if path in ('/','/guides/',paper.ROUTE) or path in {discover.route(k) for k in ('realtime','hive-account','privacy','skydive','mcp-server','cli-tools','mcp-cli')}:revised='2027-01-01'
  if path.startswith('/help/') or path in ('/','/guides/',paper.ROUTE) or path in {discover.route(k) for k in ('voice-control','privacy','realtime','skydive','cli-tools','mac-permissions','windows-desktop','install','hive-account','computer-use')}:revised=handbook.DATE
  if path in search.REVISED:revised=search.DATE
- if path==voice_guide.PATH or path in {discover.route(k) for k in discover.cases}:revised='2027-01-02'
+ if path in (voice_guide.PATH,'/guides/github/') or path in {discover.route(k) for k in discover.cases}:revised='2027-01-02'
  return revised
 def page(path,title,desc,content,home=False):
  lang=t('zh-CN','en')
@@ -52,6 +52,10 @@ def page(path,title,desc,content,home=False):
  if help_page:
   data.update(handbook.metadata(slug if guide else '',english,asset),dateModified=handbook.DATE)
  art=site+'/assets/'+(t('shop.jpg','shop-en.jpg') if home else 'qing-120-01.jpg' if help_page else discover.picture(slug))
+ share=home or download_page or slug in ['github','skydive','muse','miniskydive','desktop-agents','personal-agent','voice-commands','realtime','voice-control']
+ if share:art=site+asset('qing-share-'+t('zh','en')+'.png')
+ if slug=='github':
+  data.update(dateModified=revision(path),about={'@type':'SoftwareSourceCode','name':'轻点 Qing','codeRepository':gh,'programmingLanguage':['JavaScript','Objective-C','PowerShell'],'license':gh+'/blob/main/LICENSE'})
  if slug=='qianchuan-wps':art=site+'/assets/'+t('shop.jpg','shop-en.jpg')
  if slug=='delta-force':art=site+'/assets/qing.png'
  if watch:art=search.vedition(search.WATCH.index(path)+1,english,asset)['thumbnailUrl']
@@ -83,6 +87,10 @@ def page(path,title,desc,content,home=False):
   extra+=f'<link rel="stylesheet" href="{asset("handbook.css")}">'
  if help_page:
   extra+=f'<script defer src="{asset("handbook.js")}"></script>'
+ if share:
+  extra+='<meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:image:type" content="image/png">'
+ if slug=='github':
+  extra+=f'<link rel="stylesheet" href="{asset("source-tour.css")}">'
  if slug in discover.cases:
   extra+=f'<link rel="stylesheet" href="{asset("case-notes.css")}">'
  if path==voice_guide.PATH:
@@ -97,7 +105,7 @@ def page(path,title,desc,content,home=False):
 <link rel="alternate" hreflang="zh-CN" href="{site+path}"><link rel="alternate" hreflang="en" href="{site+'/en'+path}"><link rel="alternate" hreflang="x-default" href="{site+path}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-video-preview:-1,max-snippet:-1">
 <meta property="og:site_name" content="轻点 Qing"><meta property="og:locale" content="{t('zh_CN','en_US')}"><meta property="og:type" content="{'video.other' if watch else 'article' if guide and not download_page else 'website'}"><meta property="og:title" content="{escape(title)}"><meta property="og:url" content="{url}"><meta property="og:description" content="{escape(desc)}"><meta property="og:image" content="{art}">
-<meta property="og:image:alt" content="{escape(title)}"><meta name="twitter:title" content="{escape(title)}"><meta name="twitter:description" content="{escape(desc)}"><meta name="twitter:image" content="{art}">
+<meta property="og:image:alt" content="{t("轻点 Qing 的蓝兔点点与语音改口示例","Qing mascot Didi and an interrupted voice command") if share else escape(title)}"><meta name="twitter:title" content="{escape(title)}"><meta name="twitter:description" content="{escape(desc)}"><meta name="twitter:image" content="{art}">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{asset("brand.webp")}"><link rel="stylesheet" href="{asset("qing.css")}">
 <script type="application/ld+json">{json.dumps(data,ensure_ascii=False)}</script><script defer src="{asset("qing.js")}"></script>{extra}</head>
 <body><header><nav>{brand()}<div id="links"><a href="{link('/')}#demo">{t('使用案例','Use cases')}</a><a href="{link('/help/live-drive/')}">{t("边聊边做","Talk and act")}</a><a href="{link('/')}#system">{t('工作原理','How it works')}</a><a href="{link(paper.ROUTE)}">{t('技术报告','Technical report')}</a><a href="{link('/help/')}">{t('帮助中心','Help')}</a></div>
@@ -262,7 +270,7 @@ def home(feature):
  downloads=f'''<section class="block get" id="download"><div class="kicker">QING　/　v{ver}</div><h2>{t('在你的电脑上，试试轻点。','Get Qing for your desktop.')}</h2>
 <p>{t('客户端永久免费。用自己的 AI-HIVE 账号连接对话、实时语音、图片和视频，模型权限和蜂蜜用量随账号走。','The app is free. Connect your AI-HIVE account for chat, live voice, images and video. Access and charges follow your account.')}</p>
 <div class="builds">{''.join(f'<a href="{download(a)}" download><strong>{"Windows" if "win32" in a else "macOS 14+"} · {l}</strong><small>ZIP　{size}</small>{icon("down")}</a>' for a,l,size in archs)}</div>
-<div class="more"><a href="{link('/download/')}">{t('下载与文件校验','Downloads and checksums')}</a><a href="{link('/help/')}">{t('帮助中心','Help')}</a><a href="{handbook.PDF}">{t('PDF 使用手册','PDF (中文)')}</a><a href="{link('/guides/hive-account/')}">{t('绑定我的 AI-HIVE','Connect AI-HIVE')}</a><a href="/downloads/SHA256SUMS.txt">SHA-256</a><a href="{link('/guides/install/')}">{t("安装帮助","Install guide")}</a><a href="{gh}/releases/tag/v{ver}">GitHub Releases ↗</a></div></section>'''
+<div class="more"><a href="{link('/download/')}">{t('下载与文件校验','Downloads and checksums')}</a><a href="{link('/help/')}">{t('帮助中心','Help')}</a><a href="{handbook.PDF}">{t('PDF 使用手册','PDF (中文)')}</a><a href="{link('/guides/hive-account/')}">{t('绑定我的 AI-HIVE','Connect AI-HIVE')}</a><a href="/downloads/SHA256SUMS.txt">SHA-256</a><a href="{link('/guides/install/')}">{t("安装帮助","Install guide")}</a><a href="{link('/guides/github/')}">{t("GitHub 源码导览","GitHub source tour")}</a><a href="{gh}/releases/tag/v{ver}">GitHub Releases ↗</a></div></section>'''
  page('/',t("轻点 Qing 官网｜中文 AI 电脑助手，国产 Skydive 与 Muse 开源替代","Qing | Open-source voice control for Mac and Windows"),t("轻点 Qing 是开源的中文 Personal Agent，支持 Mac 和 Windows。用语音控制电脑，结合 MCP 和 CLI 处理任务。查看千牛与千川经营日报、B 站简报和游戏操作案例，免费下载客户端。云端模型由个人 AI-HIVE 账号计费。","Explore Qing, a Chinese alternative to Skydive and Muse. Explore store reports, Bilibili digests and game control with voice, MCP and CLI support. Free client, separate model fees."),hero+cases()+live+account+system+examplesHTML+rpa+discover.teasers(english,link,icon)+downloads,True)
 if __name__=='__main__':
  samples=discover.build_data()

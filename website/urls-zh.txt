@@ -19,6 +19,7 @@ https://dive.infimind.com/guides/workbench/
 https://dive.infimind.com/guides/voice-control/
 https://dive.infimind.com/guides/voice-commands/
 https://dive.infimind.com/guides/screen-ocr/
+https://dive.infimind.com/guides/github/
 https://dive.infimind.com/guides/desktop-agents/
 https://dive.infimind.com/guides/skydive/
 https://dive.infimind.com/guides/chatgpt-desktop/

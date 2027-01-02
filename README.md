@@ -1,32 +1,58 @@
 <div align="center">
 
-<img src="website/assets/qing.png" width="135" alt="轻点的蓝兔吉祥物「点点」抱着纸飞机">
+[**官网**](https://dive.infimind.com/?utm_source=github-readme)　 ·　 [**下载轻点**](https://dive.infimind.com/download/?utm_source=github-readme)　 ·　 [**看 25 秒实测**](https://dive.infimind.com/help/chrome-voice-control/?utm_source=github-readme)　 ·　 [**使用手册**](https://dive.infimind.com/help/?utm_source=github-readme)　 ·　 [**English**](README.en.md)
 
-# 轻点 Qing
-
-**中国的 Personal Agent · Skydive 和 Muse 的国产开源替代方案 · 客户端永久免费**
-
-轻轻一点，让工作生活轻松一点。
-
-[Skydive、Muse、MiniSkydive 与轻点怎么选？](https://dive.infimind.com/guides/desktop-agents/)　·　[用个人助手写周报](https://dive.infimind.com/guides/personal-agent/)
-
-[**访问官网**](https://dive.infimind.com/?utm_source=github)　·　[**立即下载**](https://github.com/wubin1836/Qing/releases/latest)　·　[**三个案例**](#三个案例)　·　[**技术报告**](docs/architecture.md)　·　[English](README.en.md)
-
-**macOS 14+**　/　**Windows x64**　/　**Apache-2.0**
+[![轻点 Qing · 开源中文桌面助手。边聊边做，随时改口。轻轻一点，让工作生活轻松一点。](website/assets/qing-share-zh.png)](https://dive.infimind.com/?utm_source=github-readme#demo)
 
 </div>
 
-轻点把 **MCP、CLI 和软件控制** 放进同一个对话框。你可以加一份文档来问问题，选一个窗口让它指出下一步，或者授权它执行支持的跨软件任务。
+# 轻点 Qing · 用中文语音操作电脑
 
-抱着纸飞机的小蓝兔叫**点点**。和它一起看看轻点怎样做经营日报、追更 B 站和接管游戏窗口。
+对着 Chrome 说「向下滚动三次」，第一步刚结束就改口「停一下，改成向上滚动」。轻点会取消后两步，按新指令往上滚。你也可以随时用鼠标接管。
 
-[![AI 开店、B 站追更和游戏接管，点击切换三个使用场景](docs/cases/shop.jpg)](https://dive.infimind.com/?utm_source=github#demo)
+轻点是面向 macOS 和 Windows 的**国产开源 Personal Agent**，把全双工语音、Computer Use、MCP 和 CLI 接进同一个桌面。正在了解 Skydive、Muse 或 MiniSkydive？[用一份相同的任务比较它们](https://dive.infimind.com/guides/desktop-agents/?utm_source=github-readme)。
 
-**[选安装包与核验文件](https://dive.infimind.com/download/) · [两段原速录像](https://dive.infimind.com/help/tests/) · [在线帮助](https://dive.infimind.com/help/) · [8 页 PDF 使用手册](https://dive.infimind.com/assets/Qing-1.2.0-Guide-zh-CN.pdf) · [打开浏览器练习表](https://dive.infimind.com/help/lab/)**
+**客户端永久免费** · [Apache 2.0](LICENSE) · 使用在线模型需绑定自己的 [AI-HIVE 账号](https://dive.infimind.com/guides/hive-account/?utm_source=github-readme)，模型用量可能收费。
+
+| 你的电脑 | 下载 v1.2.0 | 备用地址 |
+| --- | --- | --- |
+| Mac · Apple 芯片 M 系列 | [下载 Apple 芯片版 · 297 MiB](https://github.com/wubin1836/Qing/releases/download/v1.2.0/Qing-1.2.0-darwin-arm64.zip) | [官网直连](https://dive.infimind.com/downloads/Qing-1.2.0-darwin-arm64.zip?utm_source=github-readme) |
+| Mac · Intel | [下载 Intel 版 · 307 MiB](https://github.com/wubin1836/Qing/releases/download/v1.2.0/Qing-1.2.0-darwin-x64.zip) | [官网直连](https://dive.infimind.com/downloads/Qing-1.2.0-darwin-x64.zip?utm_source=github-readme) |
+| Windows · x64 | [下载 Windows 版 · 331 MiB](https://github.com/wubin1836/Qing/releases/download/v1.2.0/Qing-1.2.0-win32-x64.zip) | [官网直连](https://dive.infimind.com/downloads/Qing-1.2.0-win32-x64.zip?utm_source=github-readme) |
+
+Mac 需 macOS 14+，应用尚未公证。Windows 包尚未签名，完整解压后运行 Qing.exe。解压前请[核对 SHA-256](https://dive.infimind.com/download/?utm_source=github-readme)。[全部发行版](https://github.com/wubin1836/Qing/releases) · [安装指南](https://dive.infimind.com/guides/install/?utm_source=github-readme) · [中文 PDF](https://dive.infimind.com/assets/Qing-1.2.0-Guide-zh-CN.pdf?utm_source=github-readme)
+
+## 不安装也能先看效果
+
+| 原速录像 | 值得看的瞬间 |
+| --- | --- |
+| [25 秒 · 打断正在执行的动作](https://dive.infimind.com/help/chrome-voice-control/?utm_source=github-readme) | [从第 18 秒看](https://dive.infimind.com/help/chrome-voice-control/?t=18&utm_source=github-readme#player)，改口后，剩下的滚动有没有取消？ |
+| [36 秒 · 确认输入与定位](https://dive.infimind.com/help/qwen-screen-input/?utm_source=github-readme) | [从第 8 秒看](https://dive.infimind.com/help/qwen-screen-input/?t=8&utm_source=github-readme#player)，文字什么时候才会写进搜索框？ |
+
+录像使用合成普通话和示例数据，轻点在 Chrome 中操作，测试程序完成确认。[打开相同练习表](https://dive.infimind.com/help/lab/?utm_source=github-readme) · [试试 12 句语音口令](https://dive.infimind.com/guides/voice-commands/?utm_source=github-readme) · [实测方法和限制](docs/realtime-120.md)
+
+## 三分钟试试轻点
+
+1. **问一问**　点击「＋」，加两份报价，问「哪些项目看起来便宜，算上运费反而更贵？」。发送前可以检查材料。
+2. **指给我**　选一个 Chrome 窗口，问「下载记录在哪里？」。轻点标出位置，你来确认和点击。
+3. **帮我做**　输入「计算 128 × 36 → WPS 表格 → Chrome 看板 → 飞书草稿」。核对计划后执行，最后检查表格结果 4608 和汇报草稿。需要安装相应应用，草稿由你确认发送。
+
+## 三个案例
+
+抱着纸飞机的小蓝兔叫**点点**。点击预览图，进入[官网交互演示](https://dive.infimind.com/?utm_source=github-readme#demo)。左右滑动切换案例，点开缩略图查看原图、表格和邮件。
+
+| [AI 开店](https://dive.infimind.com/?utm_source=github-readme#shop) | [B 站追更](https://dive.infimind.com/?utm_source=github-readme#tim) | [游戏接管](https://dive.infimind.com/?utm_source=github-readme#game) |
+| :--- | :--- | :--- |
+| [![千牛与千川汇总到 WPS](docs/cases/shop.jpg)](https://dive.infimind.com/?utm_source=github-readme#shop) | [![用 Chrome 找到影视飓风 Tim 并整理简报](docs/cases/tim.jpg)](https://dive.infimind.com/?utm_source=github-readme#tim) | [![三角洲行动官方场景示意](docs/cases/game.jpg)](https://dive.infimind.com/?utm_source=github-readme#game) |
+| 昨天多花的 400 元，带来了多少成交？把千牛与巨量千川分开核算，再看[示例表格](website/assets/shop-zh.xlsx)里的投产比。 | 打开 Chrome 查找影视飓风 Tim 最近一周的投稿，按日期和出处整理成邮件，核对后再发。 | 一位 Windows 用户反馈，轻点在《三角洲行动》中完成了行走和射击。[查看官方实机视频](https://www.bilibili.com/video/BV1X1421C7qJ/) |
+
+前两例是分步工作流，表格使用示例数据，邮件仅展示草稿。游戏采用官方场景图，未取得该用户的操作录屏。第三方图像权利归原作者，各案例在官网标有来源。
+
+[千牛与千川经营日报](https://dive.infimind.com/guides/qianchuan-wps/?utm_source=github-readme) · [B 站邮件模板](https://dive.infimind.com/guides/bilibili-digest/?utm_source=github-readme) · [游戏窗口兼容性](https://dive.infimind.com/guides/delta-force/?utm_source=github-readme)
 
 ## 1.2.0 · 边聊边做
 
-[用语音连续点击两个按钮](https://dive.infimind.com/guides/computer-use/#live-drive)时，轻点从当前窗口定位目标，逐步检查变化。执行中可以改口，移动鼠标也能接管。实时工具建议与文字输入先让你确认。
+[用语音连续点击两个按钮](https://dive.infimind.com/guides/computer-use/?utm_source=github-readme#live-drive)时，轻点从当前窗口定位目标，逐步检查变化。执行中可以改口，移动鼠标也能接管。实时工具建议与文字输入先让你确认。
 
 在「实时对话 → 一起看窗口」选定目标，再开启「边聊边做」，点「允许操作并开始」。限定一个窗口，每次最多 3 分钟。[使用方法与边界](docs/live-drive.md) · [本地测试页](tests/live-drive-lab.html)
 
@@ -39,17 +65,17 @@
 | 授权 | 输入和模型建议需要单次确认。插话会取消未完成的步骤，迟到的回复不能沿用旧授权。 | [悬浮控制](app/drive-ui.js) |
 | 复核 | 操作前重读窗口，操作后检查变化。用户仍需检查实际结果。 | [窗口采集](app/sight.js) · [测试](tests/live-drive.test.cjs) |
 
-[12 句中文电脑语音口令](https://dive.infimind.com/guides/voice-commands/) · [用 3 条口令复现操作](https://dive.infimind.com/help/live-drive/) · [实测数据、限制与复现方法](docs/realtime-120.md)
+[用 3 条口令复现操作](https://dive.infimind.com/help/live-drive/?utm_source=github-readme) · [实测数据、限制与复现方法](docs/realtime-120.md)
 
 ## 窗口缩小，对话继续
 
 按 **⌘ ⇧ 空格** 或 **Ctrl + Shift + 空格** 打开悬浮窗，点「实时对话」。边看一张报表边提问，想改口就直接说。点「打断」可以立即停止当前播报，再按快捷键展开工作台，继续同一通电话。
 
-[体验悬浮窗演示](https://dive.infimind.com/#realtime) · [快捷键、测试与限制](docs/realtime-110.md)
+[体验悬浮窗演示](https://dive.infimind.com/?utm_source=github-readme#realtime) · [快捷键、测试与限制](docs/realtime-110.md)
 
 ## 绑定自己的 AI-HIVE 账号
 
-[创建 API 密钥](https://ai-hive.cn/platform/keys) · [连接指南](https://dive.infimind.com/guides/hive-account/) · [查看源码](app/connections.cjs)
+[创建 API 密钥](https://ai-hive.cn/platform/keys) · [连接指南](https://dive.infimind.com/guides/hive-account/?utm_source=github-readme) · [查看源码](app/connections.cjs)
 
 | 你要做的事 | 在轻点里怎么做 | 使用的能力 |
 | --- | --- | --- |
@@ -65,52 +91,25 @@
 
 1. 登录 [AI-HIVE](https://ai-hive.cn/platform/keys)，创建自己的 API 密钥。在「偏好设置 → API」点「绑定并连接」。已有 API 连接可直接点「测试实时连接」，确认语音权限。无需单独填写地址或第二把密钥。
 2. 在输入框旁点「实时对话 → 开始语音」。纯语音不读取窗口或草稿。也可以选「一起看窗口」，核对问题与预览后确认。按 Esc 随时结束。
-3. 每次最长 3 分钟。全双工语音通过 AI-HIVE 调用 `qwen3.8-omni-flash-realtime`。共享时，说话期间约每秒发送一张所选窗口画面，快速变化的细节可能遗漏。默认只回答。1.2.0可显式开启「边聊边做」。模型消耗记入当前 AI-HIVE 账号。
+3. 每次最长 3 分钟。全双工语音通过 AI-HIVE 调用 `qwen3.8-omni-flash-realtime`。共享时，说话期间约每秒发送一张所选窗口画面，快速变化的细节可能遗漏。默认只回答。1.2.0 可显式开启「边聊边做」。模型消耗记入当前 AI-HIVE 账号。
 
-[操作指南](https://dive.infimind.com/guides/realtime/) · [验收记录和限制](docs/realtime-120.md)
-
-## 直接下载 1.2.0
-
-| 你的电脑 | 安装包 | 获取方式 |
-| --- | --- | --- |
-| Mac · Apple 芯片 M 系列 | 297 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v1.2.0/Qing-1.2.0-darwin-arm64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-1.2.0-darwin-arm64.zip) |
-| Mac · Intel | 307 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v1.2.0/Qing-1.2.0-darwin-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-1.2.0-darwin-x64.zip) |
-| Windows · x64 | 331 MiB | [GitHub 下载](https://github.com/wubin1836/Qing/releases/download/v1.2.0/Qing-1.2.0-win32-x64.zip) · [官网直连](https://dive.infimind.com/downloads/Qing-1.2.0-win32-x64.zip) |
-
-解压前比对 [SHA-256](https://github.com/wubin1836/Qing/releases/download/v1.2.0/SHA256SUMS.txt)。Mac 尚未公证，Windows 尚未签名。Mac 请将应用移入「应用程序」，Windows 请完整解压后运行 Qing.exe。遇到系统拦截先核实来源，保留系统安全防护。[安装帮助](https://dive.infimind.com/guides/install/)
+[操作指南](https://dive.infimind.com/guides/realtime/?utm_source=github-readme) · [验收记录和限制](docs/realtime-120.md)
 
 ## 教程与免费工具
 
-[全部中文教程](https://dive.infimind.com/guides/?utm_source=github)　·　[Mac 授权排查](https://dive.infimind.com/guides/mac-permissions/?utm_source=github)　·　[Windows 窗口操作](https://dive.infimind.com/guides/windows-desktop/?utm_source=github)　·　[MCP 接入](https://dive.infimind.com/guides/mcp-server/?utm_source=github)
+[全部中文教程](https://dive.infimind.com/guides/?utm_source=github-readme)　·　[Mac 授权排查](https://dive.infimind.com/guides/mac-permissions/?utm_source=github-readme)　·　[Windows 窗口操作](https://dive.infimind.com/guides/windows-desktop/?utm_source=github-readme)　·　[MCP 接入](https://dive.infimind.com/guides/mcp-server/?utm_source=github-readme)
 
-在浏览器里试算[直播保本单量](https://dive.infimind.com/guides/live-break-even/?utm_source=github)、[广告投产比](https://dive.infimind.com/guides/ad-roas/?utm_source=github)和[折后毛利](https://dive.infimind.com/guides/discount-calculator/?utm_source=github)，再把生成的中文指令复制到桌面端。试算数据仅在浏览器内处理。
-
-## 三分钟试试轻点
-
-1. **问一问**　点击「＋」，加两份报价，问「哪些项目看起来便宜，算上运费反而更贵？」。发送前可以检查材料。
-2. **指给我**　选一个 Chrome 窗口，问「下载记录在哪里？」。轻点标出位置，你来确认和点击。
-3. **帮我做**　输入「计算 128 × 36 → WPS 表格 → Chrome 看板 → 飞书草稿」。核对计划后执行，最后检查表格结果 4608 和汇报草稿。需要安装相应应用，草稿由你确认发送。
-
-## 三个案例
-
-点击预览图，进入[官网交互演示](https://dive.infimind.com/?utm_source=github#demo)。左右滑动切换案例，点开缩略图查看原图、表格和邮件。
-
-| [AI 开店](https://dive.infimind.com/?utm_source=github#shop) | [B 站追更](https://dive.infimind.com/?utm_source=github#tim) | [游戏接管](https://dive.infimind.com/?utm_source=github#game) |
-| :--- | :--- | :--- |
-| [![千牛与千川汇总到 WPS](docs/cases/shop.jpg)](https://dive.infimind.com/?utm_source=github#shop) | [![用 Chrome 找到影视飓风 Tim 并整理简报](docs/cases/tim.jpg)](https://dive.infimind.com/?utm_source=github#tim) | [![三角洲行动官方场景示意](docs/cases/game.jpg)](https://dive.infimind.com/?utm_source=github#game) |
-| 昨天多花的 400 元，带来了多少成交？把千牛与巨量千川分开核算，再看[示例表格](website/assets/shop-zh.xlsx)里的投产比。 | 打开 Chrome 查找影视飓风 Tim 最近一周的投稿，按日期和出处整理成邮件，核对后再发。 | 一位 Windows 用户反馈，轻点在《三角洲行动》中完成了行走和射击。[查看官方实机视频](https://www.bilibili.com/video/BV1X1421C7qJ/) |
-
-前两例是分步工作流，表格使用示例数据，邮件仅展示草稿。游戏采用官方场景图，未取得该用户的操作录屏。第三方图像权利归原作者，各案例在官网标有来源。
+在浏览器里试算[直播保本单量](https://dive.infimind.com/guides/live-break-even/?utm_source=github-readme)、[广告投产比](https://dive.infimind.com/guides/ad-roas/?utm_source=github-readme)和[折后毛利](https://dive.infimind.com/guides/discount-calculator/?utm_source=github-readme)，再把生成的中文指令复制到桌面端。试算数据仅在浏览器内处理。
 
 ## 技术报告
 
-**[轻点 Qing 的桌面任务执行机制](docs/architecture.md)**　·　[网页版与打印](https://dive.infimind.com/guides/architecture/?utm_source=github)　·　[English](docs/architecture.en.md)
+**[轻点 Qing 的桌面任务执行机制](docs/architecture.md)**　·　[网页版与打印](https://dive.infimind.com/guides/architecture/?utm_source=github-readme)　·　[English](docs/architecture.en.md)
 
 一条操作从提出到执行，窗口可能已被遮挡，工具定义也可能更新。报告沿着任务的执行顺序，介绍轻点如何检查权限、选择工具、复核目标和回读文件。文中给出了判断条件、边界案例、实验脚本与源码入口。
 
 [![图 1　轻点从授权到结果验证的执行流程](website/assets/architecture-zh.svg)](docs/architecture.md)
 
-**验证范围**　1.2.0 通过了 344 项本地自动测试。Apple 芯片 Mac 和 Windows x64 的安装包分别通过 22 项与 24 项检查。下面的故障注入实验来自 0.9.0。3,200 次模拟请求中注入了 64 次故障，冷却期重复请求被拦截 64 次。[实验方法与限制](https://dive.infimind.com/guides/architecture/#sec-08)说明了模拟测试、平台发布检查和实际使用反馈的区别。
+**验证范围**　1.2.0 通过了 344 项本地自动测试。Apple 芯片 Mac 和 Windows x64 的安装包分别通过 22 项与 24 项检查。下面的故障注入实验来自 0.9.0。3,200 次模拟请求中注入了 64 次故障，冷却期重复请求被拦截 64 次。[实验方法与限制](https://dive.infimind.com/guides/architecture/?utm_source=github-readme#sec-08)说明了模拟测试、平台发布检查和实际使用反馈的区别。
 
 ## 一条任务，怎么做？
 
@@ -138,6 +137,8 @@
 
 ## 从源码构建
 
+[源码导览](https://dive.infimind.com/guides/github/?utm_source=github-readme) · [参与贡献](CONTRIBUTING.md) · [报告问题](https://github.com/wubin1836/Qing/issues/new/choose)
+
 以 macOS、Xcode 命令行工具、Node.js 22+ 和 Python 3.10+ 为构建环境。使用 Mac 可打包两种 Mac 架构与 Windows x64。源码内包含已构建的文档读取器与工具目录。开发启动会使用本机轻点配置，建议先退出其他版本。
 
 ```sh
@@ -158,7 +159,7 @@ python3 tools/package.py --zip darwin-x64 darwin-arm64 win32-x64
 python3 tools/verify.py
 ```
 
-输出在 `dist-110/`。构建脚本下载并校验 Electron、离线语音和 npm 依赖。Mac 使用本地临时签名。可查看[读取器构建源码](build/readers/fresh/)与[目录生成逻辑](tools/catalog070.py)，后者用于维护目录，依赖另行采集的上游快照，日常构建不需运行。
+输出在 `dist-120/`。构建脚本下载并校验 Electron、离线语音和 npm 依赖。Mac 使用本地临时签名。可查看[读取器构建源码](build/readers/fresh/)与[目录生成逻辑](tools/catalog070.py)，后者用于维护目录，依赖另行采集的上游快照，日常构建不需运行。
 
 [官网源码](website/)可用 `python3 tools/site.py` 生成，下载文件单独提供。[统计后台](analytics/)只分析官网日志和公开的 GitHub 下载数，部署须单独保护。桌面端不需要连接此后台。
 

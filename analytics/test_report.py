@@ -78,4 +78,30 @@ class TestSearch(unittest.TestCase):
   self.assertEqual(seo['2026-12-30']['bots']['baiduspider'],dict(pages={'/guides/voice-control/':2},maps=1,robots=1,errors=1))
   self.assertNotIn('192.0.2.',json.dumps(seo))
 
+class TestAttribution(unittest.TestCase):
+ def setUp(self):
+  self.f=Test();self.f.setUp()
+ def report(self,*lines):
+  return aggregate(lines,self.f.size)[self.f.day]['acquisition']
+ def test_same_visit(self):
+  f=self.f
+  got=self.report(f.line(utm='github-readme'),f.line(utm='github-readme'),
+   f.line(uri='/download/',ref='dive.infimind.com'),f.file(ref='dive.infimind.com',bytes=100),f.file(ref='',bytes=100))
+  self.assertEqual(got,{'GitHub README':dict(visits=1,converted=1,direct=0)})
+ def test_new_source_and_expiry(self):
+  f=self.f
+  self.assertEqual(self.report(f.line(),f.line(ref='github.com'),f.file(ref='',bytes=100))['百度']['converted'],0)
+  self.assertEqual(self.report(f.line(),f.file(date=f.day+'T12:42:13+08:00',ref='',bytes=100))['百度']['converted'],0)
+  self.assertEqual(self.report(f.line(),f.line(ref='other.example'),f.file(ref='',bytes=100))['百度']['converted'],0)
+  self.assertEqual(self.report(f.line(),f.file(ref='',bytes=100,ip='192.0.2.88'))['百度']['converted'],0)
+ def test_ranges_and_direct(self):
+  f=self.f
+  part=f.file(ref='',bytes=50,status=206,range='bytes 0-49/100')
+  self.assertEqual(self.report(f.line(),part)['百度']['converted'],0)
+  self.assertEqual(self.report(f.line(),part,f.file(ref='',bytes=50,status=206,range='bytes 50-99/100'))['百度']['converted'],1)
+  self.assertEqual(self.report(f.file(utm='github-release',bytes=100))['GitHub Releases'],dict(visits=0,converted=0,direct=1))
+ def test_nothing_sensitive(self):
+  f=self.f
+  self.assertEqual(self.report(f.line(ref='notgithub.com'),f.line(ua='Baiduspider'),f.line(ref='',utm='sample-id')),{})
+
 if __name__=='__main__':unittest.main()

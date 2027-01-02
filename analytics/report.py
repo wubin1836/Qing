@@ -23,6 +23,46 @@ def search_origin(host):
  for name,suffixes in search_sites.items():
   if any(host==d or host.endswith('.'+d) for d in suffixes):return name
 
+# Allowlisted source names only. Never store a raw query, browsing history or a visitor key.
+campaigns={'github':'GitHub','github-readme':'GitHub README','github-release':'GitHub Releases',
+ 'github-about':'GitHub About','github-issues':'GitHub Issues','juejin':'掘金','v2ex':'V2EX',
+ 'bilibili':'B 站','zhihu':'知乎','hn':'Hacker News','reddit':'Reddit','devto':'DEV','producthunt':'Product Hunt'}
+referrals={'github.com':'GitHub','juejin.cn':'掘金','v2ex.com':'V2EX','bilibili.com':'B 站',
+ 'zhihu.com':'知乎','news.ycombinator.com':'Hacker News','reddit.com':'Reddit',
+ 'dev.to':'DEV','producthunt.com':'Product Hunt'}
+def entry_name(host,utm):
+ host=host.lower().strip('.')
+ campaign=campaigns.get(utm.lower())
+ if campaign:return campaign
+ origin=search_origin(host)
+ if origin:return origin
+ for suffix,name in referrals.items():
+  if host==suffix or host.endswith('.'+suffix):return name
+ # An unrelated external referrer supersedes earlier attribution. Internal visits
+ # and direct requests keep a prior entry until the fixed 30-minute limit.
+ return '' if host and host!='dive.infimind.com' else None
+
+def conversion_report(events):
+ result=defaultdict(dict)
+ for (date,_),items in events.items():
+  active=None
+  # Logs record completed requests. Keep log order for events within a second.
+  for at,name,transfer in sorted(items,key=lambda event:event[0]):
+   if active and at-active[0]>1800:active=None
+   if name=='':active=None
+   if name and (not active or name!=active[1]):
+    active=[at,name,False]
+    row=result[date].setdefault(name,dict(visits=0,converted=0,direct=0))
+    if not transfer:row['visits']+=1
+    else:
+     row['direct']+=1
+     active=None
+     continue
+   if transfer and active and not active[2]:
+    result[date][active[1]]['converted']+=1
+    active[2]=True
+ return result
+
 def seo_bucket():
  return dict(bots={},entries={})
 
@@ -45,13 +85,15 @@ def parse(line):
  if line.startswith('{'):
   q=json.loads(line)
   if q['method']!='GET' or q['done']!='OK':return
-  return (q['date'][:10],q['ip'],q['uri'],int(q['status']),int(q['bytes']),q['ref'],q['ua'],q['utm'],q['range'])
+  stamp=dt.datetime.fromisoformat(q['date']).astimezone(tz)
+  return (stamp.date().isoformat(),q['ip'],q['uri'],int(q['status']),int(q['bytes']),q['ref'],q['ua'],q['utm'],q['range'],int(stamp.timestamp()))
  m=legacy.match(line)
  if not m:return
  ip,t,url,s,n,ref,ua=m.groups()
- d=dt.datetime.strptime(t,'%d/%b/%Y:%H:%M:%S %z').astimezone(tz).date().isoformat()
+ stamp=dt.datetime.strptime(t,'%d/%b/%Y:%H:%M:%S %z').astimezone(tz)
+ d=stamp.date().isoformat()
  u=urlsplit(url)
- return d,ip,u.path,int(s),int(n),urlsplit(ref).hostname or '',ua,parse_qs(u.query).get('utm_source',[''])[0],''
+ return d,ip,u.path,int(s),int(n),urlsplit(ref).hostname or '',ua,parse_qs(u.query).get('utm_source',[''])[0],'',int(stamp.timestamp())
 def source(ref,utm):
  if re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9._-]{0,47}',utm):return 'utm / '+utm.lower()
  ref=ref.lower().strip('.')
@@ -81,12 +123,13 @@ def periods(rollups, groups, now):
 
 def aggregate(lines,sizes,groups=None,seo=None):
  if groups is None:groups=defaultdict(list)
+ events=defaultdict(list)
  data=defaultdict(bucket);chunks={};salt=secrets.token_bytes(16)
  for line in lines:
   try:r=parse(line)
   except (TypeError,KeyError,ValueError,OverflowError,AttributeError):continue
   if not r:continue
-  d,ip,path,status,n,ref,ua,utm,span=r
+  d,ip,path,status,n,ref,ua,utm,span,at=r
   if ua and observe(seo,d,path,status,ua):continue
   if not ua or agent.search(ua) or status not in (200,206,304):continue
   m=archive.fullmatch(path)
@@ -99,6 +142,7 @@ def aggregate(lines,sizes,groups=None,seo=None):
   who=token(ip+'|'+ua)
   row=data[d]
   if not m:
+   events[d,who].append((at,entry_name(ref,utm),False))
    row['pv']+=1
    channel=source(ref,utm)
    path=path.removesuffix('index.html')
@@ -127,8 +171,11 @@ def aggregate(lines,sizes,groups=None,seo=None):
    if merged!=[[0,total-1]]:continue
   elif n!=total:continue
   chunks.pop(key,None)
+  events[d,who].append((at,entry_name(ref,utm),True))
   row['downloads']+=1;row['platform'][m[1]]+=1
+ attribution=conversion_report(events)
  for day,row in data.items():
+  row['acquisition']=attribution.get(day,{})
   row.update(window_summary([day],groups))
   row['sources']=dict(row['sources'].most_common(100));row['pages']=dict(row['pages'].most_common(200))
  return data

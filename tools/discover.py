@@ -2,13 +2,13 @@
 from html import escape as e
 from recipes import recipes
 import desktop_agents as agents
-import search_pages, handbook, voice_guide, case_notes
+import search_pages, handbook, voice_guide, case_notes, github_guide
 from guides import guides
 from pathlib import Path
 import json, subprocess
 ROOT=Path(__file__).resolve().parents[1]
 categories=[
- ('start','下载与上手','Getting started','install hive-account mac-permissions windows-desktop workbench voice-control voice-commands screen-ocr'),
+ ('start','下载与上手','Getting started','install hive-account mac-permissions windows-desktop workbench voice-control voice-commands screen-ocr github'),
  ('choose','选择电脑助手','Choosing a desktop agent','desktop-agents skydive chatgpt-desktop computer-use codex rpa miniskydive opensky'),
  ('agents','个人智能体与实时交互','Personal agents and live interaction','muse personal-agent antigravity gemini deepseek-flash realtime'),
  ('office','办公自动化','Office workflows','wps meeting-notes wechat-tasks compare-quotes folder-organizer web-summary'),
@@ -109,6 +109,7 @@ def library(en,link,icon,page,heading,description,samples,asset):
   if isinstance(prompt,int):prompt=samples[prompt]
   data[slug]=(title,intro,rest,prompt,mode)
  data[voice_guide.SLUG]=(*voice_guide.summary(t),[],'','ask')
+ data['github']=(*github_guide.summary(t),[],'','ask')
  data[agents.COMPARE]=agents.comparison(t)
  refs={**external,**agents.sources(en)}
  data['architecture']=(heading,description,[],'','')
@@ -135,6 +136,10 @@ def library(en,link,icon,page,heading,description,samples,asset):
    actions=''
    if slug in ('voice-control','computer-use','skydive','realtime','screen-ocr','chatgpt-desktop'):
     actions+=f'<a href="{link(voice_guide.PATH)}">{t("12 句电脑语音口令","12 Mandarin commands")} →</a>'
+   if slug=='github':
+    actions+=f'<a href="{handbook.GH}">wubin1836/Qing ↗</a><a href="{link("/help/tests/")}">{t("看原速实测","Watch tests")} →</a>'
+   if slug in ('install','miniskydive','mcp-cli','desktop-agents','codex','skydive'):
+    actions+=f'<a href="{link("/guides/github/")}">{t("GitHub 源码导览","GitHub source tour")} →</a>'
    if slug in search_pages.GUIDES:
     actions+=f'<a href="{link(search_pages.DOWNLOAD)}">{t("Mac 与 Windows 下载","Mac and Windows builds")} ↓</a>'
    if slug in cases:
@@ -152,6 +157,7 @@ def library(en,link,icon,page,heading,description,samples,asset):
    more=[slugs[(i+n)%len(slugs)] for n in (1,2)]
    more+=['architecture' if 'architecture' not in more else 'install']
    more=agents.RELATED.get(slug,more)
+   if slug=='github':more=['computer-use','mcp-cli','architecture']
    if slug=='delta-force':more=['windows-desktop','screen-ocr','computer-use']
    if slug=='bilibili-digest':more=['video-analysis','personal-agent','voice-commands']
    if slug=='qianchuan-wps':more=['wps','live-break-even','compare-quotes']
@@ -164,6 +170,7 @@ def library(en,link,icon,page,heading,description,samples,asset):
    evidence=handbook.showcase(en,link,asset) if slug=='computer-use' else search_pages.proof(slug,t,link)
    if slug in cases:evidence+=case_notes.render(slug,en,link)
    instructions=f'<h2>{step_title}</h2>\n<ol>'+''.join('<li>'+e(s)+'</li>' for s in steps)+'</ol>'
+   if slug=='github':instructions=github_guide.render(t,link,handbook.GH)
    if slug==voice_guide.SLUG:instructions=voice_guide.render(t,link)
    body=f"""<article class="lesson">{crumb}<h1>{e(title)}</h1><p class="lead">{e(intro)}</p>
 <div class="extras">{actions}</div>{tool}

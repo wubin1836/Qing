@@ -1,0 +1,38 @@
+name: 复现问题 / Bug report
+description: 告诉我们哪一步和预期不同。Describe a reproducible issue.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里是公开页面。请先用[示例表](https://dive.infimind.com/help/lab/)复现，勿提交密钥、账号、原始日志或私人窗口截图。
+        This report is public. Use sample data and remove credentials, account details and private content.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 系统 / Platform
+      options: ["macOS Apple silicon", "macOS Intel", "Windows x64", "Website or docs", "Other"]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 轻点、系统和目标软件版本 / Qing, OS and target app versions
+      placeholder: Qing 1.2.0 / macOS 15 / Chrome
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 最短复现步骤和口令 / Steps and sample command
+      description: 请注明模式、权限状态与窗口变化。Include the mode, permissions and window changes.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: 期望结果和实际结果 / Expected and actual behavior
+      description: 如能复现，请注明发生次数。Include frequency if known.
+    validations:
+      required: true

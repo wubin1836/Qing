@@ -27,3 +27,6 @@
 .hiveLinks{display:flex;flex-wrap:wrap;gap:12px 26px;color:#2151ce;font-size:15px;font-weight:600}
 .hiveLinks a:hover{text-decoration:underline}
 @media(max-width:760px){.account101{margin:44px auto 65px;border-radius:24px}.hiveModes{grid-template-columns:1fr;gap:18px;margin:22px 0}.hiveModes article{padding-top:14px}.hiveModes b{float:right}.hiveModes h3{margin-top:0}.account101>p,.hiveModes span{font-size:15px}}
+
+/* Keep the download, checksum and source links readable at narrow widths. */
+.get .more{flex-wrap:wrap;gap:12px 18px}.get .more a{white-space:nowrap}

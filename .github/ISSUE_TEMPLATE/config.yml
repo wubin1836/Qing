@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安装和权限排查 / Setup and troubleshooting
+    url: https://dive.infimind.com/help/troubleshooting/?utm_source=github-issues
+    about: 先检查实时连接、目标窗口与操作权限。Check voice, screen access and control permissions.
+  - name: 复现实测 / Reproduce the demo
+    url: https://dive.infimind.com/help/tests/?utm_source=github-issues
+    about: 查看原速录屏、示例表和已知限制。Review recordings, sample data and test limits.

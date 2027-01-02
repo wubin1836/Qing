@@ -1,0 +1,5 @@
+.source-tour p{font-size:16px;line-height:1.9;color:#344862}
+.source-tour li a{color:#1c51d2;font:550 .9em/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.source-tour li a:hover{text-decoration:underline}
+.source-tour pre{margin:20px 0;padding:22px 24px;line-height:1.9;color:#f2f6ff;background:#172844;border-radius:16px;overflow:auto;font-size:15px;tab-size:2}
+@media(max-width:600px){.source-tour pre{font-size:13px;padding:18px 15px}.source-tour li a{display:block}}

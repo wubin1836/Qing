@@ -1,0 +1,27 @@
+name: 想让轻点做什么 / Workflow request
+description: 从真实任务出发，提出软件接入或操作需求。Suggest a workflow or adapter.
+title: "[Workflow] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: 请用虚构或脱敏的例子，内容将公开。Use fictional data for this public issue.
+  - type: input
+    id: task
+    attributes:
+      label: 你想对轻点说的一句话 / What would you say to Qing?
+      placeholder: 把昨天两份广告报表合并，标出投产比下降的项目，留在 WPS 里。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 使用的系统、软件和手动步骤 / OS, apps and manual steps
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 如何判断完成，哪些步骤必须由你确认？ / What counts as done, and what needs approval?
+    validations:
+      required: true

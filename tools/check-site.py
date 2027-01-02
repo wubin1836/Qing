@@ -160,3 +160,19 @@ for n,prefix in enumerate(['','en']):
     report=(root/prefix/'guides/qianchuan-wps/index.html').read_text()
     headers=json.loads((root.parent/'tools/store-example.json').read_text())['headers'][n][1:5]
     assert all(f'<th scope="col">{label}</th>' in report for label in headers)
+
+for prefix in ('/', '/en/'):
+    home=base+prefix
+    src=home+'guides/github/'
+    assert src in graph[home] and src in graph[home+'guides/']
+    assert pages[src].json[0]['about']['codeRepository']=='https://github.com/wubin1836/Qing'
+    assert home+'help/chrome-voice-control/' in graph[src]
+    assert 'https://github.com/wubin1836/Qing/issues/new/choose' in pages[src].links
+    for dest in (home,src,home+'download/'):
+        content=(root/dest[len(base)+1:]/'index.html').read_text()
+        image='qing-share-'+('zh' if prefix=='/' else 'en')+'.png'
+        assert f'property="og:image" content="{base}/assets/{image}' in content
+        preview=(root/'assets'/image).read_bytes()
+        assert int.from_bytes(preview[16:20],'big')==1280 and int.from_bytes(preview[20:24],'big')==640
+        assert len(preview)<1000000
+print('Bilingual GitHub source routes, previews, help and contribution links OK')

@@ -1,8 +1,11 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>轻点 Qing · 运营看板</title><link rel="icon" href="/assets/brand.webp"><link rel="stylesheet" href="admin.css?v=4"><script src="admin.js?v=4" defer></script></head>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>轻点 Qing · 运营看板</title><link rel="icon" href="/assets/brand.webp"><link rel="stylesheet" href="admin.css?v=5"><script src="admin.js?v=5" defer></script></head>
 <body><header><div><img alt="" width="30" height="30" src="/assets/brand.webp">轻点 Qing　<span>运营看板</span><a href="/">查看官网 ↗</a></div></header>
 <main><div class="title"><h1>访问与下载</h1><select id="span" aria-label="时间范围"><option value="1">今天</option><option value="yesterday">昨天</option><option selected value="7">近 7 天</option><option value="30">近 30 天</option><option value="90">近 90 天</option></select><button id="export">导出明细</button></div>
 <p id="time" role="status">正在读取统计…</p>
 <div id="cards"></div><p id="scope"></p><section><h2>每日趋势 <small><span>PV 浏览量</span>　<span>UV 访客</span>　<span>独立 IP</span>　<span>完整下载</span></small></h2><div id="chart"></div><div id="dates"></div></section>
+<section id="channels"><h2>搜索和推广带来的下载 <small id="channelDays"></small></h2>
+<div id="channelConversions" class="table"></div>
+<p>同一日内，按 IP 与浏览器标识估算。访问官网后 30 分钟内完整下载至少一个安装包，算一次转化。以最近一次可识别的外部来源为准，同一来源的重复访问不重计。直链下载单列，不计入下载率。GitHub Releases 站内下载无法关联官网访问。</p></section>
 <section id="search"><h2>搜索发现 <small id="searchDates"></small></h2>
 <div class="seoMetrics"></div>
 <div class="twocol"><div><h3>搜索与 AI 引荐 <small>来源与着陆页</small></h3><div id="searchIn"></div></div>
@@ -18,6 +21,6 @@
 </div>
 <p>按请求来源域名统计，可包含付费流量。来源缺失时不推测。抓取页数按各爬虫返回 200 或 304 的网页路径去重，不含资源和下载。爬虫标识可能被冒用，抓取不等于收录。</p></section>
 <div class="twocol"><section><h2>访问来源 <small>按 PV 排序</small></h2><div id="refs"></div></section><section><h2>访问页面 <small>按 PV 排序</small></h2><div id="pages"></div></section></div>
-<section><h2>每日明细 <small>点选日期，查看当天的来源和页面</small></h2><div class="table"><table><thead><tr><th>日期</th><th>PV 浏览量</th><th>UV 访客</th><th>独立 IP</th><th>下载请求</th><th>完整下载</th><th>Mac M 系列</th><th>Mac Intel</th><th>Windows</th><th>GitHub 增量</th></tr></thead><tbody id="days"></tbody></table></div></section>
+<section><h2>每日明细 <small>点选日期，查看当天的来源和页面</small></h2><div class="table"><table id="daysTable"><thead><tr><th>日期</th><th>PV 浏览量</th><th>UV 访客</th><th>独立 IP</th><th>下载请求</th><th>完整下载</th><th>Mac M 系列</th><th>Mac Intel</th><th>Windows</th><th>GitHub 增量</th></tr></thead><tbody id="days"></tbody></table></div></section>
 <section><h2>统计口径</h2><p id="github"></p><p>北京时间。优先使用 utm_source，否则按来源域名、站内跳转或未知来源归类。已过滤常见爬虫、管理后台和静态资源。无访问记录的日期按零展示。</p><p>PV 为网页浏览次数，刷新会重复计数。UV 按 IP 与浏览器标识的组合估算。独立 IP 统计浏览网页的不同网络地址。多人共用一个出口或同一人切换网络都会影响估算。下载请求不单独计入访客。</p><p>各时间范围内单独去重，同一访客可能出现在多个页面和来源中。原始日志不完整时，无法跨天核对的数值用「—」表示。</p><p>官网完整下载只计服务器完整传输的 ZIP。同日、同一客户端的分段请求覆盖整包时合并，旧版日志无法恢复分段。下载量无法说明安装或活跃情况。GitHub 数据独立计算，首次同步仅建立基线，后续增量归到采集日，短横线表示没有同步数据。</p></section>
 </main></body></html>
