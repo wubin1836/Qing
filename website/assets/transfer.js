@@ -43,10 +43,14 @@
   save.hidden=true
  }
  function describe(job){
+  if(active!==job||!job.busy||job.ctl.signal.aborted)return
+  job.rendered=performance.now()
   const a=job.item
   const percent=Math.floor(job.done/a.bytes*100)
   progress.value=percent
-  message.textContent=t('已校验 ','Verified ')+percent+'% · '+size(job.done)+' / '+size(a.bytes)
+  const receiving=Array.from(job.receiving.values()).reduce((n,v)=>n+v,0)
+  message.textContent=t('已校验 ','Verified ')+percent+'% · '+size(job.done)+' / '+size(a.bytes)+
+   (receiving?t(' · 正在接收 ',' · Receiving ')+size(receiving):'')
  }
  function status(item,text){
   label.textContent=item.name
@@ -60,28 +64,52 @@
    const local=new AbortController()
    const cancel=()=>local.abort()
    ctl.signal.addEventListener('abort',cancel,{once:true})
-   const timer=setTimeout(cancel,45000)
+   // Only a stalled read should trigger a retry. 4 MiB can take minutes
+   // on slow links, even when the server is delivering data continuously.
+   let timer
+   const arm=()=>{clearTimeout(timer);timer=setTimeout(cancel,45000)}
+   arm()
    try{
     const res=await fetch(item.url,{headers:{Range:'bytes='+start+'-'+end},signal:local.signal,
      credentials:'omit',redirect:'error',cache:'no-store',mode:'same-origin'})
     if(res.status===206&&res.headers.get('Content-Range')==='bytes '+start+'-'+end+'/'+item.bytes){
-     const blob=await res.blob()
+     if(!res.body)throw Error('unavailable')
+     const reader=res.body.getReader()
+     const data=new Uint8Array(expected)
+     let received=0
+     try{
+      while(true){
+       const {done,value}=await reader.read()
+       if(done)break
+       if(!value.byteLength)continue
+       if(received+value.byteLength>expected){cancel();throw Error('integrity')}
+       data.set(value,received)
+       received+=value.byteLength
+       arm()
+       job.receiving.set(index,received)
+       if(performance.now()-job.rendered>400)describe(job)
+      }
+     }finally{reader.releaseLock()}
+     clearTimeout(timer)
+     if(received!==expected)throw Error('unavailable')
+     const blob=new Blob([data])
      if(!await valid(blob,expected,item.blocks[index]))throw Error('integrity')
      return blob
     }
     local.abort()
     throw Error(res.status>=500?'unavailable':'range')
    }catch(e){
+    job.receiving.delete(index)
     ctl.signal.throwIfAborted()
     if(['integrity','range'].includes(e.message)||retry===2||!navigator.onLine)throw e
     await new Promise(r=>setTimeout(r,(retry+1)*750))
-   }finally{clearTimeout(timer);ctl.signal.removeEventListener('abort',cancel)}
+   }finally{job.receiving.delete(index);clearTimeout(timer);ctl.signal.removeEventListener('abort',cancel)}
   }
  }
  async function run(item){
   if(active?.busy)return
   stop()
-  const job=active={item,ctl:new AbortController(),busy:true,done:0}
+  const job=active={item,ctl:new AbortController(),busy:true,done:0,receiving:new Map(),rendered:0}
   const signal=job.ctl.signal,parts=[]
   let next=0
   function paused(){

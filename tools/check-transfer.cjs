@@ -27,6 +27,19 @@ const server=http.createServer(async(req,res)=>{
   if(mode==='range'){res.writeHead(200);return res.end('incorrect')}
   res.writeHead(206,{'Content-Range':'bytes '+start+'-'+end+'/'+total,'Content-Type':'application/zip'})
   if(mode==='bytes')return res.end(Buffer.alloc(end-start+1))
+  if(mode==='oversize')return res.end(Buffer.alloc(end-start+2))
+  if(start===0&&mode==='stall'&&requests.filter(x=>x===0).length===1){
+   res.write(sample.subarray(0,1024))
+   return // The idle deadline must abort this read and retry it once.
+  }
+  if(start===0&&mode==='slow'){
+   for(let i=0;i<chunk;i+=chunk/8){
+    if(res.destroyed)return
+    res.write(sample.subarray(i,i+chunk/8))
+    await new Promise(r=>setTimeout(r,280))
+   }
+   return res.end()
+  }
   if(file)return fs.createReadStream(file,{start,end}).pipe(res)
   return res.end(sample.subarray(start,end+1))
  }
@@ -92,13 +105,28 @@ async function check(){
   assert.equal(await savedHash(),sha(sample))
   await page.locator('[data-clear]').click()
   await page.waitForFunction(()=>document.querySelector('.segmented').textContent.includes('断点续传'))
-  for(bad of ['bytes','range']){
+  for(bad of ['bytes','range','oversize']){
    await first.click()
    await page.waitForFunction(()=>document.querySelector('#transfer button').textContent.includes('继续'))
    assert(await save.isHidden())
    assert.match(await page.locator('#transfer output').innerText(),bad==='range'?/不支持/:/校验失败/)
   }
+  // Shorten only the idle timeout. The slow transfer outlasts it twice.
+  await page.evaluate(()=>{
+   const start=window.setTimeout
+   window.setTimeout=(cb,ms,...args)=>start(cb,ms===45000?1000:ms,...args)
+  })
+  for(bad of ['slow','stall']){
+   requests=[]
+   await first.click()
+   await save.waitFor()
+   assert.equal(requests.filter(x=>x===0).length,bad==='slow'?1:2)
+   assert.equal(await savedHash(),sha(sample))
+   await page.locator('[data-clear]').click()
+   await page.waitForFunction(()=>document.querySelector('.segmented').textContent.includes('断点续传'))
+  }
   bad=''
+  console.log('Slow progress preserved, stalled stream retried once, oversized block rejected')
   console.log('Pause, refresh, resume, block repair, byte and range rejection OK')
   if(process.argv[2]){
    fixture=false
