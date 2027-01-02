@@ -9,7 +9,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: check-${{ github.ref }}
+  # Do not cancel checks on a tagged release when the next patch lands.
+  group: check-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -18,7 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-latest, windows-latest]
+        # Use the same macOS runner image as package verification.
+        os: [ubuntu-24.04, macos-15, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
     defaults:

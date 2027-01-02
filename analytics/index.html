@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>轻点 Qing · 运营看板</title><link rel="icon" href="/assets/brand.webp"><link rel="stylesheet" href="admin.css?v=6"><script src="admin.js?v=6" defer></script></head>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>轻点 Qing · 运营看板</title><link rel="icon" href="/assets/brand.webp"><link rel="stylesheet" href="admin.css?v=7"><script src="admin.js?v=7" defer></script></head>
 <body><header><div><img alt="" width="30" height="30" src="/assets/brand.webp">轻点 Qing　<span>运营看板</span><a href="/">查看官网 ↗</a></div></header>
 <main><div class="title"><h1>访问与下载</h1><select id="span" aria-label="时间范围"><option value="1">今天</option><option value="yesterday">昨天</option><option selected value="7">近 7 天</option><option value="30">近 30 天</option><option value="90">近 90 天</option></select><button id="export">导出明细</button></div>
 <p id="time" role="status">正在读取统计…</p>
@@ -11,6 +11,10 @@
 <section id="transfer"><h2>官网安装包传输 <small id="transferDays"></small></h2>
 <div id="transferHealth" class="table"></div>
 <p>含直接下载与站内下载。已结束的响应对应上方下载请求，一个 ZIP 可能分段请求多次。中断包含客户端断开或整包字节不足，HTTP 错误不含客户端断开。重试后仍可能成功，数字不能相加推算丢失的用户。只在日志写入后显示。</p></section>
+<section id="builds"><h2>官网版本分布 <small id="buildDates"></small></h2>
+<button id="exportBuilds" disabled>按日导出版本数据</button>
+<div id="buildTable" class="table"></div>
+<p>完整下载按版本和系统统计。分段拼齐已计入完整下载，包含浏览器主动分段，无法单独证明有人用过续传。未拼齐按同一天、同一 IP、浏览器标识和文件分组，可能还在下载，跨天或换网络会拆开计算。占比只比较有版本明细的完整下载，不含 GitHub。</p></section>
 <section id="search"><h2>搜索发现 <small id="searchDates"></small></h2>
 <div class="seoMetrics"></div>
 <div class="twocol"><div><h3>搜索与 AI 引荐 <small>来源与着陆页</small></h3><div id="searchIn"></div></div>

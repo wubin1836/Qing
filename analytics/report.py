@@ -138,6 +138,14 @@ def periods(rollups, groups, now):
    result[key]=window_summary(dates,groups)
  return result
 
+def release_counts(row,path):
+ # Only known files with a verified length reach this point. Keep build
+ # variants separate, without storing visitor tokens or untrusted paths.
+ name=path.rsplit('/',1)[1]
+ product,version,_=name.split('-',2)
+ key=('' if product=='Qing' else product+' ')+version+('-r2' if name.endswith('-r2.zip') else '')
+ return row.setdefault('releases',{}).setdefault(key,Counter())
+
 def aggregate(lines,sizes,groups=None,seo=None):
  if groups is None:groups=defaultdict(list)
  events=defaultdict(list)
@@ -202,13 +210,21 @@ def aggregate(lines,sizes,groups=None,seo=None):
   elif n!=total:
    record('interrupted');continue
   chunks.pop(key,None)
+  release=release_counts(row,path)
+  release[m[1]]+=1
+  # HTTP 206 covering an entire ZIP can be a single response.
+  if status==206 and n<total:release['assembled']+=1
   record('complete')
   row['downloads']+=1;row['platform'][m[1]]+=1
+ # Remaining groups can still be in progress. Do not classify them as lost users.
+ for day,who,path in chunks:
+  release_counts(data[day],path)['partial']+=1
  attribution,journeys=conversion_report(events)
  for day,row in data.items():
   row['acquisition']=attribution.get(day,{})
   row['journey']=journeys.get(day,{})
   row.setdefault('delivery',{})
+  row.setdefault('releases',{})
   row.update(window_summary([day],groups))
   row['sources']=dict(row['sources'].most_common(100));row['pages']=dict(row['pages'].most_common(200))
  return data

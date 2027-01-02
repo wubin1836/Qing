@@ -84,6 +84,34 @@ function metricsTable(id,columns,lines,empty){
  }
  box.replaceChildren(table)
 }
+function buildsView(){
+ const slice=selected?rows.filter(([d])=>d===selected):rows
+ const got=slice.filter(([,r])=>r.releases)
+ const versions=new Map(),daily=[]
+ const platforms=['darwin-arm64','darwin-x64','win32-x64']
+ const keys=[...platforms,'assembled','partial']
+ const count=s=>platforms.reduce((n,k)=>n+(s[k]||0),0)
+ const columns=['版本','完整下载','占比','Mac · Apple','Mac · Intel','Windows','其中分段拼齐','未拼齐组数']
+ const format=(name,s,total)=>[name,count(s),total?(100*count(s)/total).toFixed(1)+'%':'—',...keys.map(k=>s[k]||0)]
+ let complete=0
+ for(const [day,r] of got){
+  const n=Object.values(r.releases).reduce((total,s)=>total+count(s),0)
+  complete+=n
+  for(const [name,s] of Object.entries(r.releases)){
+   const v=versions.get(name)||{}
+   for(const k of keys)v[k]=(v[k]||0)+(s[k]||0)
+   versions.set(name,v)
+   daily.push([day,...format(name,s,n)])
+  }
+ }
+ const sorted=[...versions].sort(([a],[b])=>b.localeCompare(a,'en',{numeric:true}))
+ const missing=sum(slice,'downloads')-complete
+ by('buildDates').textContent=(selected||'所选时段')+' · '+complete+' 次完整下载'+(missing>0?' · 另有 '+missing+' 次缺少版本明细':'')
+ metricsTable('buildTable',columns,sorted.map(([k,s])=>format(k,s,complete)),'暂无可核对的版本记录。')
+ const save=by('exportBuilds')
+ save.disabled=!daily.length
+ save.onclick=daily.length?()=>saveCSV([['日期',...columns],...daily],'Qing-versions-'+got[0][0]):null
+}
 function conversionView(){
  const covered=rows.filter(([day,row])=>(!selected||selected===day)&&row.acquisition)
  const totals=new Map(), transfers=new Map(),csv=[]
@@ -197,7 +225,7 @@ function render(){
   by('chart').prepend(pair)
  }
  by('dates').replaceChildren(node('span',rows.at(-1)[0]),node('span',rows[0][0]))
- searchView();conversionView();rank('refs','sources');rank('pages','pages')
+ searchView();conversionView();buildsView();rank('refs','sources');rank('pages','pages')
 }
 by('span').onchange=()=>{selected='';render()}
 by('export').onclick=()=>{
