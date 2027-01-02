@@ -1,11 +1,11 @@
 """Single-video pages and the versioned, bilingual download page."""
 from html import escape
 from pathlib import Path
-import json,re
+import json,re,hashlib
 import handbook
 
 ROOT=Path(__file__).resolve().parents[1]
-DATE='2027-01-02'
+DATE='2027-01-03'
 DOWNLOAD='/download/'
 WATCH=('/help/chrome-voice-control/','/help/qwen-screen-input/')
 PLATFORMS=('darwin-arm64','darwin-x64','win32-x64')
@@ -131,12 +131,16 @@ def downloads(version,en,link,page,icon):
                 assert info['name']==f'Qing-{prev}-to-{version}-{arch}.qpatch'
                 assert re.fullmatch('[a-f0-9]{64}',info['sha256']) and 0<info['bytes']<info['expanded']<=33554432
                 info['baseBytes']=prior[arch]['bytes']
-                info['baseBlocks']=prior[arch]['blocks']
+                # One SHA-256 over the ordered fixed-width block digests. Readers
+                # check every byte of the old ZIP locally before any patch fetch.
+                assert prior[arch]['blockSize']==4194304
+                info['baseRoot']=hashlib.sha256(bytes.fromhex(''.join(prior[arch]['blocks']))).hexdigest()
                 info['arch']=arch
                 delta['updates'][prev+'-'+arch]=info
         ordered=sorted(versions,key=lambda v:tuple(map(int,v.split('.'))))
         contiguous=all(v.rsplit('.',1)[0]==ordered[0].rsplit('.',1)[0] and int(v.rsplit('.',1)[1])==i+int(ordered[0].rsplit('.',1)[1]) for i,v in enumerate(ordered))
         prev=(ordered[0]+t(' 至 ',' through ')+ordered[-1]) if contiguous and len(versions)>2 else t(' 或 ',' or ').join(versions)
+        delta['previous']=prev
         k=max((v['bytes']+1023)//1024 for v in delta['updates'].values())
         update=f'''<section id="quickUpdate" hidden data-config="{escape(json.dumps(delta,separators=(',',':')))}" aria-labelledby="upgrade-title">
         <div class="upHead"><div><h2 id="upgrade-title">{t('还留着 '+prev+' 的安装包？','Still have the '+prev+' ZIP?')}</h2>

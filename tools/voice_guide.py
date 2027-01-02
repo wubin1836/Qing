@@ -47,6 +47,8 @@ def render(t,link):
     <p>{t('下面是说给轻点听的中文口令。复制只会保存文字，网页不会调用麦克风或控制电脑。带时间的口令附有原速录像，其他示例需要你在对应页面试用。','Say these phrases in Mandarin. Copying only copies text. This page never accesses your microphone or desktop. Timed links point to recordings. Other phrases are examples to try on matching pages.')}</p>
     <div class="voice-filter" hidden><input type="search" aria-label="{t('搜索口令','Find a phrase')}" placeholder="{t('搜索口令或结果，例如 输入、翻页、确认','Search by phrase or action')}"><div>{tabs}</div><output aria-live="polite"></output></div>
     <div class="voice-list">{''.join(card(i,row) for i,row in enumerate(items,1))}</div>
+    <h2>{t('只想让轻点安静，还是想停下操作？','Silence the reply or stop the task?')}</h2>
+    <p>{t('点「打断」可以忽略正在等待或播放的回复，当前操作仍会继续。想取消后续步骤和当前回复，点「停止操作」。这两种方式都保留通话。按 Esc 则结束通话和共享。已经点过的按钮、输入的内容不会自动撤销。','打断 dismisses a pending or spoken reply while actions continue. 停止操作 cancels the reply and pending steps together. Both keep the call open. Esc ends the call and sharing. Completed clicks and typing remain in place.')}</p>
     <h2>{t('为什么有时会停下来等我确认？','When will Qing stop for approval?')}</h2>
     <p>{t('在已授权的窗口中，滚动和本机唯一匹配的部分导航按钮可以直接执行。输入文字、模型建议和其他点击需要逐次确认。等待超过 15 秒或中途改口后，旧确认会失效。','In an authorized window, scrolling and some uniquely matched local navigation clicks can proceed directly. Text entry, model suggestions and other clicks require review. Approvals expire after 15 seconds or a change of instruction.')}</p>
     <p>{t('如果轻点只回答却没有动作，先问「这是什么页面？」验证窗口，再试一次滚动。滚动有效但点击失败时，查看按钮是否同名、被遮挡，或已换到另一个窗口。','If Qing only answers, ask what page it sees and try scrolling. If scrolling works but clicks fail, look for duplicate labels, covered buttons or a different window.')}</p>

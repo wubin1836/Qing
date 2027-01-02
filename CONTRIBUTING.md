@@ -40,6 +40,7 @@ With Playwright and Chrome available, serve the static build from the repository
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory website
+node tools/check-permission-guide.cjs
 node tools/check-browser.cjs
 ```
 
@@ -50,19 +51,21 @@ node tools/check-browser.cjs
 Generate block digests from verified archives, rebuild the website and test the saved files. Only the download page needs access to same-origin `/downloads/` through its connection policy.
 
 ```sh
-python3 tools/release-manifest.py dist-124
-python3 tools/build-upgrade.py 1.2.3 dist-123 dist-124
-python3 tools/build-upgrade.py 1.2.2 dist-122 dist-124 --extra
-python3 tools/build-upgrade.py 1.2.1 dist-121 dist-124 --extra
-python3 tools/build-upgrade.py 1.2.0 dist-120 dist-124 --extra
+python3 tools/release-manifest.py dist-125
+python3 tools/build-upgrade.py 1.2.4 dist-124 dist-125
+python3 tools/build-upgrade.py 1.2.3 dist-123 dist-125 --extra
+python3 tools/build-upgrade.py 1.2.2 dist-122 dist-125 --extra
+python3 tools/build-upgrade.py 1.2.1 dist-121 dist-125 --extra
+python3 tools/build-upgrade.py 1.2.0 dist-120 dist-125 --extra
 python3 tools/site.py
-node tools/check-transfer.cjs dist-124
-node tools/check-upgrade.cjs dist-123 dist-124
-node tools/check-upgrade.cjs dist-122 dist-124 --from=1.2.2
-node tools/check-upgrade.cjs dist-121 dist-124 --from=1.2.1
-node tools/check-upgrade.cjs dist-120 dist-124 --from=1.2.0
+node tools/check-transfer.cjs dist-125
+node tools/check-upgrade.cjs dist-124 dist-125
+node tools/check-upgrade.cjs dist-123 dist-125 --from=1.2.3
+node tools/check-upgrade.cjs dist-122 dist-125 --from=1.2.2
+node tools/check-upgrade.cjs dist-121 dist-125 --from=1.2.1
+node tools/check-upgrade.cjs dist-120 dist-125 --from=1.2.0
 ```
 
-本次差分测试依赖五版未经修改的正式 ZIP，旧版放入 dist-120 至 dist-123。详见[验收方法](docs/validation-124.md)。
+本次差分测试依赖六版未经修改的正式 ZIP，旧版放入 dist-120 至 dist-124。详见[验收方法](docs/validation-125.md)。
 
-Delta tests require unmodified official ZIPs from all five versions. Place the older files in dist-120 through dist-123. See [verification notes](docs/validation-124.md#english).
+Delta tests require unmodified official ZIPs from all six versions. Place the older files in dist-120 through dist-124. See [verification notes](docs/validation-125.md#english).

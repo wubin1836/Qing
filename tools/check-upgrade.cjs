@@ -55,8 +55,14 @@ async function run(){
    await page.waitForFunction(()=>!document.querySelector('#quickUpdate [data-pick]').disabled)
    assert(await save.isHidden())
    assert((await status.innerText()).length>5)
+   assert.doesNotMatch(await status.innerText(),/undefined|null/)
   }
   await ready('')
+  const config=JSON.parse(await page.locator('#quickUpdate').getAttribute('data-config'))
+  for(const base of Object.values(config.updates)){
+   assert(!base.baseBlocks)
+   assert.match(base.baseRoot,/^[a-f0-9]{64}$/)
+  }
   if(process.env.QING_SHOTS)await page.screenshot({path:process.env.QING_SHOTS+'/upgrade.png'})
   const old=arch=>path.resolve(older,'Qing-'+previous+'-'+arch+'.zip')
   const first=Object.keys(updates)[0]

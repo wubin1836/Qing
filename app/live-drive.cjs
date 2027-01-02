@@ -292,6 +292,8 @@ function createDrive({native,speech,plan,signal,target,watch,verify,emit,decode,
  const voice=segmenter(()=>{
   const interrupted=!!job
   const j=begin()
+  // Warm again at speech onset after idle expiry or a cancelled decoder.
+  speech.warm()
   j.voice=true
   j.result=new Promise(resolve=>{j.finish=resolve})
   j.suggestion=new Promise(resolve=>{j.resolveLabel=resolve})

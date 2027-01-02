@@ -153,7 +153,7 @@ def library(en,link,icon,page,heading,description,samples,asset):
     actions+=f'<a href="{link("/")}#download">{t("选择系统并下载","Choose a download")} ↓</a>'
    if slug in ('mac-permissions','windows-desktop','install','hive-account','realtime','privacy','skydive','computer-use','voice-control'):
     dest={'mac-permissions':'troubleshooting','windows-desktop':'troubleshooting','install':'setup','hive-account':'setup','privacy':'control'}.get(slug,'live-drive')
-    actions+=f'<a href="{link("/help/"+dest+"/")}">{t("查看 1.2.4 操作说明","Qing 1.2.4 walkthrough")} →</a>'
+    actions+=f'<a href="{link("/help/"+dest+"/")}">{t("查看 1.2.5 操作说明","Qing 1.2.5 walkthrough")} →</a>'
    more=[slugs[(i+n)%len(slugs)] for n in (1,2)]
    more+=['architecture' if 'architecture' not in more else 'install']
    more=agents.RELATED.get(slug,more)

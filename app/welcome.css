@@ -16,7 +16,7 @@
 .permitRow .permit:hover{background:#dfeaff}.permitRow .granted:disabled{opacity:1;background:#e6f6ee;color:#1d7856}.permitRow .permit svg{width:15px}
 .dragHint,.tryHint{margin:15px 0 6px;display:flex;align-items:center;gap:15px;background:#f4f7fc;border-radius:14px;padding:12px 14px}
 #appDrag{background:white;border:1px dashed #b5c9e6;font-weight:580;font-size:12px;gap:6px;cursor:grab;padding:6px 10px;border-radius:10px;-webkit-user-drag:element}#appDrag img{width:25px}
-.dragHint p,.tryHint p{margin:0}.tryHint>svg{width:23px;color:#2d56b7;flex-shrink:0}.setupFootnote{display:flex;align-items:center;gap:8px;color:#8190ab;padding-top:4px}
+.dragHint p,.tryHint p{margin:0}.tryHint>svg{width:23px;color:#2d56b7;flex-shrink:0}.setupFootnote{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#8190ab;padding-top:4px}
 .setupFootnote button,.setupStatus button{font-size:12px;color:#335dbc;padding:2px}.setupFootnote button:hover,.setupStatus button:hover{text-decoration:underline}
 .setupStatus{min-height:26px;color:#94501a;font-size:12px;line-height:1.5;padding-top:5px}.setupStatus button{display:inline-block}
 .setupActions{display:flex;align-items:center;justify-content:space-between;margin-top:8px}

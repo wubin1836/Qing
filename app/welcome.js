@@ -23,10 +23,10 @@ function paintSetup(){
   </div>
   <div class="dragHint" ${ready?'hidden':''}>
    <button draggable="true" title="拖动轻点到系统授权列表，也可以单击在访达中显示" id="appDrag" data-setup="showApp"><img draggable="false" src="logo.png" alt="">轻点</button>
-   <p>请为这份轻点开启权限。若旧版开关已开却仍失败，<br>移除旧条目后，把左侧图标拖入列表。</p>
+   <p>当前版本 ${H(profile.version||"")}。开关已开却仍失败？<br>移除旧的轻点，再把左侧图标拖入权限列表。</p>
   </div>
   <p class="windowsNote" ${ready?'':'hidden'}>授权不会启动共享。只有选定窗口、刷新或检查操作时才读取画面。分享前请核对窗口内容。</p>
-  <div class="setupFootnote"><button data-setup="refresh">重新检测</button><span>·</span><button data-setup="showApp">定位当前应用</button><span>·</span><button data-setup="reopen">重启轻点</button></div>
+  <div class="setupFootnote"><button data-setup="refresh">重新检测</button><span>·</span><button data-setup="showApp">定位当前应用</button>${profile.packaged?'<span>·</span><button data-setup="copyBundle">复制应用路径</button>':''}<span>·</span><button data-setup="reopen">重启轻点</button></div>
  `:`
   ${mac?'':'<p class="windowsNote">普通权限的应用可直接试用。Windows 没有单独的辅助功能开关。受保护或管理员窗口可能无法操作。</p>'}
   <div class="permitBox">
@@ -62,7 +62,7 @@ async function checkSetup(force=false){
   const changed=Object.keys(status).some(k=>setupState[k]!==status[k])
   setupState=status
   if(changed)paintSetup()
-  if(force||status.detail)setupStatus(status.detail||'已重新检测。权限开关由系统管理。')
+  if(force||(changed&&status.detail))setupStatus(status.detail||'已重新检测。权限开关由系统管理。')
  }catch{if(n===setupEpoch)setupStatus('暂时无法检查权限。可以稍后再试。')}
  finally{if(n===setupEpoch){
   setupRead=false
@@ -101,6 +101,11 @@ async function setupAction(k){
  if(k==='next'||k==='back'){setupPage=k==='next'?1:0;paintSetup();return checkSetup()}
  if(k==='refresh'||k==='screen'&&setupState.screen==='unknown'&&!screenRequested){screenRequested=true;return checkSetup(true)}
  if(k==='showApp')return call('showApp')
+ if(k==='copyBundle'){
+  const copied=await call('copyBundle')
+  setupStatus(copied?'已复制。在系统权限列表点「+」，按 ⇧⌘G 粘贴路径，选择当前轻点。':'请点「定位当前应用」查看安装位置。')
+  return
+ }
  if(k==='reopen'){setupStatus('重新打开会结束本次会话，未发送的草稿会丢失。');$('setupStatus').insertAdjacentHTML('beforeend',' <button data-setup="confirmRestart">确认重启</button>');return}
  if(k==='confirmRestart')return call('reopen')
  if(!['screen','access','mic'].includes(k)||allowed(k))return

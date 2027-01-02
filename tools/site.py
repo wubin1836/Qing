@@ -27,6 +27,7 @@ def revision(path):
  if path.startswith('/help/') or path in ('/','/guides/',paper.ROUTE) or path in {discover.route(k) for k in ('voice-control','privacy','realtime','skydive','cli-tools','mac-permissions','windows-desktop','install','hive-account','computer-use')}:revised=handbook.DATE
  if path in search.REVISED:revised=search.DATE
  if path in (voice_guide.PATH,'/guides/github/') or path in {discover.route(k) for k in discover.cases}:revised='2027-01-02'
+ if path==voice_guide.PATH:revised=handbook.DATE
  return revised
 def page(path,title,desc,content,home=False):
  lang=t('zh-CN','en')
@@ -242,7 +243,7 @@ def home(feature):
  <div class="dock-copy" id="live-drive">
  <div class="kicker">{t('悬浮对话　/　全双工语音','FLOATING VOICE　/　FULL DUPLEX')}</div>
  <h2>{t('窗口缩小，<br>对话继续。','Less window.<br>Same conversation.')}</h2>
- <p>{t('选中报表，直接问「哪天销量最高？」想换个问题就开口。轻点会先降低音量，听到持续说话时在本机停播。回到工作台，对话还在。','Ask which day had the most sales. Start talking to lower the volume. Sustained speech can stop playback on your device. Return to the workspace on the same call.')}</p>
+ <p>{t('问「哪天销量最高？」想改成看周五，直接开口。等回复时也能点「打断」。要连同后续步骤一起停下，点「停止操作」，通话还在。','Ask which day led sales, then switch to Friday. Tap 打断 to dismiss a reply before it starts. 停止操作 stops both the reply and pending steps, keeping the call open.')}</p>
  <a href="{link('/guides/realtime/')}">{t('如何启用悬浮通话','Set up floating voice')} {icon('next')}</a></div>
  <div class="dock-stage">
  <div class="dock-face" data-state="0">

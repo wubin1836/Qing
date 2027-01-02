@@ -68,3 +68,26 @@ test('fresh successful reads do not cause the workbench to redraw at every frame
  await r.p.native('list');await r.p.native('list')
  assert.equal(r.events.length,0)
 })
+test('verified source wins over unchanged stale host and helper for a bounded time',async()=>{
+ const r=rig();r.host='denied';r.screen=false
+ assert.equal((await r.p.refresh(true)).screen,'granted')
+ r.clock=20000
+ assert.equal((await r.p.refresh()).screen,'granted')
+ r.clock=30001
+ assert.equal((await r.p.refresh()).screen,'denied')
+ assert.equal(r.verify,1)
+})
+test('real refusal immediately invalidates verified access despite a stale preflight',async()=>{
+ const r=rig();r.host='denied';r.screen=false
+ await r.p.refresh(true)
+ r.clock=100
+ await assert.rejects(r.p.native('capture'))
+ assert.equal((await r.p.refresh()).screen,'denied')
+})
+test('focus cannot repeatedly enumerate sources during an active valid session',async()=>{
+ const r=rig();r.screen=false
+ for(r.clock=0;r.clock<30000;r.clock+=2750)assert.equal((await r.p.refresh()).screen,'granted')
+ assert.equal(r.verify,1)
+ r.host='restricted'
+ assert.equal((await r.p.refresh()).screen,'restricted')
+})

@@ -1,6 +1,9 @@
 'use strict'
 // Serialize forced and passive checks. A more recent real read wins over preflight.
 function permissionMonitor({mac,probe,system,now=Date.now,changed=()=>{}}){
+ // A successful source read can outlive a stale host preflight. Only affects
+ // the badge. A real refusal, revocation or a restriction wins immediately.
+ const evidenceTTL=30000
  let pending,verifiedAt=-Infinity,attemptAt=-Infinity,revision=0,denied=false,last,hostBefore
  function observed(cmd,ok){
   if(!mac||!['list','capture','verify-screen'].includes(cmd))return
@@ -27,14 +30,14 @@ function permissionMonitor({mac,probe,system,now=Date.now,changed=()=>{}}){
   let ax
   try{ax=system.isTrustedAccessibilityClient(false)}catch{}
   const access=raw.access==null?'unknown':raw.access?'granted':'denied'
-  if(transition&&host==='denied')verifiedAt=-Infinity
+  if(transition&&(host==='denied'||host==='not-determined'))verifiedAt=-Infinity
   hostBefore=host
   const conflict=host==='granted'&&(raw.screen!==true||denied)
   let screen='unknown',detail=''
   if(host==='restricted'){
    verifiedAt=-Infinity
    screen='restricted';detail='屏幕录制受到系统策略限制。'
-  }else if(start===revision&&(force||(conflict&&(transition||now()-attemptAt>=2500)&&now()-verifiedAt>2500))){
+  }else if(start===revision&&(force||(conflict&&(transition||now()-attemptAt>=2500)&&now()-verifiedAt>evidenceTTL))){
    attemptAt=now()
    try{
     const result=await probe('verify-screen')
@@ -51,11 +54,13 @@ function permissionMonitor({mac,probe,system,now=Date.now,changed=()=>{}}){
      else detail='系统暂未返回结果，请稍后重新检测。'
     }
    }
+  }else if(!denied&&now()-verifiedAt<=evidenceTTL){
+   screen='granted';detail='已验证窗口访问。'
   }else if(host==='denied'){
-   screen=raw.screen===true&&!denied?(now()-verifiedAt<=2500?'granted':'unknown'):'denied'
+   screen=raw.screen===true&&!denied?'unknown':'denied'
    if(screen==='unknown')detail='系统与组件状态不同，请点重新检测。'
   }else if(denied)screen='denied'
-  else if(raw.screen===true||now()-verifiedAt<=2500)screen='granted'
+  else if(raw.screen===true)screen='granted'
   else if(host==='not-determined'&&raw.screen===false)screen='not-determined'
   if(start!==revision&&host!=='restricted'){screen=denied?'denied':'granted';detail=''}
   if(access==='unknown')detail+=' 暂未读到辅助功能状态。'

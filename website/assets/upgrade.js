@@ -55,16 +55,21 @@
   requireOK(p===view.byteLength&&written===size)
   return new Blob(pieces,{type:'application/zip'})
  }
+ // A complete local scan. Store only 32 bytes per 4 MiB of the input.
  async function check(file,blocks,signal,what,from,to,reason){
-  requireOK(blocks.length===Math.ceil(file.size/block),reason)
-  for(let i=0;i<blocks.length;i++){
+  const count=Math.ceil(file.size/block)
+  const hashes=blocks?null:new Uint8Array(count*32)
+  if(blocks)requireOK(blocks.length===count,reason)
+  for(let i=0;i<count;i++){
    signal.throwIfAborted()
-   const digest=await hash(await file.slice(i*block,(i+1)*block).arrayBuffer())
+   const data=await file.slice(i*block,(i+1)*block).arrayBuffer()
+   if(blocks)requireOK(await hash(data)===blocks[i],reason)
+   else hashes.set(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),i*32)
    signal.throwIfAborted()
-   requireOK(digest===blocks[i],reason)
-   progress.value=from+(to-from)*(i+1)/blocks.length
-   if(i%5===0||i===blocks.length-1)status.textContent=what+' · '+(i+1)+' / '+blocks.length
+   progress.value=from+(to-from)*(i+1)/count
+   if(i%5===0||i===count-1)status.textContent=what+' · '+(i+1)+' / '+count
   }
+  if(hashes)return hash(hashes)
  }
  function reset(){
   active?.abort();active=null
@@ -81,23 +86,17 @@
   $('.upRun').hidden=stop.hidden=progress.hidden=false
   choose.disabled=true
   try{
-   let candidates=Object.values(cfg.updates).filter(u=>u.baseBytes===file.size)
-   // Archives from different builds can have identical lengths. Use block
-   // digests to disambiguate before fetching anything from the server.
-   for(let i=0;candidates.length>1&&i*block<file.size;i++){
-    signal.throwIfAborted()
-    const digest=await hash(await file.slice(i*block,(i+1)*block).arrayBuffer())
-    candidates=candidates.filter(u=>u.baseBlocks[i]===digest)
-   }
+   const candidates=Object.values(cfg.updates).filter(u=>u.baseBytes===file.size)
    requireOK(candidates.length>0,'old')
-   const update=candidates[0]
+   status.textContent=t('正在本机检查原始 ZIP…','Checking the original ZIP locally…')
+   const root=await check(file,null,signal,t('正在检查原始 ZIP','Checking original ZIP'),0,38,'old')
+   signal.throwIfAborted()
+   const update=candidates.find(u=>u.baseRoot===root)
+   requireOK(update,'old')
    const card=document.getElementById(update.arch)
    const zip=new URL(card.querySelector('a.package').href).pathname.split('/').pop()
    const patch=update.name
    requireOK(/^Qing-[\d.]+-to-[\d.]+-(?:darwin-arm64|darwin-x64|win32-x64)\.qpatch$/.test(patch))
-   status.textContent=t('正在本机检查原始 ZIP…','Checking the original ZIP locally…')
-   await check(file,update.baseBlocks,signal,t('正在检查原始 ZIP','Checking original ZIP'),0,38,'old')
-   signal.throwIfAborted()
    status.textContent=t('正在下载更新数据','Fetching update')+' · '+Math.ceil(update.bytes/1024)+' KiB'
    const timer=setTimeout(()=>ctl.abort('timeout'),60000)
    let data

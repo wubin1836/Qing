@@ -176,18 +176,35 @@ async function startDuplexVoice(r,current,update,fail){
  let localImageAt=-Infinity
  const cut=document.createElement('button')
  cut.type='button';cut.className='secondary';cut.id='liveCut'
- cut.textContent='打断';cut.title='立即停止这次播报，继续听你说话';cut.hidden=true
+ cut.textContent='打断';cut.title='停止等待或播报，继续听你说话';cut.hidden=true
  mute.before(cut)
+ // Measure until the first audible packet, including response.created
+ // and transcript-only events. Never poll the gateway or replay a turn.
+ let pendingAudio=false,waitTimers=[]
+ function stopWaiting(){
+  pendingAudio=false
+  for(const timer of waitTimers)clearTimeout(timer)
+  waitTimers=[]
+ }
+ function waiting(){
+  if(pendingAudio)return
+  pendingAudio=true
+  for(const [ms,text] of [[2500,'等待语音 · 可打断'],[8000,'回复较慢 · 可打断']]){
+   waitTimers.push(setTimeout(()=>{
+    if(pendingAudio&&current()&&!released&&answering&&!discard&&!player.playing)state(text)
+   },ms))
+  }
+ }
  function stopReply(message){
   if(!current()||!player||discard)return
-  discard=true;answering=false;player.flush();duck?.reset()
-  state('正在听');write(message,true)
+  stopWaiting();discard=true;answering=speaking=false;player.flush();duck?.reset()
+  state('正在听');if(message)write(message,true)
  }
- cut.onclick=()=>stopReply('已停止播报，可以继续说。')
+ cut.onclick=()=>stopReply(player?.playing?'已停止播报，可以继续说。':'已停止等待，可以继续说。')
  let released=false,duck
  const release=r.stopVoice=()=>{
   if(released)return
-  released=true;cancel();shot?.clear();outbox.stop()
+  released=true;stopWaiting();cancel();shot?.clear();outbox.stop()
   streaming=false;r.receiveDuplex=null
   stream.getTracks().forEach(t=>t.stop())
   player?.flush();duck?.reset()
@@ -217,12 +234,12 @@ async function startDuplexVoice(r,current,update,fail){
   if(event.state==='done')write('画面已更新，可以继续下达指令。',true)
   if(event.state==='stopped')write('操作已暂停，通话仍在继续。',true)
  }
- r.cutDriveVoice=()=>{
-  if(!player?.playing)return
-  discard=true;answering=false;player.flush();duck?.reset();state('正在听')
+ r.cutDriveVoice=(manual=false)=>{
+  if(!manual&&!player?.playing&&!answering)return
+  stopReply(manual?'已停止操作和当前回复，可以继续说。':'')
  }
- r.pauseDuplex=()=>{r.driveControl?.('pause');speaking=answering=false;discard=true;outbox.clear();shot?.clear();player?.flush();duck?.reset();cut.hidden=true;state('正在听')}
- r.retrying=()=>{state('正在重新连接…');write('连接暂时中断，正在重试一次。',true)}
+ r.pauseDuplex=()=>{stopWaiting();r.driveControl?.('pause');speaking=answering=false;discard=true;outbox.clear();shot?.clear();player?.flush();duck?.reset();cut.hidden=true;state('正在听')}
+ r.retrying=()=>{stopWaiting();state('正在重新连接…');write('连接暂时中断，正在重试一次。',true)}
  state('正在连接 AI-HIVE…')
  input=new AudioContext({sampleRate:16000,latencyHint:'interactive'})
  output=new AudioContext({latencyHint:'interactive'})
@@ -245,15 +262,15 @@ async function startDuplexVoice(r,current,update,fail){
    if(discard&&e.kind!=='listening')return
    switch(e.kind){
     case 'listening':
-     discard=false;speaking=true;answering=false;player.flush();caption=''
+     stopWaiting();discard=false;speaking=true;answering=false;player.flush();caption=''
      state('正在听');write('听到了，请继续…',true);break
-    case 'thinking':speaking=false;shot?.clear();state('正在想');break
-    case 'interrupted':player.flush();answering=false;state('正在听');break
-    case 'reply':discard=false;caption='';answering=true;state('正在回答');break
-    case 'audio':player.play(e.pcm);state('正在回答 · 可打断');break
+    case 'thinking':speaking=false;answering=true;shot?.clear();waiting();state('正在想 · 可打断');break
+    case 'interrupted':stopWaiting();player.flush();answering=false;state('正在听');break
+    case 'reply':discard=false;caption='';answering=true;waiting();state('正在回答 · 可打断');break
+    case 'audio':stopWaiting();player.play(e.pcm);state('正在回答 · 可打断');break
     case 'text':caption=(caption+e.text).slice(-12000);write(caption);break
     case 'transcript':caption=e.text;write(caption,true);break
-    case 'done':answering=false;if(!player.playing)state('正在听');break
+    case 'done':stopWaiting();answering=false;if(!player.playing)state('正在听');break
    }
   }catch{fail('音频播放异常，实时对话已停止。')}
  }
@@ -263,7 +280,7 @@ async function startDuplexVoice(r,current,update,fail){
    muted=!muted;r.driveControl?.(muted?'mute':'resume');track.enabled=!muted;shot?.clear();outbox.clear()
    mute.setAttribute('aria-pressed',String(muted))
    mute.textContent=muted?'打开麦克风':'静音'
-   state(player.playing?'正在回答':'正在听')
+   state(player.playing?'正在回答 · 可打断':answering?'等待语音 · 可打断':'正在听')
   }
  }
  node.port.onmessage=({data})=>{

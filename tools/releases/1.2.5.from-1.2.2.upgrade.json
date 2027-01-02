@@ -1,0 +1,23 @@
+{
+  "previous": "1.2.2",
+  "updates": {
+    "darwin-arm64": {
+      "name": "Qing-1.2.2-to-1.2.5-darwin-arm64.qpatch",
+      "bytes": 468404,
+      "expanded": 2719247,
+      "sha256": "f753078782e2595569e171fbf74ea94daca979a8980e77ab6f48b7290849f3e0"
+    },
+    "darwin-x64": {
+      "name": "Qing-1.2.2-to-1.2.5-darwin-x64.qpatch",
+      "bytes": 468338,
+      "expanded": 2637871,
+      "sha256": "107c527d03cedfb3793c3240ccad0aba34e7d0194c58daec01b04b2582c9b268"
+    },
+    "win32-x64": {
+      "name": "Qing-1.2.2-to-1.2.5-win32-x64.qpatch",
+      "bytes": 549720,
+      "expanded": 947419,
+      "sha256": "58523f7eb8961d38671873fd963fe9b4a09095f586aed7702b354716d4aafc97"
+    }
+  }
+}

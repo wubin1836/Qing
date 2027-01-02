@@ -26,7 +26,7 @@ function installDrive(r){
   <section id="drivePanel" aria-label="窗口操作">
    <div class="driveStatus"><i></i><b id="driveLabel" role="status">正在连接所选窗口…</b>
     <span id="driveCount" hidden></span><button class="primary" id="driveApprove" hidden>确认这一步</button>
-    <button id="driveStop" disabled>停止操作</button></div>
+    <button id="driveStop" title="取消本次操作和回复，保持通话" disabled>停止操作</button></div>
    <div class="driveCommand"><input id="driveText" disabled maxlength="220" autocomplete="off" placeholder="说出指令，或在这里输入" aria-label="窗口操作指令">
     <button id="driveSend" disabled>执行</button></div>
   </section>`)
@@ -99,7 +99,7 @@ function installDrive(r){
   marker.style.top=(c.offsetTop+c.clientHeight/2+(e.y-.5)*scale*c.height)+'px'
  }
  ok.onclick=()=>{if(token){const id=token;forgetApproval();command('approve',{token:id})}}
- stop.onclick=()=>{forgetApproval();command('pause')}
+ stop.onclick=()=>{forgetApproval();r.cutDriveVoice?.(true);command('pause')}
  send.onclick=async()=>{
   const text=input.value.trim()
   if(!text||!enabled||submitting)return
