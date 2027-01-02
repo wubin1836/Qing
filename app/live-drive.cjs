@@ -208,7 +208,7 @@ function createDrive({native,speech,plan,signal,target,watch,verify,emit,decode,
    cancel()
    return status('idle',parsed?.stop?'已停止操作，可以继续对话。':'未执行 · '+String(text).slice(0,68))
   }
-  const {steps,task}=parsed
+  const {steps,task}=parsed,startedAt=now()
   monitor(j)
   status('understood',task,{task})
   for(let i=0;i<steps.length;i++){
@@ -218,6 +218,7 @@ function createDrive({native,speech,plan,signal,target,watch,verify,emit,decode,
    await watch();check(j)
    await focus(j)
    const frame=await capture(j)
+   if(step?.click||step?.type)status('locating',prefix+'正在识别「'+step.text+'」',{step:i+1,total:steps.length})
    const cache=new Map()
    function decoded(data){
     if(!cache.has(data)){
@@ -282,7 +283,8 @@ function createDrive({native,speech,plan,signal,target,watch,verify,emit,decode,
   check(j)
   clearInterval(j.takeover)
   job=null;j.complete=true;j.finish?.('changed');j.controller.abort()
-  status('done','已执行 '+steps.length+' 步 · 画面已更新',{count:steps.length,task})
+  const elapsed=Math.max(0,now()-startedAt)
+  status('done','已执行 '+steps.length+' 步 · 画面已更新 · '+(elapsed/1000).toFixed(1)+' 秒',{count:steps.length,task,elapsed})
  }
  const voice=segmenter(()=>{
   const interrupted=!!job

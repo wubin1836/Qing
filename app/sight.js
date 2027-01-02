@@ -6,6 +6,7 @@ function stopSight(reason=''){
  if(!r)return
  activeSight=null
  clearInterval(r.timer)
+ r.disposeDrive?.()
  r.frames.length=0
  r.pcm=null
  r.stopVoice?.()
@@ -16,7 +17,7 @@ function stopSight(reason=''){
  $('sightBox')?.remove()
  if(reason)notify(reason)
 }
-function showSight(direct=false,returnMini=false){
+function showSight(direct=false,returnMini=false,driveFirst=false){
  if(phase||plan||liveRoute||activeSight||recording)return notify('请先结束当前任务。')
  const hive=profile.provider==='api'&&profile.connected.api
  if(!hive)return dialog('连接实况服务','<p>请绑定自己的 AI-HIVE API 密钥，再开始实时语音或窗口共享。</p>'+btn('settings','偏好设置','key-round','primary'))
@@ -44,6 +45,7 @@ function showSight(direct=false,returnMini=false){
   for(const x of [mic,talk,loop])x.hidden=true
  }
  const drive=$('sightDrive'),driveOn=()=>duplexOn()&&drive?.getAttribute('aria-pressed')==='true'
+ if(direct&&driveFirst&&drive)drive.setAttribute('aria-pressed','true')
  if(drive)drive.onclick=()=>{drive.setAttribute('aria-pressed',String(!driveOn()));describe()}
  const micOn=()=>duplexOn()||talkOn()||mic.getAttribute('aria-pressed')==='true'
  const loopOn=()=>loop?.getAttribute('aria-pressed')==='true'
@@ -57,7 +59,7 @@ function showSight(direct=false,returnMini=false){
    $('sightReceiver').textContent='AI-HIVE　/　千问 Omni + GPT-6.3'
    $('sightPrivacy').textContent='仅限所选窗口。本机持续看窗口。麦克风音频和说话时约每秒一帧的画面发往 AI-HIVE，复杂指令另发近期画面，按账号计费，最长 3 分钟。轻点会在本机识别声音，自动滚动、点击点名的导航按钮。其他点击和输入先确认。请避开旁人说话。'
    go.textContent='允许操作并开始'
-   line.textContent='试说「点击数据，然后点击筛选」。随时插话可中断，按 Esc 结束。'
+   line.textContent='说「向下滚动三次」，中途说「停一下」。按 Esc 结束。'
    return
   }
   line.textContent=''

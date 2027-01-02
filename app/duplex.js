@@ -44,7 +44,7 @@ function showDuplex(){
  if(phase||plan||liveRoute||activeSight||recording)return notify('请先结束当前任务。')
  freezeObserve()
  if(!profile.realtime){
-  dialog('实时对话','<p>可以直接说话、随时打断，也可以一起看一个窗口。请先绑定自己的 AI-HIVE API 密钥，模型权限和蜂蜜用量归你的账号。</p><button class="primary" id="duplexLink">连接 AI-HIVE</button>')
+  dialog('实时对话','<p>可以直接说话、随时打断，也可以一起看一个窗口。请先绑定自己的 AI-HIVE API 密钥，模型权限和蜂蜜用量归你的账号。</p><button class="primary" id="duplexLink">连接 AI-HIVE</button> <button class="link" data-do="readiness">开始前检查</button>')
   installLiveDock();$('duplexLink').onclick=duplexSettings;return
  }
  dialog('实时对话',`<section id="sightBox" class="duplexBox">
@@ -56,16 +56,18 @@ function showDuplex(){
   <p id="sightPrivacy">语音发往 AI-HIVE，使用你账号的蜂蜜。仅语音时不读取屏幕或输入框。每次最长 3 分钟，只回答，不操作。</p>
   <div class="sightActions"><span>Esc 随时停止</span>
    <button class="secondary" id="liveShare">${icon('scan')} 一起看窗口</button>
+   <button class="secondary" id="liveOperate">边聊边做</button>
    <button class="primary" id="liveVoice">${icon('mic')} 开始语音</button>
    <button class="secondary" id="liveMute" hidden>静音</button>
    <button class="primary" id="liveEnd" hidden>结束对话</button>
   </div></section>`)
  installLiveDock()
+ $('liveOperate').onclick=()=>windows('duplex',true)
  $('liveShare').onclick=()=>windows('duplex')
  $('liveEnd').onclick=()=>stopSight('实时对话已结束。')
  $('liveVoice').onclick=async()=>{
   if(activeSight)return
-  $('liveVoice').hidden=$('liveShare').hidden=true
+  $('liveOperate').hidden=$('liveVoice').hidden=$('liveShare').hidden=true
   $('liveEnd').hidden=false
   $('sightBox').classList.add('onCall')
   $('liveTip').textContent='仅语音 · 可以随时插话'

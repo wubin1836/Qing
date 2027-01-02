@@ -178,9 +178,10 @@ async function handle(name,id,el){
  case 'followClick':if(!phase&&plan&&!plan.marks){mode='act';task.value='点击'+plan.label;sync();task.focus()}return
  case 'extract':if(attached&&!phase){const draft=task.value;mode='ask';task.value='提取窗口文字';await send();if(!task.value)task.value=draft}return
  case 'windows':return windows()
+ case 'readiness':return showReadiness()
  case 'duplex':return showDuplex()
- case 'duplexWindows':return windows('duplex')
- case 'chooseDuplex':return choose(id,'duplex',el.dataset.returnMini==='1')
+ case 'duplexWindows':return windows('duplex',el.dataset.drive==='1')
+ case 'chooseDuplex':return choose(id,'duplex',el.dataset.returnMini==='1',el.dataset.drive==='1')
  case 'sight':return showSight()
  case 'chooseSight':return choose(id,true)
  case 'choose':return choose(id)

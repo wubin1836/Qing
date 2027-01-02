@@ -42,3 +42,15 @@ With Playwright and Chrome available, serve the static build from the repository
 python3 -m http.server 8000 --bind 127.0.0.1 --directory website
 node tools/check-browser.cjs
 ```
+
+### 发行包与断点续传 / Release downloads
+
+用已验证的安装包生成分段校验清单，重新构建官网，再用 Chrome 和 Playwright 测试暂停、续传与文件完整性。分段下载只需下载页访问同源的 `/downloads/`，部署时应保留其他页面的连接限制。
+
+Generate block digests from verified archives, rebuild the website and test the saved files. Only the download page needs access to same-origin `/downloads/` through its connection policy.
+
+```sh
+python3 tools/release-manifest.py dist-121
+python3 tools/site.py
+node tools/check-transfer.cjs dist-121
+```

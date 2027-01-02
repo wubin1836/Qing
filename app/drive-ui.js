@@ -14,7 +14,12 @@ function installDrive(r){
  const marker=document.createElement('div')
  marker.id='drivePin';marker.hidden=true
  box.querySelector('.sightView').append(marker)
- let token
+ let token,expiry,submitting=false,enabled=false
+ const forgetApproval=()=>{
+  clearInterval(expiry);token=null
+  ok.hidden=marker.hidden=true
+ }
+ r.disposeDrive=()=>{requested=null;forgetApproval()}
  const command=r.driveControl=async(action,args={})=>{
   if(!r.id||r!==activeSight)return
   try{
@@ -23,7 +28,11 @@ function installDrive(r){
    return result
   }catch{if(r===activeSight)stopSight('操作连接已关闭。')}
  }
- function enable(value){input.disabled=send.disabled=stop.disabled=!value}
+ function enable(value){
+  enabled=value
+  input.disabled=stop.disabled=!value
+  send.disabled=!value||submitting
+ }
  r.driveReady=()=>{enable(true);label.textContent='等你下达指令'}
  // At most one requested raster. Encode from the next live VideoFrame at
  // native aspect ratio. Avoid JPEG work on all other local video frames.
@@ -34,7 +43,9 @@ function installDrive(r){
   const nonce=requested
   requested=null
   const scale=Math.min(1,1440/Math.max(f.displayWidth,f.displayHeight))
-  raster.width=Math.round(f.displayWidth*scale);raster.height=Math.round(f.displayHeight*scale)
+  const w=Math.round(f.displayWidth*scale),h=Math.round(f.displayHeight*scale)
+  if(raster.width!==w)raster.width=w
+  if(raster.height!==h)raster.height=h
   raster.getContext('2d',{alpha:false}).drawImage(f,0,0,raster.width,raster.height)
   const base64=raster.toDataURL('image/jpeg',.84).split(',')[1]
   command('frame',{frame:{nonce,base64,width:raster.width,height:raster.height}})
@@ -46,23 +57,40 @@ function installDrive(r){
   label.textContent=e.label
   label.title=e.label
   if(e.task)input.placeholder='上一条 · '+e.task
+  forgetApproval()
   token=e.token
   ok.hidden=marker.hidden=!token
   enable($('liveMute').getAttribute('aria-pressed')!=='true')
   if(!token)return
+  const until=performance.now()+15000
+  function countdown(){
+   if(!panel.isConnected||activeSight!==r)return forgetApproval()
+   const seconds=Math.ceil((until-performance.now())/1000)
+   if(seconds<=0){forgetApproval();return}
+   ok.textContent='确认 · '+seconds+'s'
+  }
+  expiry=setInterval(countdown,250)
+  countdown()
   const c=$('sightCanvas'),scale=Math.min(c.clientWidth/c.width,c.clientHeight/c.height)
   marker.style.left=(c.offsetLeft+c.clientWidth/2+(e.x-.5)*scale*c.width)+'px'
   marker.style.top=(c.offsetTop+c.clientHeight/2+(e.y-.5)*scale*c.height)+'px'
  }
- ok.onclick=()=>{if(token){ok.hidden=marker.hidden=true;command('approve',{token});token=null}}
- stop.onclick=()=>command('pause')
+ ok.onclick=()=>{if(token){const id=token;forgetApproval();command('approve',{token:id})}}
+ stop.onclick=()=>{forgetApproval();command('pause')}
  send.onclick=async()=>{
   const text=input.value.trim()
-  if(text&&await command('submit',{text})&&input.value.trim()===text)input.value=''
+  if(!text||!enabled||submitting)return
+  submitting=send.disabled=true
+  forgetApproval()
+  try{
+   if(await command('submit',{text})){
+    if(input.value.trim()===text)input.value=''
+   }else if(activeSight===r)label.textContent='未执行，先确认语音未静音且画面已恢复。'
+  }finally{submitting=false;send.disabled=!enabled}
  }
  input.onkeydown=e=>{
   if(e.key==='Escape')return
   e.stopPropagation()
-  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send.click()}
+  if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(!e.repeat)send.click()}
  }
 }

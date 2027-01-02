@@ -77,3 +77,25 @@ body.compact #modal .driving #drivePanel{grid-area:3/1/4/3;margin:0;padding:7px 
 body.compact #modal .liveWindow.driving .sightActions{grid-area:4/1/5/3}
 body.compact #modal .driving .sightView canvas{min-width:0;min-height:0;max-height:100%}
 body.compact #modal .driving .sightView{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+
+/* The status summary stays out of the conversation and the compact toolbar. */
+#launchReview{margin:12px auto 0;align-items:center;gap:6px;display:inline-flex;color:#38598b;font-size:13px;font-weight:500;padding:5px 10px;border-radius:10px;background:transparent}
+#launchReview:hover{background:#eef4fc;color:#184bba}
+#launchReview svg{width:15px;height:15px}
+body.compact #launchReview{display:none}
+#launchCheck p,#launchNote{color:#546784;font-size:13px;line-height:1.7}
+#launchList{margin:16px 0 12px;border:1px solid #e2e8f1;border-radius:16px;padding:0 15px}
+#launchList>div{display:flex;align-items:center;gap:8px;padding:12px 0;font-size:13px}
+#launchList>div+div{border-top:1px solid #edf0f6}
+#launchList>div:before{content:"";width:7px;height:7px;border-radius:50%;background:#8796ad}
+#launchList>div[data-state=missing]:before{background:#d17915}
+#launchList>div[data-state=ok]:before{background:#0b9969}
+#launchList strong{font-weight:560;white-space:nowrap}
+#launchList span{margin-left:auto;color:#536580;text-align:right}
+#launchCheck .checkLinks,#launchCheck .checkGo{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+#launchCheck .checkGo{justify-content:flex-end;border-top:1px solid #e3e9f2;padding-top:16px}
+#launchCheck button:disabled{opacity:.52;cursor:default}
+#modal .duplexBox:not(.onCall) .sightActions{flex-wrap:wrap}
+#modal .duplexBox:not(.onCall) .sightActions span{display:none}
+#modal .duplexBox .sightActions #liveOperate{color:#1648b3;background:#ecf2ff}
+@media(max-height:660px){#launchReview{margin-top:4px}#launchList>div{padding:9px 0}}

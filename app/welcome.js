@@ -30,11 +30,11 @@ function paintSetup(){
  `:`
   ${mac?'':'<p class="windowsNote">普通权限的应用可直接试用。Windows 没有单独的辅助功能开关。受保护或管理员窗口可能无法操作。</p>'}
   <div class="permitBox">
-   ${permissionRow('mic','麦克风 · 可选','点击麦克风才录音。语音在电脑上转成文字。','mic')}
+   ${permissionRow('mic','麦克风 · 可选','普通输入在本机转写。实时通话会将语音发给 AI-HIVE。','mic')}
    <div class="permitRow"><i>${icon('keyboard')}</i><div><strong>快速唤起</strong><p>在其他软件里呼出轻点。</p></div>
    <select id="setupKey" aria-label="悬浮窗快捷键">${!setupKey?'<option value="">稍后设置</option>':''}${keyboard.map(k=>`<option value="${k}" ${setupKey===k?'selected':''}>${H(short(k))}</option>`).join('')}</select></div>
   </div>
-  <div class="tryHint">${icon('sparkles')}<p>试着说「打开计算器，点击 8」。<br>想让 GPT 看懂窗口，稍后可在偏好设置绑定 AI-HIVE。</p></div>`
+  <div class="tryHint">${icon('sparkles')}<p>在工作台点「开始前检查」，绑定 AI-HIVE。<br>打开「实时对话」可选「边聊边做」。</p></div>`
  const title=showAccess?(ready?'这两项权限已就绪':'让轻点看得见，也点得动'):mac?'用你喜欢的方式叫我':'欢迎使用轻点'
  const sub=showAccess?'只看你选的窗口，确认后才操作。按 Esc 可停止。':'可以直接打字，也可以选择语音输入。'
  wizard.innerHTML=`<div class="setupTop"><div><img src="qing.png" alt="">轻点 <em>Qing</em></div><span>${mac?(first?'1 / 2':'2 / 2'):'Windows'}</span></div>

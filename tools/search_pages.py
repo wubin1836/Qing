@@ -23,6 +23,8 @@ def load_builds(version):
     assert set(items)==set(PLATFORMS)
     for arch,r in items.items():
         assert r['bytes']>0 and re.fullmatch('[a-f0-9]{64}',r['sha256'])
+        assert r['blockSize']==4194304 and len(r['blocks'])==(r['bytes']+r['blockSize']-1)//r['blockSize']
+        assert all(re.fullmatch('[a-f0-9]{64}',h) for h in r['blocks'])
         r['name']=f'Qing-{version}-{arch}.zip'
         r['url']='/downloads/'+r['name']
     return items
@@ -120,8 +122,9 @@ def downloads(version,en,link,page,icon):
     cards=''
     for key,(system,chip,hint) in zip(PLATFORMS,os_labels):
         item=builds[key]
-        cards+=f"""<article data-build="{key}" id="{key}"><small>{system}</small><h2>{chip}</h2><p>{hint}</p>
+        cards+=f"""<article data-build="{key}" id="{key}" data-blocks="{','.join(item['blocks'])}" data-step="{item['blockSize']}" data-bytes="{item['bytes']}"><small>{system}</small><h2>{chip}</h2><p>{hint}</p>
         <a download class="package" href="{item['url']}">{icon('down')}{t('下载','Download')} ZIP <span>{item['bytes']/1048576:.1f} MiB</span></a>
+        <button type="button" hidden class="segmented">{t('断点续传 · 自动校验','Resumable download')}</button>
         <a class="mirror" href="{GITHUB}/releases/download/v{version}/{item['name']}">{t('从 GitHub 下载','Download on GitHub')} ↗</a>
         <details><summary>SHA-256</summary><code>{item['sha256']}</code></details></article>"""
     title=t('下载轻点 Qing','Download Qing for macOS and Windows')
@@ -139,6 +142,12 @@ def downloads(version,en,link,page,icon):
     <p>{t('Windows 打开设置 → 系统 → 系统信息，确认系统类型为 x64。暂未提供 ARM 原生版。','Windows · Settings → System → About. Check System type for x64. There is no native Windows ARM build.')}</p>
     </div>
     <div class="editions">{cards}</div>
+    <section id="transfer" hidden aria-label="{t('下载进度','Download progress')}"><strong></strong>
+    <progress aria-label="{t('已验证','Verified')}" value="0" max="100"></progress>
+    <output role="status"></output><div><button type="button"></button>
+    <a class="package" hidden>{t('保存 ZIP 文件','Save ZIP')}</a>
+    <button type="button" data-clear>{t('清除分段','Clear parts')}</button></div></section>
+    <p hidden id="transferHint" class="fine">{t('网络不稳？选「断点续传」，每 4 MiB 核对一次 SHA-256。中断后用同一浏览器回到本页继续，完成后点「保存 ZIP 文件」。分段保存在本机，可手动清除。超过 48 小时的分段在下次打开本页时清理。','On a flaky connection, choose Resumable download. Each 4 MiB block is checked with SHA-256. Return in the same browser to resume, then choose Save ZIP. You can clear cached blocks manually. Blocks over 48 hours old are cleared on your next visit.')}</p>
     <p class="fine">{t('Mac 版尚未公证，Windows 版未签名。请核对来源和文件校验值，保留系统安全防护。','Mac builds are not notarized. The Windows build is unsigned. Check the source and checksum and keep OS protections enabled.')}</p>
     <section id="verify">
     <h2>{t('如何确认安装包完整？','How do I check my download?')}</h2>
@@ -147,7 +156,7 @@ def downloads(version,en,link,page,icon):
     {''.join('<p>'+sys+' · '+chip+'</p><code>'+('(Get-FileHash -Algorithm SHA256 '+builds[k]['name']+').Hash' if k=='win32-x64' else 'shasum -a 256 '+builds[k]['name'])+'</code><button class="copy-command" type="button" hidden>'+t('复制命令','Copy command')+'</button><output aria-live="polite"></output>' for k,(sys,chip,_) in zip(PLATFORMS,os_labels))}</details>
     <label hidden id="check-hash">{t('粘贴 SHA-256 校验值','Paste a SHA-256 checksum')}<input spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="{t('64 位十六进制字符','64 hexadecimal characters')}"><output aria-live="polite"></output></label>
     <div class="steps"><a href="/downloads/SHA256SUMS.txt">{t('官网校验清单','Site checksums')} ↓</a><a href="{GITHUB}/releases/download/v{version}/SHA256SUMS.txt">{t('GitHub 校验清单','GitHub checksums')} ↗</a></div></section>
-    <section><h2>{t('安装或升级后怎么开始？','What should I do after downloading?')}</h2><p>{t('先退出旧版。Mac 将轻点移入应用程序，Windows 完整解压后运行 Qing.exe。初次启动时，在「偏好设置 → API」绑定自己的 AI-HIVE，先测试实时连接。若新版本仍提示无权限，请核对系统中授权的是哪一份轻点。','Quit older copies. On Mac, move Qing to Applications. On Windows extract the full ZIP and open Qing.exe. In 偏好设置 → API, connect your AI-HIVE account and test the realtime connection. Check OS permissions for the active copy after an upgrade.')}</p>
+    <section><h2>{t('安装或升级后怎么开始？','What should I do after downloading?')}</h2><p>{t('先退出旧版。Mac 将轻点移入应用程序，Windows 完整解压后运行 Qing.exe。初次启动时，点「开始前检查」，绑定自己的 AI-HIVE 并测试实时连接。点「选窗口，边聊边做」，核对窗口后再允许操作。若新版本仍提示无权限，请核对系统中授权的是哪一份轻点。','Quit older copies. On Mac, move Qing to Applications. On Windows extract the full ZIP and open Qing.exe. Open 开始前检查 to connect your AI-HIVE account and test realtime access. Choose 选窗口，边聊边做 and review the window before giving approval. Check OS permissions for the active copy after an upgrade.')}</p>
     <div class="steps"><a href="{link('/help/setup/')}">{t('账号与安装','Setup')} →</a><a href="{link('/help/troubleshooting/')}">{t('权限排查','Permissions')} →</a><a href="{link(WATCH[0])}">{t('看 Chrome 实测','Chrome demo')} →</a></div></section></div>"""
     page(DOWNLOAD,t('轻点 Qing 官方下载 | Mac 与 Windows 免费开源 AI 电脑助手',title+' | Free desktop agent'),desc,body)
 

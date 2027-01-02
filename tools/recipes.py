@@ -277,7 +277,7 @@ Formatting JSON and inspecting media have explicit inputs and outputs. A support
 Search for Prettier in Software and Tools and check its local status. Try a small JSON example without secrets and review the identified command.
 Compare indentation, quotes and field values. Formatting should preserve the values. Check version and installation if no adapter matches.
 Catalog entries identify possible integrations. Qing calls supported command arguments. Choose a separate window for visual inspection when needed.
-""",'格式化 JSON {"product":"Qing","version":"1.2.0"}','act')
+""",'格式化 JSON {"product":"Qing","version":"1.2.1"}','act')
 guide('chatgpt-desktop',"""
 ChatGPT 能操作电脑吗？如何试用开源桌面助手
 如果你想让 AI 看懂当前窗口、找到按钮并操作软件，先分清文字问答、屏幕指引和获准执行。这里用独立开源的轻点演示这三个步骤。
@@ -363,13 +363,13 @@ DeepSeek documents image understanding. Test audio, video and file formats on th
 ""","按先后顺序查看我提供的两张界面图，只说最后一张里暂存草稿的位置。如果看不清就说不确定，不操作电脑。")
 
 guide('realtime',"""
-轻点 1.2.0 怎样在悬浮窗用 AI-HIVE 全双工对话和共享窗口？
+轻点 1.2.1 怎样在悬浮窗用 AI-HIVE 全双工对话和共享窗口？
 在电脑上讨论一张图时，你可以在轻点说话时改口。比如「先讲销量趋势」，听到一半打断它说「等一下，只看周五」。下面用一个小实验体验类似 Skydive 的语音交互。
 在偏好设置选择 API，绑定自己在 AI-HIVE 创建的密钥，再点「测试实时连接」。已有 API 连接可以直接测试。轻点单独验证千问实时模型，测试期间不打开麦克风或窗口。使用实时语音会消耗当前账号的蜂蜜。
 按 ⌘ ⇧ 空格（Windows 用 Ctrl + Shift + 空格），在悬浮窗点「实时对话 → 开始语音」。可以直接插话，或点「打断」立即停止本地播报。再按同一快捷键，展开工作台继续聊。纯语音无需录屏。建议戴耳机减少回声。
 需要看图时选择「一起看窗口」，选一个窗口并核对预览和问题。AI-HIVE 接收麦克风语音，检测到开口后每秒约接收一张所选窗口画面。快速动画可能漏帧。默认只回答。另行开启「边聊边做」后可按语音指令点击、滚动或确认输入。每次最长 3 分钟。按 Esc 结束。
 ""","""
-How to use full-duplex voice and share a window in Qing 1.2.0 with AI-HIVE
+How to use full-duplex voice and share a window in Qing 1.2.1 with AI-HIVE
 Ask about a chart. While Qing describes the whole week, interrupt with “Just Friday, please.” Try the following test for a Skydive-style conversation on your desktop.
 Bind your own AI-HIVE API key in Preferences (偏好设置). Choose 测试实时连接 to verify this account’s realtime model without opening your microphone or a window. Voice sessions use your account’s credits.
 Press Cmd + Shift + Space on Mac or Ctrl + Shift + Space on Windows. Choose 实时对话 → 开始语音. Interrupt by speaking or tap 打断 to stop playback locally. Use the shortcut again to expand without ending the call. Voice alone requires no screen access.

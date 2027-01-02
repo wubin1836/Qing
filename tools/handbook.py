@@ -3,7 +3,7 @@ from html import escape as esc
 
 SITE='https://dive.infimind.com'
 GH='https://github.com/wubin1836/Qing'
-PDF='/assets/Qing-1.2.0-Guide-zh-CN.pdf'
+PDF='/assets/Qing-1.2.1-Guide-zh-CN.pdf'
 DATE='2027-01-02'
 # Each chapter has a short label, search title, introduction, steps and a field note.
 CHAPTERS={}
@@ -39,7 +39,7 @@ add('live-drive',"""
 边聊边做
 用中文语音控制 Chrome，连续点击和滚动
 用一张模拟项目表试试。让轻点先展开「数据」，再点刚出现的「筛选」。只留下进度超过 50% 的行，就完成了第一次验证。
-选一个窗口|在 Chrome 单独打开本页的练习表。回到轻点，点「实时对话 → 一起看窗口」。选中这张表所在的窗口，核对标题和预览。先收起包含私人信息的其他标签页。
+选一个窗口|在 Chrome 单独打开本页的练习表。回到轻点，从工作台点「开始前检查」，核对账号与权限，再点「选窗口，边聊边做」。也可从「实时对话」进入。选中这张表所在的窗口，核对标题和预览。先收起包含私人信息的其他标签页。
 授权这一次操作|开启「边聊边做」，点「允许操作并开始」。悬浮窗里能看到目标窗口和倒计时。只开启共享时，轻点默认回答问题。每次新通话都要重新选择是否允许操作。
 说「点击数据，然后点击筛选」|保持鼠标静止。轻点先找第一个按钮，打开面板，再从变化后的窗口里找第二个按钮。核对筛选结果。语音识别不准时，也能在悬浮窗输入同一条指令并点「执行」。
 试试中途改口|说「向下滚动三次」。第一次滚动后，马上说「停一下，改成向上滚动」。观察剩余步骤是否停止、页面是否向上。按 Esc 会结束这次共享与通话。
@@ -48,7 +48,7 @@ add('live-drive',"""
 Talk and act
 Control Chrome by voice with Qing and interrupt a sequence
 Try a sample project list. Ask Qing to open a panel and click the newly visible filter. Check that only rows above 50% remain.
-Select one window|Open the practice table below in a dedicated Chrome window. In Qing, choose 实时对话 → 一起看窗口. Review the title and preview. Close private tabs first.
+Select one window|Open the practice table below in a dedicated Chrome window. Open 开始前检查 on the home screen, check your account and permissions, then choose 选窗口，边聊边做. You can also start from 实时对话. Review the title and preview. Close private tabs first.
 Grant control for this call|Turn on 边聊边做 and select 允许操作并开始. The bar shows the selected window and remaining time. Window sharing starts in Q&A mode. Enable control again for each new call.
 Say 点击数据，然后点击筛选|Keep the mouse still. Qing opens the panel, checks the new view and looks for the second button. Verify the filtered list. You can also type the same command into the bar and select 执行.
 Change direction|Say 向下滚动三次. After one scroll, say 停一下，改成向上滚动. Watch for the remaining steps to stop and the direction to change. Esc ends the call and sharing.
@@ -158,7 +158,7 @@ def metadata(key,en,asset):
 def showcase(en,link,asset):
     t=lambda a,b:b if en else a
     return f'''<section class="proof" id="live-drive"><div class="proof-heading">
-    <div><div class="kicker">QING 1.2.0　 /　 {t('边聊边做','TALK AND ACT')}</div>
+    <div><div class="kicker">QING 1.2.1　 /　 {t('边聊边做','TALK AND ACT')}</div>
     <h2>{t('「点击数据，然后点击筛选。」','“Open Data, then Filter.”')}</h2></div>
     <a href="{link(path("live-drive"))}">{t('照着试一次','Try the walkthrough')} →</a></div>
     <p>{t('说完一句，轻点在 Chrome 里连续点两次。它往下滚时，你可以随时改口。','One spoken instruction. Two clicks in Chrome. Change direction while Qing scrolls.')}</p>
@@ -181,7 +181,7 @@ def render(en,link,page,asset):
     def keywords(chapter):
         return esc(' '.join(' '.join(row) for row in chapter[3]+[chapter[4]]))
     cards=''.join(f'<a data-search="{keywords(v[en])}" href="{link(path(k))}"><small>0{i}　/　{v[en][0]}</small><strong>{v[en][1]}</strong><span>{v[en][2]}</span></a>' for i,(k,v) in enumerate(CHAPTERS.items(),1))
-    body=f'''<article class="h-home"><div class="kicker">QING　 /　 1.2.0</div><h1>{heading}</h1><p>{desc}</p>
+    body=f'''<article class="h-home"><div class="kicker">QING　 /　 1.2.1</div><h1>{heading}</h1><p>{desc}</p>
     <div class="h-actions">{pdf}{lab}{commands}{action(link('/guides/'),t('全部教程与工具','All guides and tools'))}</div>
     <div class="h-actions">{action(link('/help/chrome-voice-control/'),t('视频 · 连续点击与改口','Video · Click and interrupt'))}{action(link('/help/qwen-screen-input/'),t('视频 · 确认输入与定位','Video · Review and input'))}</div>
     <label class="h-search" hidden><input type="search" placeholder="{t('搜索权限、千问、语音、Chrome…','Search permissions, Qwen, voice…')}" aria-label="{t('搜索帮助文档','Search help')}"></label>
@@ -195,9 +195,9 @@ def render(en,link,page,asset):
         if key=='troubleshooting':
             extra=action(link('/guides/mac-permissions/'),'macOS')+action(link('/guides/windows-desktop/'),'Windows')+action(GH+'/issues',t('反馈问题','Report an issue'))
         if key=='engineering':
-            extra=action(link('/guides/architecture/'),t('完整技术报告','Full report'))+action(GH+'/blob/v1.2.0/app/live-drive.cjs','live-drive.cjs')+action(GH+'/blob/v1.2.0/app/duplex.cjs','duplex.cjs')
+            extra=action(link('/guides/architecture/'),t('完整技术报告','Full report'))+action(GH+'/blob/v1.2.1/app/live-drive.cjs','live-drive.cjs')+action(GH+'/blob/v1.2.1/app/duplex.cjs','duplex.cjs')
         if key=='tests':
-            extra=lab+action(GH+'/blob/v1.2.0/tests/live-drive.test.cjs',t('自动化测试源码','Test code'))
+            extra=lab+action(GH+'/blob/v1.2.1/tests/live-drive.test.cjs',t('自动化测试源码','Test code'))
         if key in ('control','live-drive'):
             extra=lab+action(link(path('tests')),t('原速实测录像','Recordings'))+action(link('/guides/privacy/'),t('隐私说明','Privacy'))
         if key in ('live-drive','troubleshooting'):
@@ -218,7 +218,7 @@ def render(en,link,page,asset):
         nxt=list(CHAPTERS)[i] if i<len(CHAPTERS) else ''
         nxtlabel=CHAPTERS[nxt][en][0] if nxt else heading
         body=f'''<div class="h-wrap">{nav(key)}<article class="h-article">
-        <div class="kicker"><a href="{hub}">{heading}</a>　 /　 0{i}　 /　 v1.2.0</div>
+        <div class="kicker"><a href="{hub}">{heading}</a>　 /　 0{i}　 /　 v1.2.1</div>
         <h1>{title}</h1><p class="h-lead">{desc}</p><div class="h-actions">{extra}</div>{content}
         <div class="h-note"><b>{note[0]}</b><p>{note[1]}</p></div>
         <div class="h-next"><a href="{hub}">← {heading}</a><a href="{link(path(nxt))}">{nxtlabel} →</a></div>

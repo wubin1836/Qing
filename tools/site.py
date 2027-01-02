@@ -97,6 +97,8 @@ def page(path,title,desc,content,home=False):
   extra+=f'<link rel="stylesheet" href="{asset("voice-guide.css")}"><script defer src="{asset("voice-guide.js")}"></script>'
  if watch or download_page:
   extra+=f'<link rel="stylesheet" href="{asset("release.css")}"><script defer src="{asset("release.js")}"></script>'
+ if download_page:
+  extra+=f'<script defer src="{asset("transfer.js")}"></script>'
  if path==search.WATCH[0]:
   extra+=f'<script defer src="{asset("command-parser.js")}"></script><script defer src="{asset("try.js")}"></script>'
 
@@ -223,7 +225,9 @@ def cases():
 
 def home(feature):
  archs=[('darwin-arm64',t('Apple 芯片','Apple silicon'),'297 MiB'),('darwin-x64','Intel','307 MiB'),('win32-x64','x64','331 MiB')]
- def download(a):return '/downloads/Qing-'+ver+'-'+a+'.zip'
+ builds=search.load_builds(ver)
+ archs=[(key,label,f"{builds[key]['bytes']/1048576:.1f} MiB") for key,label,_ in archs]
+ def download(a):return builds[a]['url']
  hero=f'''<div class="hero">
 <a class="qingMascot" href="{link('/guides/personal-agent/')}"><img src="{asset('qing.webp')}" width="150" height="150" fetchpriority="high" alt="{t('抱着纸飞机的轻点蓝兔，了解个人助手','Qing’s blue bunny with a paper plane. Meet your personal agent.')}"><span>{t('嗨，我是点点！','Hi, I’m Didi!')}</span></a>
 <a class="pill" href="{gh}/releases/tag/v{ver}"><i></i> {t("国产 Skydive　·　开源永久免费","Open source　·　Free forever")}　·　v{ver} {icon("next")}</a>
